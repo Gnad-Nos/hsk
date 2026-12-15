@@ -92,14 +92,6 @@ body:has(.lesson-page) .home { display: flex; }
 .hide-bar button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-weight: 600; font-size: 15px; }
 .hide-bar [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-.words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; gap: 1px; background: var(--line); }
-.word { display: flex; align-items: center; gap: 16px; padding: 14px 12px 14px 18px; background: var(--card); }
-.word:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.hanzi { --t: 44px; display: flex; min-width: 129px; }
-.info { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
-.info .py { font-weight: 700; font-size: 18px; }
-.pos { font-size: 13px; font-weight: 600; color: var(--muted); }
-.mean { flex-basis: 100%; line-height: 1.4; }
 .play { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--red); }
 .play:hover, .play.playing { background: var(--red-soft); }
 /* tự kiểm tra: che đến khi bấm vào */
@@ -119,6 +111,23 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 14px; font-weight: 600; color: var(--muted); padding: 0 12px 8px 0; }
 td { padding: 9px 12px 9px 0; border-top: 1px solid var(--line); }
 td .hz { font-size: 20px; white-space: nowrap; }
+/* Bảng từ vựng: clip (không phải hidden) để hàng tiêu đề vẫn ghim được khi cuộn */
+.words { overflow: clip; }
+.words th { position: sticky; top: calc(var(--top) + 60px); z-index: 5; padding: 12px 14px; background: var(--card); box-shadow: inset 0 -2px var(--line); white-space: nowrap; }
+.words td { padding: 11px 14px; }
+.words tbody tr:first-child td { border-top: 0; }
+.words tbody tr:nth-child(even) { background: #fdf6f5; }
+.words .num { width: 44px; padding-right: 0; color: var(--muted); text-align: center; }
+.words .c-say { width: 60px; padding: 0 8px 0 0; }
+.hanzi { --t: 44px; display: flex; width: max-content; }
+.word .py { font-size: 19px; font-weight: 550; }
+.word .mean { font-size: 17px; }
+.pos { display: inline-block; padding: 3px 11px; border-radius: 99px; background: var(--c, #5b6863); color: #fff; font-size: 13px; font-weight: 650; white-space: nowrap; }
+.pos.danh { --c: #2a7553; } .pos.dong { --c: #c0352c; } .pos.tinh { --c: #8043b5; } .pos.dai { --c: #2667ad; }
+.pos.tro { --c: #8f6110; } .pos.luong { --c: #a83d70; } .pos.lien { --c: #566070; } .pos.than { --c: #566070; }
+.pos-sm { display: none; }
+.tag { display: inline-block; padding: 0 7px; border: 1px solid #b98a1c; border-radius: 6px; color: #80590a; font-size: 12px; font-weight: 600; }
+
 .nb { white-space: nowrap; }
 .stroke { display: block; width: 36px; height: 36px; fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -199,20 +208,37 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .tabs { gap: 0; margin: 14px 0 12px; }
   .tabs a { flex: 1; text-align: center; }
   .hide-bar button { flex: 1; padding: 0 4px; }
-  .words { grid-template-columns: 1fr; }
-  .word { padding: 12px 6px 12px 12px; gap: 12px; }
-  .hanzi { --t: 40px; min-width: 79px; }
   .block { padding: 16px 14px; }
   .chips { grid-template-columns: repeat(5, 1fr); }
   .cells { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .cell { padding: 2px; font-size: min(17px, 4.6vw); }
   .cells:has([data-py*="|"]) { grid-template-columns: repeat(2, 1fr); }
   th, td { padding-right: 8px; font-size: 14px; }
+  .words th { padding: 9px 6px; }
+  .words td { padding: 10px 6px; }
+  .words .num, .words .c-pos { display: none; }
+  .words tr > :nth-child(2) { padding-left: 12px; }
+  .words .c-say { width: 46px; padding: 0 2px 0 0; }
+  .hanzi { --t: 36px; }
+  .word .py { font-size: 17px; }
+  .word .mean { font-size: 16px; }
+  .pos-sm { display: block; margin-top: 2px; }
+  .pos-sm .pos { font-size: 12px; padding: 1px 8px; }
   td .hz { font-size: 18px; }
   .quiz summary { padding: 14px; }
   .quiz ol, .quiz .hint { padding: 0 14px; }
   .foot { padding: 4px 14px 16px; flex-wrap: wrap; }
   .foot .btn, .btn.end { width: 100%; flex: 1; }
+}
+@media (max-width: 380px) { /* máy nhỏ: thu ô chữ để đủ chỗ cho nút nghe */
+  .hanzi { --t: 28px; }
+  .words th, .words td { padding-left: 4px; padding-right: 4px; }
+  .words tr > :nth-child(2) { padding-left: 8px; }
+  .words .c-say { width: 40px; padding: 0; }
+  .words .play { width: 40px; }
+  .word .py, .word .mean { font-size: 15px; }
+  .pos-sm .pos { font-size: 11px; padding: 1px 6px; }
+  .tag { padding: 0 4px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .top, .side, .tabs, .hide-bar, .play, .btn { display: none !important; } .lesson-page { display: block; } }

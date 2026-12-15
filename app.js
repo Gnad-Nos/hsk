@@ -1,7 +1,7 @@
 import { LEVELS } from "./levels.js";
 import { buildItem, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
-const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ từ / phó từ",
+const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
               luong: "lượng từ", lien: "liên từ", than: "thán từ" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
@@ -51,18 +51,23 @@ function homeView(v) {
 }
 
 // ---- Trang bài học ----
-const wordRow = w => `<li class="word">
-    <div class="hanzi" lang="zh">${tiles(w[0])}</div>
-    <div class="info"><span class="py">${esc(w[1])}</span><span class="pos ${w[2]}">${POS[w[2]]}${w[4] === "tên riêng" ? " riêng" : ""}</span>
-      <span class="mean">${esc(w[3])}</span></div>
-    <button class="play" data-say="${esc(w[0])}" aria-label="Nghe ${esc(w[0])}">${icon("sound")}</button></li>`;
+const posTag = w => `<span class="pos ${w[2]}">${POS[w[2]]}</span>`;
+const wordRow = (w, i) => `<tr class="word">
+    <td class="num">${i + 1}</td>
+    <td><div class="hanzi" lang="zh">${tiles(w[0])}</div></td>
+    <td><span class="py">${esc(w[1])}</span><span class="pos-sm">${posTag(w)}</span></td>
+    <td class="c-pos">${posTag(w)}</td>
+    <td><span class="mean">${esc(w[3])}</span>${w[4] === "tên riêng" ? ' <span class="tag">tên riêng</span>' : ""}</td>
+    <td class="c-say"><button class="play" data-say="${esc(w[0])}" aria-label="Nghe ${esc(w[0])}">${icon("sound")}</button></td></tr>`;
 const tableHTML = t => `<section class="card block"><h2>${hzWrap(t.title)}</h2><div class="tbl"><table>
     <thead><tr>${t.head.map(h => `<th>${hzWrap(h)}</th>`).join("")}</tr></thead>
     <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${c.path ? `<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="${c.path}"/></svg>` : hzWrap(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
 const vocabView = L => `
     <div class="hide-bar" role="group" aria-label="Ẩn để tự kiểm tra"><span>Ẩn</span>${[["hz", "Chữ Hán"], ["py", "Pinyin"], ["mean", "Nghĩa"]].map(([k, t]) =>
       `<button data-hide="${k}" aria-pressed="${document.body.classList.contains("hide-" + k)}">${t}</button>`).join("")}</div>
-    <ul class="words card">${L.words.map(wordRow).join("")}</ul>
+    <div class="words card"><table>
+      <thead><tr><th class="num">#</th><th>Chữ Hán</th><th>Pinyin</th><th class="c-pos">Từ loại</th><th>Nghĩa</th><th><span class="sr">Nghe</span></th></tr></thead>
+      <tbody>${L.words.map(wordRow).join("")}</tbody></table></div>
     ${L.chips ? `<section class="card block"><h2>${esc(L.chips.title)}</h2><div class="chips">${L.chips.items.map(c => {
       const [h, py, n] = c.split(" ");
       return `<button data-say="${h}" aria-label="Nghe số ${n}"><span class="tile" lang="zh">${h}</span><b>${esc(py)}</b><small>${n}</small></button>`;
