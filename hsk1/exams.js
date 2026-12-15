@@ -1,10 +1,14 @@
-// Luyện đề nghe theo cấu trúc đề HSK 1: 4 phần. Câu hỏi tự soạn, chỉ dùng từ của các bài đã học.
+// Luyện đề theo cấu trúc đề HSK 1: 4 phần nghe (có say) rồi 4 phần đọc (có pin). Câu hỏi tự soạn, chỉ dùng từ của các bài đã học.
 // Đáp án không được chứa "/" (dấu đó nghĩa là "hoặc").
 // Khóa là mã bài (tab Luyện đề của bài đó); "full" là đề thi thử của cả cấp.
 const q = (say, answer, opts, vi) => ({ say, text: `{${answer}}`, opts, note: `${say} · ${vi}` });
 const m = (say, answer, vi) => ({ say, text: `{${answer}}`, note: `${say} · ${vi}` });
-const P1 = "Phần 1: nghe cụm từ, chọn hình đúng", P2 = "Phần 2: nghe câu hỏi, chọn câu trả lời",
-      P3 = "Phần 3: nghe hội thoại, chọn hình phù hợp", P4 = "Phần 4: nghe câu và câu hỏi, chọn đáp án";
+const r = (text, pin, vi, opts) => ({ text, pin, note: vi, opts });
+const P1 = "Nghe phần 1: nghe cụm từ, chọn hình", P2 = "Nghe phần 2: nghe câu hỏi, chọn câu trả lời",
+      P3 = "Nghe phần 3: nghe hội thoại, chọn hình", P4 = "Nghe phần 4: nghe câu và câu hỏi, chọn đáp án";
+const R1 = "Đọc phần 1: chọn hình hợp với câu", R2 = "Đọc phần 2: ghép câu hỏi với câu trả lời",
+      R3 = "Đọc phần 3: chọn từ điền vào chỗ trống", R4 = "Đọc phần 4: đọc câu, chọn đáp án đúng";
+const SPK = "说话人 (shuōhuàrén) nghĩa là người nói.";
 const twice = "Như đề thật, mỗi câu nên nghe hai lần.";
 
 export const EXAMS = {
@@ -20,9 +24,23 @@ export const EXAMS = {
       m("喂，你好！你好，姐姐！", "📞", "Alo, xin chào! – Chào chị!"),
       m("她是谁？她是我的中文老师。", "👩‍🏫", "Cô ấy là ai? – Cô ấy là cô giáo tiếng Trung của tôi."),
       m("你女儿几岁？她今年四岁。", "👧🎂", "Con gái bạn mấy tuổi? – Năm nay cháu 4 tuổi.") ] },
-    { title: P4, hint: "说话人 (shuōhuàrén) nghĩa là người nói.", items: [
+    { title: P4, hint: SPK, items: [
       q("我叫安妮，我是泰国人。说话人是哪国人？", "泰国人", ["中国人", "法国人", "泰国人"], "Tôi tên là Annie, tôi là người Thái Lan. Người nói là người nước nào?"),
-      q("我女儿十岁，我儿子六岁。她儿子几岁？", "六岁", ["六岁", "十岁", "十六岁"], "Con gái tôi 10 tuổi, con trai tôi 6 tuổi. Con trai cô ấy mấy tuổi?") ] } ],
+      q("我女儿十岁，我儿子六岁。她儿子几岁？", "六岁", ["六岁", "十岁", "十六岁"], "Con gái tôi 10 tuổi, con trai tôi 6 tuổi. Con trai cô ấy mấy tuổi?") ] },
+    { title: R1, bank: ["👧🎂", "👋", "👨‍👩‍👧", "👩‍🏫"], items: [
+      r("这是我的汉语老师。 {👩‍🏫}", "Zhè shì wǒ de Hànyǔ lǎoshī.", "Đây là cô giáo tiếng Trung của tôi."),
+      r("我家有三口人。 {👨‍👩‍👧}", "Wǒ jiā yǒu sān kǒu rén.", "Nhà tôi có 3 người."),
+      r("我女儿今年六岁。 {👧🎂}", "Wǒ nǚ'ér jīnnián liù suì.", "Con gái tôi năm nay 6 tuổi.") ] },
+    { title: R2, bank: ["我叫李文。", "二十个。", "不是，我是学生。", "很忙。"], items: [
+      r("你工作忙吗？\n{很忙。}", "Nǐ gōngzuò máng ma?", "Công việc của bạn bận không? – Rất bận."),
+      r("你是老师吗？\n{不是，我是学生。}", "Nǐ shì lǎoshī ma?", "Bạn là giáo viên à? – Không, tôi là học sinh."),
+      r("你有多少个学生？\n{二十个。}", "Nǐ yǒu duōshao gè xuésheng?", "Bạn có bao nhiêu học sinh? – 20 em.") ] },
+    { title: R3, bank: ["和", "几", "哪"], items: [
+      r("你儿子今年{几}岁？", "Nǐ érzi jīnnián ( ) suì?", "Con trai bạn năm nay mấy tuổi?"),
+      r("A：你是{哪}国人？\nB：我是中国人。", "Nǐ shì ( ) guó rén? – Wǒ shì Zhōngguó rén.", "Bạn là người nước nào? – Tôi là người Trung Quốc.") ] },
+    { title: R4, items: [
+      r("我有两个孩子，儿子八岁，女儿五岁。\n★ 女儿几岁？ {五岁}", "Wǒ yǒu liǎng gè háizi, érzi bā suì, nǚ'ér wǔ suì. ★ Nǚ'ér jǐ suì?", "Tôi có hai con, con trai 8 tuổi, con gái 5 tuổi. Con gái mấy tuổi?", ["五岁", "八岁", "两岁"]),
+      r("他是泰国人，他女朋友是中国人。\n★ 他女朋友是哪国人？ {中国人}", "Tā shì Tàiguó rén, tā nǚpéngyou shì Zhōngguó rén. ★ Tā nǚpéngyou shì nǎ guó rén?", "Anh ấy là người Thái, bạn gái là người Trung Quốc. Bạn gái là người nước nào?", ["泰国人", "法国人", "中国人"]) ] } ],
 
   bai5: [
     { title: P1, hint: twice, items: [
@@ -36,9 +54,23 @@ export const EXAMS = {
       m("你喜欢吃饺子吗？我很喜欢。", "🥟", "Bạn thích ăn sủi cảo không? – Tôi rất thích."),
       m("这是谁的电脑？是我的，是新的。", "💻", "Đây là máy tính của ai? – Của tôi, máy mới."),
       m("星期天你做什么？我在家休息。", "🛋️😌", "Chủ nhật bạn làm gì? – Tôi ở nhà nghỉ ngơi.") ] },
-    { title: P4, hint: "说话人 (shuōhuàrén) nghĩa là người nói.", items: [
+    { title: P4, hint: SPK, items: [
       q("今天星期五，明天我休息。说话人星期几休息？", "星期六", ["星期五", "星期六", "星期日"], "Hôm nay thứ 6, ngày mai tôi nghỉ. Người nói nghỉ thứ mấy?"),
-      q("我会做面条儿，不会做饺子。说话人会做什么？", "面条儿", ["面条儿", "饺子", "中国菜"], "Tôi biết nấu mì, không biết làm sủi cảo. Người nói biết làm món gì?") ] } ],
+      q("我会做面条儿，不会做饺子。说话人会做什么？", "面条儿", ["面条儿", "饺子", "中国菜"], "Tôi biết nấu mì, không biết làm sủi cảo. Người nói biết làm món gì?") ] },
+    { title: R1, bank: ["📞", "💻", "🥟", "🛋️😌"], items: [
+      r("我很喜欢吃饺子。 {🥟}", "Wǒ hěn xǐhuan chī jiǎozi.", "Tôi rất thích ăn sủi cảo."),
+      r("今天我不工作，在家休息。 {🛋️😌}", "Jīntiān wǒ bù gōngzuò, zài jiā xiūxi.", "Hôm nay tôi không làm việc, ở nhà nghỉ ngơi."),
+      r("这是我的新电脑。 {💻}", "Zhè shì wǒ de xīn diànnǎo.", "Đây là máy tính mới của tôi.") ] },
+    { title: R2, bank: ["星期六。", "三月八号。", "会做一些。", "我儿子的。"], items: [
+      r("你会做菜吗？\n{会做一些。}", "Nǐ huì zuò cài ma?", "Bạn biết nấu ăn không? – Biết nấu một ít."),
+      r("今天星期几？\n{星期六。}", "Jīntiān xīngqī jǐ?", "Hôm nay thứ mấy? – Thứ 7."),
+      r("这是谁的电脑？\n{我儿子的。}", "Zhè shì shéi de diànnǎo?", "Đây là máy tính của ai? – Của con trai tôi.") ] },
+    { title: R3, bank: ["真", "会", "月"], items: [
+      r("她不{会}做饭。", "Tā bú ( ) zuò fàn.", "Cô ấy không biết nấu cơm."),
+      r("A：你的电脑{真}好看！\nB：谢谢！", "Nǐ de diànnǎo ( ) hǎokàn! – Xièxie!", "Máy tính của bạn đẹp thật! – Cảm ơn!") ] },
+    { title: R4, hint: SPK, items: [
+      r("今天十号，我十二号休息。\n★ 说话人几号休息？ {十二号}", "Jīntiān shí hào, wǒ shí'èr hào xiūxi. ★ Shuōhuàrén jǐ hào xiūxi?", "Hôm nay ngày 10, tôi nghỉ ngày 12. Người nói nghỉ ngày mấy?", ["十号", "十一号", "十二号"]),
+      r("我会做中国菜，不会做泰国菜。\n★ 说话人会做什么菜？ {中国菜}", "Wǒ huì zuò Zhōngguó cài, bú huì zuò Tàiguó cài. ★ Shuōhuàrén huì zuò shénme cài?", "Tôi biết nấu món Trung, không biết nấu món Thái. Người nói biết nấu món gì?", ["中国菜", "泰国菜", "法国菜"]) ] } ],
 
   full: [
     { title: P1, hint: twice, items: [
@@ -59,10 +91,34 @@ export const EXAMS = {
       m("你妈妈会做中国菜吗？会，她做的菜很好。", "👩‍🍳", "Mẹ bạn biết nấu món Trung Quốc không? – Có, mẹ nấu rất ngon."),
       m("你家有几口人？四口人，爸爸、妈妈、妹妹和我。", "👨‍👩‍👧‍👦", "Nhà bạn có mấy người? – 4 người: bố, mẹ, em gái và tôi."),
       m("你的新电脑真好看！谢谢！", "💻", "Máy tính mới của bạn đẹp thật! – Cảm ơn!") ] },
-    { title: P4, hint: "说话人 (shuōhuàrén) nghĩa là người nói.", items: [
+    { title: P4, hint: SPK, items: [
       q("我叫李文，我不是老师，我是学生。说话人是老师吗？", "不是", ["是", "不是", "没有"], "Tôi tên là Lý Văn, tôi không phải giáo viên, tôi là học sinh. Người nói là giáo viên à?"),
       q("我星期一工作，星期二休息。说话人星期几休息？", "星期二", ["星期一", "星期二", "星期天"], "Thứ 2 tôi làm việc, thứ 3 tôi nghỉ. Người nói nghỉ thứ mấy?"),
       q("我儿子十二岁，我女儿八岁。她女儿几岁？", "八岁", ["八岁", "十岁", "十二岁"], "Con trai tôi 12 tuổi, con gái tôi 8 tuổi. Con gái cô ấy mấy tuổi?"),
       q("我喜欢吃中国菜，我女朋友喜欢吃泰国菜。他女朋友喜欢吃什么？", "泰国菜", ["中国菜", "法国菜", "泰国菜"], "Tôi thích món Trung, bạn gái tôi thích món Thái. Bạn gái anh ấy thích ăn gì?"),
-      q("今天六号，我很忙，八号我休息。说话人几号休息？", "八号", ["六号", "七号", "八号"], "Hôm nay ngày 6, tôi rất bận, ngày 8 tôi nghỉ. Người nói nghỉ ngày mấy?") ] } ],
+      q("今天六号，我很忙，八号我休息。说话人几号休息？", "八号", ["六号", "七号", "八号"], "Hôm nay ngày 6, tôi rất bận, ngày 8 tôi nghỉ. Người nói nghỉ ngày mấy?") ] },
+    { title: R1, bank: ["🍜", "👋", "👨‍🍳", "📞", "👨‍👩‍👧‍👧", "👩‍🎓"], items: [
+      r("哥哥今天做饭。 {👨‍🍳}", "Gēge jīntiān zuò fàn.", "Hôm nay anh trai nấu cơm."),
+      r("我家有四口人，爸爸、妈妈、姐姐和我。 {👨‍👩‍👧‍👧}", "Wǒ jiā yǒu sì kǒu rén, bàba, māma, jiějie hé wǒ.", "Nhà tôi có 4 người: bố, mẹ, chị gái và tôi."),
+      r("我女儿喜欢吃面条儿。 {🍜}", "Wǒ nǚ'ér xǐhuan chī miàntiáor.", "Con gái tôi thích ăn mì."),
+      r("她是学生，不是老师。 {👩‍🎓}", "Tā shì xuésheng, bú shì lǎoshī.", "Cô ấy là học sinh, không phải giáo viên."),
+      r("同学们，再见！ {👋}", "Tóngxuémen, zàijiàn!", "Tạm biệt các em!") ] },
+    { title: R2, bank: ["五口人。", "没事！", "我叫安妮。", "九月一号。", "有，我有一个哥哥。", "我女朋友。"], items: [
+      r("对不起！\n{没事！}", "Duìbuqǐ!", "Xin lỗi! – Không sao!"),
+      r("她是谁？\n{我女朋友。}", "Tā shì shéi?", "Cô ấy là ai? – Bạn gái tôi."),
+      r("你家有几口人？\n{五口人。}", "Nǐ jiā yǒu jǐ kǒu rén?", "Nhà bạn có mấy người? – 5 người."),
+      r("今天几月几号？\n{九月一号。}", "Jīntiān jǐ yuè jǐ hào?", "Hôm nay ngày mấy tháng mấy? – Ngày 1 tháng 9."),
+      r("你有哥哥吗？\n{有，我有一个哥哥。}", "Nǐ yǒu gēge ma?", "Bạn có anh trai không? – Có, tôi có một anh trai.") ] },
+    { title: R3, bank: ["岁", "喜欢", "的", "什么", "也", "请问"], items: [
+      r("我儿子今年九{岁}。", "Wǒ érzi jīnnián jiǔ ( ).", "Con trai tôi năm nay 9 tuổi."),
+      r("你叫{什么}名字？", "Nǐ jiào ( ) míngzi?", "Bạn tên là gì?"),
+      r("这是我{的}中文老师。", "Zhè shì wǒ ( ) Zhōngwén lǎoshī.", "Đây là cô giáo tiếng Trung của tôi."),
+      r("我是学生，她{也}是学生。", "Wǒ shì xuésheng, tā ( ) shì xuésheng.", "Tôi là học sinh, cô ấy cũng là học sinh."),
+      r("我很{喜欢}我的新电脑。", "Wǒ hěn ( ) wǒ de xīn diànnǎo.", "Tôi rất thích máy tính mới của tôi.") ] },
+    { title: R4, hint: SPK, items: [
+      r("我叫白家月，我是中国人，我的老师也是中国人。\n★ 老师是哪国人？ {中国人}", "Wǒ jiào Bái Jiāyuè, wǒ shì Zhōngguó rén, wǒ de lǎoshī yě shì Zhōngguó rén. ★ Lǎoshī shì nǎ guó rén?", "Tôi tên Bạch Gia Nguyệt, tôi là người Trung Quốc, giáo viên của tôi cũng vậy. Giáo viên là người nước nào?", ["法国人", "泰国人", "中国人"]),
+      r("我妹妹二十岁，我二十五岁。\n★ 妹妹多大？ {二十岁}", "Wǒ mèimei èrshí suì, wǒ èrshíwǔ suì. ★ Mèimei duō dà?", "Em gái tôi 20 tuổi, tôi 25 tuổi. Em gái bao nhiêu tuổi?", ["十五岁", "二十岁", "二十五岁"]),
+      r("星期六我做饭，星期日妈妈做饭。\n★ 星期六谁做饭？ {说话人}", "Xīngqīliù wǒ zuò fàn, xīngqīrì māma zuò fàn. ★ Xīngqīliù shéi zuò fàn?", "Thứ 7 tôi nấu cơm, chủ nhật mẹ nấu. Thứ 7 ai nấu cơm?", ["说话人", "妈妈", "爸爸"]),
+      r("我姐姐工作很忙，星期天也不休息。\n★ 姐姐的工作忙吗？ {很忙}", "Wǒ jiějie gōngzuò hěn máng, xīngqītiān yě bù xiūxi. ★ Jiějie de gōngzuò máng ma?", "Chị tôi công việc rất bận, chủ nhật cũng không nghỉ. Công việc của chị có bận không?", ["不忙", "很忙", "不太忙"]),
+      r("这个电脑是哥哥的，不是我的。\n★ 电脑是谁的？ {哥哥的}", "Zhège diànnǎo shì gēge de, bú shì wǒ de. ★ Diànnǎo shì shéi de?", "Máy tính này của anh trai, không phải của tôi. Máy tính của ai?", ["姐姐的", "哥哥的", "说话人的"]) ] } ],
 };

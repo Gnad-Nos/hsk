@@ -18,6 +18,11 @@ const tiles = s => hanziOf(s).map(c => `<span class="tile">${c}</span>`).join(""
 const titleOf = L => hanziOf(L.title).join("");
 const [pyOf, viOf] = [0, 1].map(i => L => L.sub.split(" · ")[i]);
 
+const examSize = exam => {
+  const n = f => exam.filter(f).reduce((a, ex) => a + ex.items.length, 0);
+  return `${n(() => true)} câu: ${n(isListening)} nghe, ${n(ex => !isListening(ex))} đọc`;
+};
+
 // ---- Trang chủ ----
 function progress(v, L) {
   const done = L.exercises.map((ex, i) => +bestScore(`${v.id}:${L.id}`, i) / ex.items.length);
@@ -48,7 +53,7 @@ function homeView(v) {
         <span class="meta">${p.bar}<span>${p.full ? `Đúng hết ${p.full}/${L.exercises.length} bài tập` : `${L.words.length} từ, ${L.exercises.length} bài tập`}</span></span></a></li>`;
     }).join("")}</ul>
     ${v.exam.length ? `<a class="exam-card card" href="#${v.id}/thi-thu"><span><strong>Thi thử HSK ${v.n}</strong>
-      ${v.exam.reduce((a, ex) => a + ex.items.length, 0)} câu nghe, ${v.exam.length} phần như đề thật, dùng từ của các bài đã có</span><span class="btn">Bắt đầu thi ${icon("next")}</span></a>` : ""}
+      ${examSize(v.exam)}, cấu trúc như đề thật, dùng từ của các bài đã có</span><span class="btn">Bắt đầu thi ${icon("next")}</span></a>` : ""}
   </main>`;
 }
 
@@ -84,19 +89,22 @@ const cellHTML = c => {
 const readView = L => `<p class="hint">Bấm vào từng ô để nghe, rồi đọc theo.</p>` + L.grids.map(g => `
     <section class="card block"><h2>${esc(g.title)}</h2>${g.rows.map(r => `<div class="cells">${r.map(cellHTML).join("")}</div>`).join("")}</section>`).join("");
 const quizView = key => `<div class="quizzes">${quizzes.map((q, i) => quizHTML(q, i, key)).join("")}</div>`;
-// Đề nghe: làm xong hết các phần thì hiện tổng điểm.
+// Đề gồm phần nghe rồi phần đọc; làm xong hết thì hiện tổng điểm.
+const isListening = ex => !!ex.items[0].say;
 const examTotal = () => {
-  const left = quizzes.filter(q => !q.results).length, all = quizzes.flatMap(q => q.results ?? []);
-  return left ? `Còn ${left}/${quizzes.length} phần chưa kiểm tra.` : `Tổng điểm: ${all.filter(r => r.every(Boolean)).length}/${all.length} câu đúng.`;
+  const left = quizzes.filter(q => !q.results).length;
+  if (left) return `Còn ${left}/${quizzes.length} phần chưa kiểm tra.`;
+  const score = qs => { const all = qs.flatMap(q => q.results); return `${all.filter(r => r.every(Boolean)).length}/${all.length}`; };
+  return `Tổng điểm: ${score(quizzes)} câu đúng (nghe ${score(quizzes.filter(q => isListening(q.ex)))}, đọc ${score(quizzes.filter(q => !isListening(q.ex)))}).`;
 };
-const examView = key => `<p class="hint">Bấm nút loa để nghe, chọn đáp án, xong mỗi phần thì bấm Kiểm tra để xem lời thoại và nghĩa.</p>
+const examView = key => `<p class="hint">Làm xong mỗi phần thì bấm Kiểm tra để xem đáp án và nghĩa. Bấm tên phần để mở hoặc đóng.</p>
     ${quizView(key)}<p class="total card" id="total" aria-live="polite">${examTotal()}</p>`;
 const sideNav = ({ v, L, tab }) => `<nav class="side" aria-label="Các bài HSK ${v.n}"><p>Các bài học HSK ${v.n}</p>${v.lessons.map(x =>
       `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${x === L ? ' aria-current="page"' : ""}><b>Bài ${x.n}</b><span>${esc(viOf(x))}</span></a>`).join("")}
-      ${v.exam.length ? `<a href="#${v.id}/thi-thu"${L ? "" : ' aria-current="page"'}><b>Thi thử</b><span>Đề nghe HSK ${v.n}</span></a>` : ""}</nav>`;
+      ${v.exam.length ? `<a href="#${v.id}/thi-thu"${L ? "" : ' aria-current="page"'}><b>Thi thử</b><span>Đề nghe và đọc HSK ${v.n}</span></a>` : ""}</nav>`;
 const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
     <main><div class="lesson-head exam-head"><p class="eyebrow">HSK ${r.v.n}</p><h1>Thi thử HSK ${r.v.n}</h1>
-      <p>Phần nghe, dùng từ vựng Bài ${r.v.lessons[0].n} đến Bài ${r.v.lessons.at(-1).n}</p></div>
+      <p>${examSize(r.v.exam)}, dùng từ vựng Bài ${r.v.lessons[0].n} đến Bài ${r.v.lessons.at(-1).n}</p></div>
       ${examView(r.key)}
       <a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
 
@@ -147,6 +155,7 @@ function itemHTML(q, qi, ii) {
   const wrong = res?.includes(false);
   const answer = it.parts.map(p => typeof p === "string" ? p : p.ans[0]).join("").replace(/^[^\n]*\n/, m => q.ex.tones ? "" : m);
   return `${it.vi ? `<p class="vi">${esc(it.vi)}</p>` : ""}
+    ${it.pin ? `<p class="pin">${esc(it.pin)}</p>` : ""}
     <div class="line">${it.pic ? `<span class="pic${/\p{L}/u.test(it.pic) ? " words-in" : ""}">${esc(it.pic)}</span>` : ""}${it.py ? `<button class="play" data-py="${esc(it.py)}" aria-label="Nghe">${icon("sound")}</button>` : ""}${it.say ? `<button class="play" data-say="${esc(it.say)}" aria-label="Nghe">${icon("sound")}</button>` : ""}<div class="text">${line}</div></div>${opts}
     ${wrong ? `<p class="answer${isPic(answer) ? " pic-answer" : ""}">Đáp án: ${hzWrap(answer).replace(/\n/g, "<br>")}</p>` : ""}
     ${res && it.note ? `<p class="explain">${hzWrap(it.note)}</p>` : ""}`;
@@ -220,7 +229,7 @@ function render() {
   const r = route(), { v, L, tab, full } = r, switchLevel = !L && !full && document.querySelector(".hero");
   audio?.pause();
   const set = full ? v.exam : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : [];
-  quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 || tab !== "bai-tap" }));
+  quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 }));
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
   $("home").href = `#${v.id}`;

@@ -167,8 +167,9 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .blank.active { border-color: var(--red); background: var(--red-soft); }
 .blank.ok { background: var(--jade-soft); border: 1.5px solid var(--jade); color: var(--jade); }
 .blank.bad { background: var(--red-soft); border: 1.5px solid var(--red); color: var(--red-deep); }
+.pin { color: var(--muted); font-size: 15px; line-height: 1.45; text-wrap: pretty; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.opt { min-width: 48px; min-height: 46px; padding: 4px 16px; font-size: 19px; border: 1px solid var(--line); border-bottom: 3px solid #cfd7d3; border-radius: 12px; background: var(--card); }
+.opt { text-wrap: balance; min-width: 48px; min-height: 46px; padding: 4px 16px; font-size: 19px; border: 1px solid var(--line); border-bottom: 3px solid #cfd7d3; border-radius: 12px; background: var(--card); }
 .opt:active:not(:disabled) { border-bottom-width: 1px; translate: 0 2px; }
 .opt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .opt:disabled { opacity: .28; cursor: default; background: var(--card); border-color: var(--line); color: inherit; }

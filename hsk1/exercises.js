@@ -55,7 +55,11 @@ export const EXERCISES = {
       { py: "gǒu", text: "g{ǒu}", opts: ["ǒu","ǎo","uǒ"] },
       { py: "nù", text: "n{ù}", opts: ["ì","ù","ǜ"] },
       { py: "kāi", text: "k{āi}", opts: ["āo","ēi","āi"] },
-      { py: "dōng", text: "d{ōng}", opts: ["ōng","ēng","uō"] } ] }
+      { py: "dōng", text: "d{ōng}", opts: ["ōng","ēng","uō"] } ] },
+    { title: "看图片 · Nhìn hình chọn hội thoại đúng", bank: ["老师，您好！— 同学们好！", "再见！— 再见！", "谢谢！— 不客气！"], items: [
+      { pic: "🎁🙏", text: "{谢谢！— 不客气！}", note: "Xièxie! – Bú kèqi! · Cảm ơn! – Không có gì!" },
+      { pic: "👩‍🏫🙋", text: "{老师，您好！— 同学们好！}", note: "Lǎoshī, nín hǎo! – Tóngxuémen hǎo! · Em chào cô ạ! – Chào các em!" },
+      { pic: "👋🚪", text: "{再见！— 再见！}", note: "Zàijiàn! – Zàijiàn! · Tạm biệt! – Tạm biệt!" } ] }
   ],
 
   bai2: [
@@ -98,7 +102,13 @@ export const EXERCISES = {
       { py: "jiàn", text: "j{iàn}", opts: ["iàng","ià","iàn"] },
       { py: "qún", text: "q{ún}", opts: ["ún","ín","uán"] },
       { py: "jiā", text: "j{iā}", opts: ["iē","iā","iāo"] },
-      { py: "xué", text: "x{ué}", opts: ["ié","iáo","ué"] } ] }
+      { py: "xué", text: "x{ué}", opts: ["ié","iáo","ué"] } ] },
+    { title: "Nghe và điền thanh điệu cho âm tiết", hint: "Nghe rồi chọn thanh điệu đúng cho từng âm tiết.", tones: true, items: [
+      { py: "xuě", text: "{xuě}" }, { py: "jiào", text: "{jiào}" }, { py: "qián", text: "{qián}" }, { py: "jiǔ", text: "{jiǔ}" }, { py: "xīn", text: "{xīn}" }, { py: "qǐng", text: "{qǐng}" }, { py: "xià", text: "{xià}" }, { py: "jí", text: "{jí}" } ] },
+    { title: "看图片 · Nhìn hình chọn hội thoại đúng", bank: ["你叫什么名字？— 我叫李文。", "很高兴认识你。— 认识你我也很高兴。", "对不起！— 没事！"], items: [
+      { pic: "😣🙏", text: "{对不起！— 没事！}", note: "Duìbuqǐ! – Méishì! · Xin lỗi! – Không sao!" },
+      { pic: "📛❓", text: "{你叫什么名字？— 我叫李文。}", note: "Nǐ jiào shénme míngzi? – Wǒ jiào Lǐ Wén. · Bạn tên là gì? – Tôi tên là Lý Văn." },
+      { pic: "🤝😊", text: "{很高兴认识你。— 认识你我也很高兴。}", note: "Hěn gāoxìng rènshi nǐ. – Rènshi nǐ wǒ yě hěn gāoxìng. · Rất vui được quen bạn. – Quen bạn tôi cũng rất vui." } ] }
   ],
 
   bai3: [
@@ -142,7 +152,13 @@ export const EXERCISES = {
       { py: "chuáng", text: "ch{uáng}", opts: ["uán","uáng","áng"] },
       { py: "shuǐ", text: "sh{uǐ}", opts: ["uǐ","uǎ","uǒ"] },
       { py: "rì", text: "r{ì}", opts: ["è","ù","ì"] },
-      { py: "shéi", text: "sh{éi}", opts: ["uí","éi","ái"] } ] }
+      { py: "shéi", text: "sh{éi}", opts: ["uí","éi","ái"] } ] },
+    { title: "Nghe và điền thanh điệu cho âm tiết", hint: "Nghe rồi chọn thanh điệu đúng cho từng âm tiết.", tones: true, items: [
+      { py: "chē", text: "{chē}" }, { py: "rén", text: "{rén}" }, { py: "chàng", text: "{chàng}" }, { py: "zǎo", text: "{zǎo}" }, { py: "shǒu", text: "{shǒu}" }, { py: "zhēn", text: "{zhēn}" }, { py: "suì", text: "{suì}" }, { py: "shì", text: "{shì}" } ] },
+    { title: "看图片 · Nhìn hình chọn hội thoại đúng", bank: ["她是谁？— 她是我女朋友。", "你是哪国人？— 我是法国人。", "喂，你好！— 你好！"], items: [
+      { pic: "📞", text: "{喂，你好！— 你好！}", note: "Wèi, nǐ hǎo! – Nǐ hǎo! · Alo, xin chào! – Xin chào!" },
+      { pic: "👩‍❤️‍👨", text: "{她是谁？— 她是我女朋友。}", note: "Tā shì shéi? – Tā shì wǒ nǚpéngyou. · Cô ấy là ai? – Cô ấy là bạn gái tôi." },
+      { pic: "🌍❓🇫🇷", text: "{你是哪国人？— 我是法国人。}", note: "Nǐ shì nǎ guó rén? – Wǒ shì Fǎguó rén. · Bạn là người nước nào? – Tôi là người Pháp." } ] }
   ],
 
   bai4: [
@@ -193,7 +209,9 @@ export const EXERCISES = {
       { say: "谢谢", text: "谢谢 đọc là {xièxie}", opts: ["xièxiè","xièxie"], note: "cảm ơn" },
       { say: "饺子", text: "饺子 đọc là {jiǎozi}", opts: ["jiǎozi","jiǎozǐ"], note: "子 ở cuối danh từ thường đọc nhẹ. · sủi cảo" },
       { say: "漂亮", text: "漂亮 đọc là {piàoliang}", opts: ["piàoliàng","piàoliang"], note: "đẹp" },
-      { say: "今年", text: "今年 đọc là {jīnnián}", opts: ["jīnnian","jīnnián"], note: "今年 đọc đủ hai thanh, không có thanh nhẹ. · năm nay" } ] }
+      { say: "今年", text: "今年 đọc là {jīnnián}", opts: ["jīnnian","jīnnián"], note: "今年 đọc đủ hai thanh, không có thanh nhẹ. · năm nay" } ] },
+    { title: "Nghe và chọn âm tiết", hint: "Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
+      { pair: ["mén","méng"] }, { pair: ["zhī","zī"] }, { pair: ["láng","lán"] }, { pair: ["jǔ","jǐ"] }, { pair: ["rù","lù"] }, { pair: ["kè","gè"] }, { pair: ["qī","jī"] }, { pair: ["chū","shū"] } ] }
   ],
 
   bai5: [
