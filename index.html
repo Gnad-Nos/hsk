@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSK1 · Tổng hợp từ vựng Bài 2–5</title>
+<style>
+  :root {
+    --bg: #fbf6f0; --card: #fff; --ink: #2b2420; --muted: #8a7d73;
+    --red: #c8382f; --red-soft: #fbe7e3; --gold: #d99a2b; --line: #efe3d8;
+    --pos-danh: #2f7d5b; --pos-dong: #c8382f; --pos-tinh: #8a4fbf; --pos-dai: #2a6fb3;
+    --pos-tro: #b07a12; --pos-luong: #b3477a; --pos-khac: #6b6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .hz { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "KaiTi", serif; }
+  header { background: linear-gradient(135deg, #b8302a, #d9573c); color: #fff; padding: 28px 20px 22px; text-align: center; }
+  header h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(251,246,240,.95); backdrop-filter: blur(6px);
+        border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  nav a { text-decoration: none; color: var(--red); background: var(--card); border: 1px solid #f0cfc8;
+          padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+  nav a:hover { background: var(--red-soft); }
+  .tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .tools span { color: var(--muted); font-size: 13px; }
+  .tools button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 12px;
+                  border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .tools button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 14px 60px; }
+  section.lesson { background: var(--card); border-radius: 16px; box-shadow: 0 2px 14px rgba(80,40,20,.07);
+                   margin: 22px 0; overflow: hidden; scroll-margin-top: 70px; }
+  .lesson-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .badge { background: var(--red); color: #fff; border-radius: 12px; min-width: 54px; height: 54px; display: grid;
+           place-items: center; font-weight: 700; font-size: 22px; }
+  .lesson-head h2 { margin: 0; font-size: 22px; }
+  .lesson-head .sub { color: var(--muted); font-size: 14px; }
+  .count { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  h3 { margin: 0; padding: 16px 20px 8px; font-size: 15px; color: var(--red); text-transform: uppercase; letter-spacing: .6px; }
+  .note { padding: 0 20px 6px; color: var(--muted); font-size: 13px; margin: 0; }
+  .tbl-wrap { overflow-x: auto; padding: 0 12px 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase;
+       letter-spacing: .5px; padding: 8px 10px; white-space: nowrap; border-bottom: 2px solid var(--line); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:nth-child(even) { background: #fffaf6; }
+  tbody tr:hover { background: var(--red-soft); }
+  td.num { color: var(--muted); width: 36px; text-align: center; font-size: 14px; }
+  td.hanzi { font-size: 30px; color: var(--red); white-space: nowrap; width: 1%; }
+  td.py { font-size: 18px; color: #3d3632; white-space: nowrap; }
+  td.mean { font-size: 16px; }
+  td.say { width: 40px; text-align: center; }
+  .say button { border: 0; background: transparent; cursor: pointer; font-size: 18px; opacity: .55; }
+  .say button:hover { opacity: 1; }
+  .pos { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+         color: #fff; white-space: nowrap; }
+  .pos.danh { background: var(--pos-danh); } .pos.dong { background: var(--pos-dong); }
+  .pos.tinh { background: var(--pos-tinh); } .pos.dai { background: var(--pos-dai); }
+  .pos.tro { background: var(--pos-tro); } .pos.luong { background: var(--pos-luong); }
+  .pos.lien, .pos.than, .pos.khac { background: var(--pos-khac); }
+  .tag { font-size: 11px; color: var(--gold); border: 1px solid var(--gold); border-radius: 6px; padding: 0 5px;
+         margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+  /* self-test: hidden columns blur until clicked */
+  body.hide-hz td.hanzi:not(.shown), body.hide-py td.py:not(.shown), body.hide-mean td.mean:not(.shown) {
+    filter: blur(7px); cursor: pointer; user-select: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 20px 16px; }
+  .chip { background: var(--red-soft); color: #7a2a22; border-radius: 10px; padding: 6px 12px; font-size: 17px; }
+  .grid { display: grid; gap: 6px; padding: 4px 20px 16px; }
+  .grid .row { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+  .grid .cell { font: inherit; color: inherit; cursor: pointer; background: #fff4ef; border: 1px solid #f3dad2; border-radius: 8px; text-align: center; padding: 6px 4px; font-size: 17px; }
+  .grid .cell:hover { background: var(--red-soft); border-color: var(--red); }
+  .grid .cell.playing { background: var(--red); color: #fff; }
+  .legend .pos { border: 1px solid rgba(255,255,255,.75); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 14px 0 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 20px 40px; }
+  @media (max-width: 600px) {
+    td.hanzi { font-size: 24px; } td.py { font-size: 15px; } td.mean { font-size: 14px; }
+    th.c-pos, td.c-pos { display: none; }
+  }
+  @media print {
+    nav, .tools, .say { display: none !important; }
+    section.lesson { box-shadow: none; border: 1px solid var(--line); break-inside: avoid-page; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="hz">汉语</span> HSK1 · Từ vựng Bài 2 – 5</h1>
+  <p>Tổng hợp các bảng từ vựng trong bài giảng, theo đúng thứ tự từng bài</p>
+  <div class="legend" id="legend"></div>
+</header>
+
+<nav>
+  <a href="#bai2">Bài 2</a><a href="#bai3">Bài 3</a><a href="#bai4">Bài 4</a><a href="#bai5">Bài 5</a>
+  <div class="tools">
+    <span>Tự kiểm tra – ẩn:</span>
+    <button data-hide="hz" aria-pressed="false">Chữ Hán</button>
+    <button data-hide="py" aria-pressed="false">Pinyin</button>
+    <button data-hide="mean" aria-pressed="false">Nghĩa</button>
+  </div>
+</nav>
+
+<main id="app"></main>
+<footer>Mẹo: bật "ẩn" một cột rồi bấm vào ô bị mờ để xem đáp án · bấm 🔊 để nghe phát âm (giọng tiếng Trung của máy).</footer>
+
+<script>
+const POS = { danh: "Danh từ", dong: "Động từ", tinh: "Tính từ", dai: "Đại từ", tro: "Trợ từ / phó từ",
+              luong: "Lượng từ", lien: "Liên từ", than: "Thán từ" };
+const POS_SHORT = { danh: "danh", dong: "động", tinh: "tính", dai: "đại", tro: "trợ", luong: "lượng", lien: "liên", than: "thán" };
+
+// [hán tự, pinyin, từ loại, nghĩa, ghi chú?]  — ghi chú "tên riêng" ứng với dấu * trong slide
+const LESSONS = [
+  { id: "bai2", n: 2, title: "我叫李文！", sub: "Wǒ jiào Lǐ Wén! · Tôi tên là Lý Văn",
+    words: [
+      ["请问","qǐngwèn","dong","cho hỏi, xin hỏi"],
+      ["叫","jiào","dong","gọi, tên là"],
+      ["什么","shénme","dai","gì, cái gì (từ để hỏi)"],
+      ["名字","míngzi","danh","tên"],
+      ["是","shì","dong","là, thì"],
+      ["没事","méishì","dong","không sao, không có việc gì"],
+      ["很","hěn","tro","rất, quá, hết sức"],
+      ["高兴","gāoxìng","tinh","vui, vui vẻ"],
+      ["认识","rènshi","dong","quen, quen biết, nhận biết"],
+      ["也","yě","tro","cũng, cũng vậy"] ],
+    grids: [
+      { title: "Luyện đọc vận mẫu", rows: [
+        ["bā","mǎ","pò","mó","le","hē"], ["yī","nǐ","hú","bù","yú","lǚ"],
+        ["gāi","tài","měi","féi","māo","gǎo"], ["huò","duō","miè","tiě"],
+        ["huái","guài","huì","duì"], ["huā","guā","yuè","lüè"] ] },
+      { title: "Luyện 4 thanh điệu", rows: [
+        ["jī","jí","jǐ","jì"], ["jiū","jiú","jiǔ","jiù"], ["qū","qú","qǔ","qù"],
+        ["xuē","xué","xuě","xuè"], ["zī","zí","zǐ","zì"], ["cāi","cái","cǎi","cài"],
+        ["sān","sán","sǎn","sàn"], ["gāng","gáng","gǎng","gàng"], ["fēng","féng","fěng","fèng"] ] },
+      { title: "Luyện đọc âm tiết", rows: [
+        ["bǎo","pán","me","měi","fèi","fēng","nǎi","lè","tiě","dù"],
+        ["bā|ba","pò","dì","yǔ","qù","guā","huǒ","kàng","jiāo","qiáo"],
+        ["miáo","kuài","duì","zuǐ","cuì","yuè","lüe","yīn","yīng","qíng"],
+        ["qǐng","xīn","míng","jīn","zī","sì","sè"] ] },
+      { title: "Luyện đọc từ hai âm tiết", rows: [
+        ["hěn|hǎo","bú|qù","měi|hǎo","dù|guò","miáo|xiě","liǎo|jiě","yǔ|sǎn"],
+        ["guā|fēng","bì|zuǐ","gǎn|mào","ēn|ài","yīn|yǔ","gǎn|qíng","kě|lè"] ] } ] },
+
+  { id: "bai3", n: 3, title: "你叫什么名字！", sub: "Nǐ jiào shénme míngzi? · Bạn tên là gì?",
+    words: [
+      ["人","rén","danh","người, con người"],
+      ["的","de","tro","của (chỉ sở hữu)"],
+      ["是","shì","dong","là, vâng","slide ngữ pháp"],
+      ["中国","Zhōngguó","danh","Trung Quốc","tên riêng"],
+      ["法国","Fǎguó","danh","nước Pháp","tên riêng"],
+      ["中文","Zhōngwén","danh","tiếng Trung","tên riêng"],
+      ["这","zhè","dai","đây, này"],
+      ["谁","shéi / shuí","dai","ai (dùng để hỏi)"],
+      ["女朋友","nǚpéngyou","danh","bạn gái"],
+      ["哪","nǎ","dai","nào, cái gì, ở đâu (dùng để hỏi)"],
+      ["国","guó","danh","quốc gia, đất nước"],
+      ["她","tā","dai","cô ấy, chị ấy"],
+      ["他","tā","dai","anh ấy, ông ấy","slide ngữ pháp"],
+      ["泰国","Tàiguó","danh","Thái Lan","tên riêng"],
+      ["喂","wèi","than","alo (gọi điện), ê, này"],
+      ["姐姐","jiějie","danh","chị gái"],
+      ["工作","gōngzuò","danh","công việc"],
+      ["还","hái","tro","vẫn"],
+      ["忙","máng","tinh","bận"],
+      ["吗","ma","tro","đứng cuối câu để hỏi (… không?)"],
+      ["对","duì","tinh","đúng, phải"],
+      ["太","tài","tro","quá, rất, lắm"],
+      ["想","xiǎng","dong","nhớ"] ],
+    tables: [
+      { title: "Quy tắc viết y / w khi vận mẫu đứng một mình", head: ["Vận mẫu gốc","Khi đứng một mình","Ví dụ"], rows: [
+        ["i","yi","衣 yī"],["ia","ya","呀 yā"],["ie","ye","也 yě"],["iao","yao","要 yào"],["iou","you","有 yǒu"],
+        ["ian","yan","眼 yǎn"],["iang","yang","羊 yáng"],["in","yin","音 yīn"],["ing","ying","英 yīng"],["iong","yong","用 yòng"],
+        ["u","wu","五 wǔ"],["ua","wa","挖 wā"],["uo","wo","我 wǒ"],["uai","wai","外 wài"],["uei","wei","为 wèi"],
+        ["uan","wan","万 wàn"],["uen","wen","文 wén"],["uang","wang","王 wáng"],["ueng","weng","翁 wēng"],
+        ["ü","yu","鱼 yú"],["üe","yue","月 yuè"],["üan","yuan","元 yuán"],["ün","yun","云 yún"] ] },
+      { title: "Tóm tắt", head: ["Nguyên âm đầu","Biến thành"], rows: [["i","y"],["u","w"],["ü","yu"]] } ] },
+
+  { id: "bai4", n: 4, title: "她是我的汉语老师", sub: "Tā shì wǒ de Hànyǔ lǎoshī · Cô ấy là cô giáo tiếng Hán của tôi",
+    words: [
+      ["有","yǒu","dong","có"],
+      ["多少","duōshao","dai","bao nhiêu (thường hỏi số lượng > 10, hỏi giá)"],
+      ["个","gè","luong","cái, chiếc (lượng từ chung)"],
+      ["哥哥","gēge","danh","anh trai"],
+      ["呢","ne","tro","đứng cuối câu để hỏi lại (… thì sao?)"],
+      ["家","jiā","danh","nhà, gia đình"],
+      ["几","jǐ","dai","mấy (hỏi số lượng nhỏ, < 10)"],
+      ["口","kǒu","luong","lượng từ đếm người trong gia đình"],
+      ["爸爸","bàba","danh","bố"],
+      ["妈妈","māma","danh","mẹ"],
+      ["妹妹","mèimei","danh","em gái"],
+      ["和","hé","lien","và"],
+      ["儿子","érzi","danh","con trai"],
+      ["孩子","háizi","danh","con (chung cả nam và nữ)"],
+      ["女儿","nǚ'ér","danh","con gái"],
+      ["岁","suì","luong","tuổi"],
+      ["他","tā","dai","anh ấy, cậu ấy"],
+      ["今年","jīnnián","danh","năm nay"],
+      ["多","duō","dai","bao nhiêu (多大: bao nhiêu tuổi)"],
+      ["大","dà","tinh","to, lớn"] ],
+    chips: { title: "Đếm số 1 – 10", items: ["一 yī 1","二 èr 2","三 sān 3","四 sì 4","五 wǔ 5","六 liù 6","七 qī 7","八 bā 8","九 jiǔ 9","十 shí 10"] } },
+
+  { id: "bai5", n: 5, title: "今天我休息", sub: "Jīntiān wǒ xiūxi · Hôm nay tôi nghỉ",
+    words: [
+      ["今天","jīntiān","danh","hôm nay"],
+      ["号","hào","danh","ngày (dùng trong văn nói)"],
+      ["月","yuè","danh","tháng"],
+      ["日","rì","danh","ngày (dùng trong văn viết)"],
+      ["星期","xīngqī","danh","tuần, thứ"],
+      ["星期日","xīngqīrì","danh","chủ nhật"],
+      ["星期天","xīngqītiān","danh","chủ nhật"],
+      ["休息","xiūxi","dong","nghỉ ngơi"],
+      ["会","huì","dong","biết, có thể, có khả năng"],
+      ["做饭","zuò fàn","dong","nấu cơm"],
+      ["做","zuò","dong","làm"],
+      ["面条儿","miàntiáor","danh","mì sợi"],
+      ["饺子","jiǎozi","danh","sủi cảo, há cảo"],
+      ["一些","yìxiē","luong","một chút, một ít"],
+      ["菜","cài","danh","món ăn"],
+      ["下班","xiàbān","dong","tan ca, tan làm"],
+      ["新","xīn","tinh","mới"],
+      ["电脑","diànnǎo","danh","máy tính"],
+      ["真","zhēn","tinh","thật, thật là"],
+      ["好看","hǎokàn","tinh","đẹp, đẹp mắt"],
+      ["喜欢","xǐhuan","dong","thích"],
+      ["它","tā","dai","nó (chỉ vật)"] ],
+    tables: [
+      { title: "Các ngày trong tuần", head: ["星期","Pinyin","周 (cách nói khác)","Pinyin","Nghĩa"], hz: [0,2], rows: [
+        ["星期一","xīngqīyī","周一","zhōuyī","Thứ 2"],["星期二","xīngqī'èr","周二","zhōu'èr","Thứ 3"],
+        ["星期三","xīngqīsān","周三","zhōusān","Thứ 4"],["星期四","xīngqīsì","周四","zhōusì","Thứ 5"],
+        ["星期五","xīngqīwǔ","周五","zhōuwǔ","Thứ 6"],["星期六","xīngqīliù","周六","zhōuliù","Thứ 7"],
+        ["星期天 / 星期日","xīngqītiān / xīngqīrì","周日","zhōurì","Chủ nhật"] ] },
+      { title: "Câu vị ngữ danh từ (lược bỏ 是)", head: ["Cách dùng","Ví dụ"], rows: [
+        ["Nói tuổi","我20岁。 Wǒ èrshí suì."],["Nói ngày, thứ","今天星期一。 Jīntiān xīngqīyī."],
+        ["Nói quốc tịch","我中国人。 Wǒ Zhōngguó rén."] ] } ] }
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const hzWrap = s => esc(s).replace(/([㐀-鿿]+)/g, '<span class="hz">$1</span>');
+
+function vocabTable(words) {
+  const rows = words.map((w, i) => `<tr>
+      <td class="num">${i + 1}</td>
+      <td class="hanzi hz">${esc(w[0])}</td>
+      <td class="py">${esc(w[1])}</td>
+      <td class="c-pos"><span class="pos ${w[2]}">${POS_SHORT[w[2]]}</span></td>
+      <td class="mean">${esc(w[3])}${w[4] ? `<span class="tag">${esc(w[4])}</span>` : ""}</td>
+      <td class="say"><button title="Nghe" data-say="${esc(w[0])}">🔊</button></td></tr>`).join("");
+  return `<h3>Từ vựng · 生词</h3><div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>Chữ Hán</th><th>Pinyin</th><th class="c-pos">Từ loại</th><th>Nghĩa</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function plainTable(t) {
+  const body = t.rows.map(r => `<tr>${r.map(c => `<td>${hzWrap(c)}</td>`).join("")}</tr>`).join("");
+  return `<h3>${esc(t.title)}</h3><div class="tbl-wrap"><table>
+    <thead><tr>${t.head.map(h => `<th>${hzWrap(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+document.getElementById("app").innerHTML = LESSONS.map(L => `
+  <section class="lesson" id="${L.id}">
+    <div class="lesson-head">
+      <div class="badge">${L.n}</div>
+      <div><h2 class="hz">第${"零一二三四五六七八九"[L.n]}课：${esc(L.title)}</h2><div class="sub">${esc(L.sub)}</div></div>
+      <div class="count">${L.words ? L.words.length + " từ" : "Phát âm"}</div>
+    </div>
+    ${L.note ? `<p class="note" style="padding-top:12px">${esc(L.note)}</p>` : ""}
+    ${L.words ? vocabTable(L.words) : ""}
+    ${L.chips ? `<h3>${esc(L.chips.title)}</h3><div class="chips">${L.chips.items.map(c => `<span class="chip">${hzWrap(c)}</span>`).join("")}</div>` : ""}
+    ${(L.grids || []).map(g => `<h3>${esc(g.title)}</h3><div class="grid">${g.rows.map(r =>
+        `<div class="row">${r.map(c => `<button class="cell" data-py="${esc(c)}" title="Nghe">${esc(c.replace(/\|/g, ""))}</button>`).join("")}</div>`).join("")}</div>`).join("")}
+    ${(L.tables || []).map(plainTable).join("")}
+  </section>`).join("");
+
+document.getElementById("legend").innerHTML = Object.keys(POS).map(k => `<span class="pos ${k}">${POS[k]}</span>`).join("");
+
+document.querySelectorAll("[data-hide]").forEach(b => b.addEventListener("click", () => {
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  document.body.classList.toggle("hide-" + b.dataset.hide, on);
+  document.querySelectorAll(".shown").forEach(td => td.classList.remove("shown"));
+}));
+document.addEventListener("click", e => {
+  const td = e.target.closest("td.hanzi, td.py, td.mean");
+  if (td) td.classList.toggle("shown");
+  const say = e.target.closest("[data-say]");
+  if (say) speak(say.dataset.say);
+  const cell = e.target.closest("[data-py]");
+  if (cell) speakPinyin(cell);
+});
+
+// Ô pinyin: phát file ghi âm chuẩn cho từng âm tiết (ü → uu, thanh nhẹ → 5).
+const PY_MP3 = "https://cdn.jsdelivr.net/gh/davinfifield/mp3-chinese-pinyin-sound@master/mp3/";
+const TONES = { "ā":"a1","á":"a2","ǎ":"a3","à":"a4","ē":"e1","é":"e2","ě":"e3","è":"e4","ī":"i1","í":"i2","ǐ":"i3","ì":"i4",
+  "ō":"o1","ó":"o2","ǒ":"o3","ò":"o4","ū":"u1","ú":"u2","ǔ":"u3","ù":"u4","ǖ":"ü1","ǘ":"ü2","ǚ":"ü3","ǜ":"ü4" };
+const NO_NEUTRAL_FILE = /^(?!(de|dei|le|ma|ne)$)/; // chỉ 5 âm này có file thanh nhẹ
+function pyFile(syl) {
+  let tone = 5, base = "";
+  for (const ch of syl.toLowerCase().normalize("NFC")) {
+    const t = TONES[ch];
+    if (t) { base += t[0]; tone = +t[1]; } else base += ch;
+  }
+  base = base.replace(/ü/g, "uu");
+  if (tone === 5 && NO_NEUTRAL_FILE.test(base)) tone = 1; // shortcut: không có file thanh nhẹ thì đọc thanh 1
+  return base + tone;
+}
+function speakPinyin(cell) {
+  const files = cell.dataset.py.split("|").map(pyFile);
+  document.querySelectorAll(".cell.playing").forEach(c => c.classList.remove("playing"));
+  cell.classList.add("playing");
+  const play = i => {
+    if (i >= files.length) return cell.classList.remove("playing");
+    if (audio) audio.pause();
+    audio = new Audio(PY_MP3 + files[i] + ".mp3");
+    audio.onended = () => play(i + 1);
+    audio.play().catch(() => cell.classList.remove("playing"));
+  };
+  play(0);
+}
+
+// Giọng Google Translate (cần mạng); lỗi thì dùng giọng có sẵn của máy.
+let audio;
+function speak(text) {
+  if (audio) audio.pause();
+  audio = new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=0.8&q=" + encodeURIComponent(text));
+  audio.play().catch(() => {
+    if (!("speechSynthesis" in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN"; u.rate = 0.8;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+}
+</script>
+</body>
+</html>
