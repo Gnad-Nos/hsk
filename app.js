@@ -14,7 +14,7 @@ function vocabTable(words) {
       <td class="mean">${esc(w[3])}${w[4] ? `<span class="tag">${esc(w[4])}</span>` : ""}</td>
       <td class="say"><button title="Nghe" data-say="${esc(w[0])}">🔊</button></td></tr>`).join("");
   return `<h3>Từ vựng · 生词</h3><div class="tbl-wrap"><table>
-    <thead><tr><th>#</th><th>Chữ Hán</th><th>Pinyin</th><th class="c-pos">Từ loại</th><th>Nghĩa</th><th></th></tr></thead>
+    <thead><tr><th class="c-num">#</th><th>Chữ Hán</th><th>Pinyin</th><th class="c-pos">Từ loại</th><th>Nghĩa</th><th></th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
 }
 function plainTable(t) {

@@ -5,6 +5,8 @@
   --pos-tro: #b07a12; --pos-luong: #b3477a; --pos-khac: #6b6b6b;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a { touch-action: manipulation; } /* bấm nhanh không bị phóng to trên iPhone */
 body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
        background: var(--bg); color: var(--ink); line-height: 1.5; }
 .hz { font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "KaiTi", serif; }
@@ -65,16 +67,13 @@ body.hide-hz td.hanzi:not(.shown), body.hide-py td.py:not(.shown), body.hide-mea
 .chip { background: var(--red-soft); color: #7a2a22; border-radius: 10px; padding: 6px 12px; font-size: 17px; }
 .grid { display: grid; gap: 6px; padding: 4px 20px 16px; }
 .grid .row { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.grid .row:has([data-py*="|"]) { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } /* từ nhiều âm tiết */
 .grid .cell { font: inherit; color: inherit; cursor: pointer; background: #fff4ef; border: 1px solid #f3dad2; border-radius: 8px; text-align: center; padding: 6px 4px; font-size: 17px; }
 .grid .cell:hover { background: var(--red-soft); border-color: var(--red); }
 .grid .cell.playing { background: var(--red); color: #fff; }
 .legend .pos { border: 1px solid rgba(255,255,255,.75); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 14px 0 0; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 20px 40px; }
-@media (max-width: 600px) {
-  td.hanzi { font-size: 24px; } td.py { font-size: 15px; } td.mean { font-size: 14px; }
-  th.c-pos, td.c-pos { display: none; }
-}
 @media print {
   nav, .tools, .say { display: none !important; }
   section.lesson { box-shadow: none; border: 1px solid var(--line); break-inside: avoid-page; }
@@ -107,7 +106,7 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px
 .blank.bad { background: #fde8e6; border-color: var(--red); color: #9b241c; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
 .opt { min-width: 44px; min-height: 44px; padding: 4px 14px; font-size: 18px !important; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(80,40,20,.1); }
-.opt:hover:not(:disabled) { border-color: var(--red); }
+@media (hover: hover) { .opt:hover:not(:disabled) { border-color: var(--red); } }
 .opt[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .opt:disabled { opacity: .25; }
 .undo { border: 0; background: none; color: var(--muted); min-height: 44px; }
@@ -117,3 +116,48 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px
 .foot { display: flex; gap: 14px; align-items: center; padding: 14px 20px 0; }
 .btn { border: 0; border-radius: 10px; padding: 11px 20px; background: var(--red); color: #fff; font-weight: 600 !important; }
 .btn:disabled { background: #e6d9ce; color: #75685e; }
+
+/* Điện thoại: đặt cuối file để ghi đè các luật ở trên */
+@media (max-width: 640px), (max-height: 500px) and (pointer: coarse) { /* dọc, hoặc xoay ngang */
+  header { padding: 12px; }
+  header h1 { font-size: 20px; gap: 10px; }
+  header h1 img { width: 32px; height: 32px; border-radius: 8px; }
+  header p { font-size: 13px; margin-top: 4px; }
+
+  /* chỉ hàng chọn bài dính trên đầu, hàng "ẩn cột" cuộn theo trang */
+  nav { display: contents; }
+  #lessons { position: sticky; top: 0; z-index: 10; flex-wrap: nowrap; padding: 6px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  #lessons a { flex: 1; padding: 0; line-height: 42px; text-align: center; }
+  .tools { padding: 8px 8px 0; gap: 6px; }
+  .tools span { width: 100%; text-align: center; }
+  .tools button { flex: 1; min-height: 44px; font-size: 14px; }
+
+  main { padding: 0 8px 24px; }
+  section.lesson { margin: 10px 0; border-radius: 12px; }
+  .lesson-head { padding: 12px; gap: 12px; }
+  .badge { min-width: 40px; height: 40px; border-radius: 10px; font-size: 18px; }
+  .lesson-head h2 { font-size: 18px; }
+  .lesson-head .sub { font-size: 13px; }
+  h3 { padding: 14px 12px 6px; }
+  .note { padding: 0 12px 6px; }
+
+  .tbl-wrap { padding: 0 6px 12px; }
+  th { white-space: normal; font-size: 11px; letter-spacing: 0; }
+  th, td { padding: 8px 5px; }
+  td { font-size: 14px; }
+  td.hanzi { font-size: 24px; } td.py { font-size: 15px; white-space: normal; } td.mean { font-size: 15px; }
+  th.c-pos, td.c-pos, th.c-num, td.num { display: none; }
+  td.say { padding: 0; width: 44px; }
+  .say button { width: 44px; height: 44px; opacity: .8; }
+  .tag { display: inline-block; margin-left: 0; white-space: normal; }
+
+  .chips, .grid { padding: 4px 12px 14px; }
+  .grid .row { grid-template-columns: repeat(4, 1fr); }
+  .grid .row:has([data-py*="|"]) { grid-template-columns: repeat(2, 1fr); }
+  .grid .cell { min-height: 44px; }
+
+  .quiz ol { padding: 0 12px 0 32px; }
+  .foot { padding: 14px 12px 0; flex-wrap: wrap; }
+  .foot .btn { flex: 1; min-height: 48px; }
+  footer { padding: 4px 16px 28px; }
+}
