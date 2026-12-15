@@ -1,0 +1,185 @@
+export const POS = { danh: "Danh từ", dong: "Động từ", tinh: "Tính từ", dai: "Đại từ", tro: "Trợ từ / phó từ",
+              luong: "Lượng từ", lien: "Liên từ", than: "Thán từ" };
+export const POS_SHORT = { danh: "danh", dong: "động", tinh: "tính", dai: "đại", tro: "trợ", luong: "lượng", lien: "liên", than: "thán" };
+
+// [hán tự, pinyin, từ loại, nghĩa, ghi chú?]  — ghi chú "tên riêng" ứng với dấu * trong slide
+export const LESSONS = [
+  { id: "bai2", n: 2, title: "我叫李文！", sub: "Wǒ jiào Lǐ Wén! · Tôi tên là Lý Văn",
+    words: [
+      ["请问","qǐngwèn","dong","cho hỏi, xin hỏi"],
+      ["叫","jiào","dong","gọi, tên là"],
+      ["什么","shénme","dai","gì, cái gì (từ để hỏi)"],
+      ["名字","míngzi","danh","tên"],
+      ["是","shì","dong","là, thì"],
+      ["没事","méishì","dong","không sao, không có việc gì"],
+      ["很","hěn","tro","rất, quá, hết sức"],
+      ["高兴","gāoxìng","tinh","vui, vui vẻ"],
+      ["认识","rènshi","dong","quen, quen biết, nhận biết"],
+      ["也","yě","tro","cũng, cũng vậy"] ],
+    grids: [
+      { title: "Luyện đọc vận mẫu", rows: [
+        ["bā","mǎ","pò","mó","le","hē"], ["yī","nǐ","hú","bù","yú","lǚ"],
+        ["gāi","tài","měi","féi","māo","gǎo"], ["huò","duō","miè","tiě"],
+        ["huái","guài","huì","duì"], ["huā","guā","yuè","lüè"] ] },
+      { title: "Luyện 4 thanh điệu", rows: [
+        ["jī","jí","jǐ","jì"], ["jiū","jiú","jiǔ","jiù"], ["qū","qú","qǔ","qù"],
+        ["xuē","xué","xuě","xuè"], ["zī","zí","zǐ","zì"], ["cāi","cái","cǎi","cài"],
+        ["sān","sán","sǎn","sàn"], ["gāng","gáng","gǎng","gàng"], ["fēng","féng","fěng","fèng"] ] },
+      { title: "Luyện đọc âm tiết", rows: [
+        ["bǎo","pán","me","měi","fèi","fēng","nǎi","lè","tiě","dù"],
+        ["bā|ba","pò","dì","yǔ","qù","guā","huǒ","kàng","jiāo","qiáo"],
+        ["miáo","kuài","duì","zuǐ","cuì","yuè","lüe","yīn","yīng","qíng"],
+        ["qǐng","xīn","míng","jīn","zī","sì","sè"] ] },
+      { title: "Luyện đọc từ hai âm tiết", rows: [
+        ["hěn|hǎo","bú|qù","měi|hǎo","dù|guò","miáo|xiě","liǎo|jiě","yǔ|sǎn"],
+        ["guā|fēng","bì|zuǐ","gǎn|mào","ēn|ài","yīn|yǔ","gǎn|qíng","kě|lè"] ] } ] },
+
+  { id: "bai3", n: 3, title: "你叫什么名字！", sub: "Nǐ jiào shénme míngzi? · Bạn tên là gì?",
+    words: [
+      ["人","rén","danh","người, con người"],
+      ["的","de","tro","của (chỉ sở hữu)"],
+      ["是","shì","dong","là, vâng","slide ngữ pháp"],
+      ["中国","Zhōngguó","danh","Trung Quốc","tên riêng"],
+      ["法国","Fǎguó","danh","nước Pháp","tên riêng"],
+      ["中文","Zhōngwén","danh","tiếng Trung","tên riêng"],
+      ["这","zhè","dai","đây, này"],
+      ["谁","shéi / shuí","dai","ai (dùng để hỏi)"],
+      ["女朋友","nǚpéngyou","danh","bạn gái"],
+      ["哪","nǎ","dai","nào, cái gì, ở đâu (dùng để hỏi)"],
+      ["国","guó","danh","quốc gia, đất nước"],
+      ["她","tā","dai","cô ấy, chị ấy"],
+      ["他","tā","dai","anh ấy, ông ấy","slide ngữ pháp"],
+      ["泰国","Tàiguó","danh","Thái Lan","tên riêng"],
+      ["喂","wèi","than","alo (gọi điện), ê, này"],
+      ["姐姐","jiějie","danh","chị gái"],
+      ["工作","gōngzuò","danh","công việc"],
+      ["还","hái","tro","vẫn"],
+      ["忙","máng","tinh","bận"],
+      ["吗","ma","tro","đứng cuối câu để hỏi (… không?)"],
+      ["对","duì","tinh","đúng, phải"],
+      ["太","tài","tro","quá, rất, lắm"],
+      ["想","xiǎng","dong","nhớ"] ],
+    grids: [
+      { title: "Luyện đọc từ một âm tiết", rows: [
+        ["zhī","zhí","zhǐ","zhì"],
+        ["chuāng","chuáng","chuǎng","chuàng"],
+        ["xiāng","xiáng","xiǎng","xiàng"],
+        ["shēn","shén","shěn","shèn"],
+        ["zān","zán","zǎn","zàn"],
+        ["xuān","xuán","xuǎn","xuàn"],
+        ["yīng","yíng","yǐng","yìng"],
+        ["rāng","ráng","rǎng","ràng"] ] },
+      { title: "Luyện đọc từ hai âm tiết", rows: [
+        ["rèn|zhēn","rú|guǒ","xǐ|zǎo","zhào|piàn"],
+        ["cí|diǎn","yǐ|qián","yǐ|hòu","yǎn|liào"],
+        ["zháo|jí","huǒ|chē","zì|jǐ","yǎn|jìng"],
+        ["tóng|xué","tóng|shì","tóng|yì","tū|rán"],
+        ["yì|si","zhàng|fu","tóu|fa","shì|qing"] ] } ],
+    tables: [
+      { title: "Quy tắc viết y / w khi vận mẫu đứng một mình", head: ["Vận mẫu gốc","Khi đứng một mình","Ví dụ"], rows: [
+        ["i","yi","衣 yī"],["ia","ya","呀 yā"],["ie","ye","也 yě"],["iao","yao","要 yào"],["iou","you","有 yǒu"],
+        ["ian","yan","眼 yǎn"],["iang","yang","羊 yáng"],["in","yin","音 yīn"],["ing","ying","英 yīng"],["iong","yong","用 yòng"],
+        ["u","wu","五 wǔ"],["ua","wa","挖 wā"],["uo","wo","我 wǒ"],["uai","wai","外 wài"],["uei","wei","为 wèi"],
+        ["uan","wan","万 wàn"],["uen","wen","文 wén"],["uang","wang","王 wáng"],["ueng","weng","翁 wēng"],
+        ["ü","yu","鱼 yú"],["üe","yue","月 yuè"],["üan","yuan","元 yuán"],["ün","yun","云 yún"] ] },
+      { title: "Tóm tắt", head: ["Nguyên âm đầu","Biến thành"], rows: [["i","y"],["u","w"],["ü","yu"]] } ] },
+
+  { id: "bai4", n: 4, title: "她是我的汉语老师", sub: "Tā shì wǒ de Hànyǔ lǎoshī · Cô ấy là cô giáo tiếng Hán của tôi",
+    words: [
+      ["有","yǒu","dong","có"],
+      ["多少","duōshao","dai","bao nhiêu (thường hỏi số lượng > 10, hỏi giá)"],
+      ["个","gè","luong","cái, chiếc (lượng từ chung)"],
+      ["哥哥","gēge","danh","anh trai"],
+      ["呢","ne","tro","đứng cuối câu để hỏi lại (… thì sao?)"],
+      ["家","jiā","danh","nhà, gia đình"],
+      ["几","jǐ","dai","mấy (hỏi số lượng nhỏ, < 10)"],
+      ["口","kǒu","luong","lượng từ đếm người trong gia đình"],
+      ["爸爸","bàba","danh","bố"],
+      ["妈妈","māma","danh","mẹ"],
+      ["妹妹","mèimei","danh","em gái"],
+      ["和","hé","lien","và"],
+      ["儿子","érzi","danh","con trai"],
+      ["孩子","háizi","danh","con (chung cả nam và nữ)"],
+      ["女儿","nǚ'ér","danh","con gái"],
+      ["岁","suì","luong","tuổi"],
+      ["他","tā","dai","anh ấy, cậu ấy"],
+      ["今年","jīnnián","danh","năm nay"],
+      ["多","duō","dai","bao nhiêu (多大: bao nhiêu tuổi)"],
+      ["大","dà","tinh","to, lớn"] ],
+    grids: [
+      { title: "Thanh 1 + thanh 1/2/3/4", rows: [
+        ["kā|fēi","gōng|yuán","jī|chǎng","chē|zhàn"],
+        ["jīn|tiān","jīn|nián","jīng|cǎi","chē|piào"],
+        ["gōng|sī","gāng|cái","cāo|chǎng","jī|dàn"],
+        ["guā|fēng","huān|yíng","jīng|lǐ","jī|huì"],
+        ["guān|xīn","guān|yú","kāi|shǐ","gāo|xìng"] ] },
+      { title: "Thanh 2 + thanh 1/2/3/4", rows: [
+        ["shí|jiān","yín|háng","cí|diǎn","lán|sè"],
+        ["guó|jiā","lóu|fáng","píng|guǒ","huán|jìng"],
+        ["zuó|tiān","lán|qiú","pí|jiǔ","hán|jià"],
+        ["míng|tiān","míng|nián","niú|nǎi","niú|ròu"],
+        ["nián|qīng","Cháng|chéng","yóu|yǒng","yóu|xì"] ] },
+      { title: "Thanh 3 + thanh 1/2/3/4", rows: [
+        ["shǒu|jī","shǒu|zhuó","shǒu|biǎo","shǒu|tào"],
+        ["lǎo|shī","lǎo|rén","yǔ|sǎn","yǒu|yòng"],
+        ["měi|tiān","měi|nián","měi|hǎo","měi|lì"],
+        ["hǎi|biān","hǎi|mián","xǐ|zǎo","gǎn|xiè"],
+        ["yǐ|jīng","yǐ|qián","biǎo|yǎn","biǎo|xiàn"] ] },
+      { title: "Thanh 4 + thanh 1/2/3/4", rows: [
+        ["miàn|bāo","miàn|tiáo","diàn|nǎo","diàn|huà"],
+        ["xià|tiān","qù|nián","tiào|wǔ","shuì|jiào"],
+        ["diàn|dēng","diàn|chí","diàn|yǐng","diàn|shì"],
+        ["chàng|gē","fù|xí","Hàn|yǔ","Hàn|zì"],
+        ["jiàn|kāng","dì|tú","dì|tiě","jiàn|miàn"] ] } ],
+    chips: { title: "Đếm số 1 – 10", items: ["一 yī 1","二 èr 2","三 sān 3","四 sì 4","五 wǔ 5","六 liù 6","七 qī 7","八 bā 8","九 jiǔ 9","十 shí 10"] } },
+
+  { id: "bai5", n: 5, title: "今天我休息", sub: "Jīntiān wǒ xiūxi · Hôm nay tôi nghỉ",
+    words: [
+      ["今天","jīntiān","danh","hôm nay"],
+      ["号","hào","danh","ngày (dùng trong văn nói)"],
+      ["月","yuè","danh","tháng"],
+      ["日","rì","danh","ngày (dùng trong văn viết)"],
+      ["星期","xīngqī","danh","tuần, thứ"],
+      ["星期日","xīngqīrì","danh","chủ nhật"],
+      ["星期天","xīngqītiān","danh","chủ nhật"],
+      ["休息","xiūxi","dong","nghỉ ngơi"],
+      ["会","huì","dong","biết, có thể, có khả năng"],
+      ["做饭","zuò fàn","dong","nấu cơm"],
+      ["做","zuò","dong","làm"],
+      ["面条儿","miàntiáor","danh","mì sợi"],
+      ["饺子","jiǎozi","danh","sủi cảo, há cảo"],
+      ["一些","yìxiē","luong","một chút, một ít"],
+      ["菜","cài","danh","món ăn"],
+      ["下班","xiàbān","dong","tan ca, tan làm"],
+      ["新","xīn","tinh","mới"],
+      ["电脑","diànnǎo","danh","máy tính"],
+      ["真","zhēn","tinh","thật, thật là"],
+      ["好看","hǎokàn","tinh","đẹp, đẹp mắt"],
+      ["喜欢","xǐhuan","dong","thích"],
+      ["它","tā","dai","nó (chỉ vật)"] ],
+    grids: [
+      { title: "Ba âm tiết, bắt đầu bằng thanh 1", rows: [
+        ["xīng|qī|yī","bīng|jī|líng","xīng|qī|wǔ","xīng|qī|liù"],
+        ["qīng|jié|gōng","zhuō|mí|cáng","chī|píng|guǒ","Jiā|ná|dà"],
+        ["gāo|jiǎo|bēi","duī|xuě|rén","huā|yǔ|sǎn","chī|mǐ|fàn"],
+        ["hā|mì|guā","jī|qì|rén","bō|làng|gǔ","yī|wù|shì"] ] },
+      { title: "Ba âm tiết, bắt đầu bằng thanh 2", rows: [
+        ["yán|jiū|shēng","tán|gāng|qín","tú|shū|guǎn","wéi|shēng|sù"],
+        ["yín|háng|jiā","Hán|guó|rén","Hán|guó|yǔ","rén|mín|bì"],
+        ["yóu|yǒng|yī","yóu|yǒng|chí","yóu|yǒng|guǎn","niú|zǎi|kù"],
+        ["mó|shù|shī","fú|wù|yuán","bó|wù|guǎn","míng|xìn|piàn"] ] },
+      { title: "Ba âm tiết, bắt đầu bằng thanh 3", rows: [
+        ["xǐ|yī|jī","pǔ|tōng|rén","zǒng|jīng|lǐ","huǒ|chē|piào"],
+        ["shǐ|xué|jiā","jǐng|chá|jú","měi|nán|zǐ","měi|róng|yuàn"],
+        ["biǎo|yǎn|jiā","xiǎo|yǎn|yuán","Mǐ|lǎo|shǔ","yǎn|chàng|huì"],
+        ["dǎ|zì|jī","pǎo|bù|xié","měi|shù|guǎn","dǎ|diàn|huà"] ] } ],
+    tables: [
+      { title: "Các ngày trong tuần", head: ["星期","Pinyin","周 (cách nói khác)","Pinyin","Nghĩa"], hz: [0,2], rows: [
+        ["星期一","xīngqīyī","周一","zhōuyī","Thứ 2"],["星期二","xīngqī'èr","周二","zhōu'èr","Thứ 3"],
+        ["星期三","xīngqīsān","周三","zhōusān","Thứ 4"],["星期四","xīngqīsì","周四","zhōusì","Thứ 5"],
+        ["星期五","xīngqīwǔ","周五","zhōuwǔ","Thứ 6"],["星期六","xīngqīliù","周六","zhōuliù","Thứ 7"],
+        ["星期天 / 星期日","xīngqītiān / xīngqīrì","周日","zhōurì","Chủ nhật"] ] },
+      { title: "Câu vị ngữ danh từ (lược bỏ 是)", head: ["Cách dùng","Ví dụ"], rows: [
+        ["Nói tuổi","我20岁。 Wǒ èrshí suì."],["Nói ngày, thứ","今天星期一。 Jīntiān xīngqīyī."],
+        ["Nói quốc tịch","我中国人。 Wǒ Zhōngguó rén."] ] } ] }
+];
