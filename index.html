@@ -4,34 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><!-- Google TTS trả 404 nếu có Referer -->
-<meta name="theme-color" content="#b8302a">
-<meta name="description" content="Học tiếng Trung HSK1 Bài 2–5: từ vựng, luyện đọc và bài tập có chấm điểm.">
-<title>Học tiếng Trung HSK1 · Từ vựng và bài tập</title>
+<meta name="theme-color" content="#b3261f">
+<meta name="description" content="Học tiếng Trung theo giáo trình HSK: từ vựng, luyện đọc và bài tập có chấm điểm.">
+<title>Học tiếng Trung HSK</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<!-- Onest có đủ dấu tiếng Việt lẫn pinyin (ǎ ǐ ǒ ǚ…); phần lớn font khác thiếu -->
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1><img src="icon.svg" alt="" width="44" height="44">Học tiếng Trung HSK1</h1>
-  <p>Từ vựng, luyện đọc và bài tập theo từng bài học</p>
-</header>
-
-<nav>
-  <div id="lessons"></div>
-  <div class="tools" id="tools">
-    <span>Ẩn cột:</span>
-    <button data-hide="hz" aria-pressed="false">Chữ Hán</button>
-    <button data-hide="py" aria-pressed="false">Pinyin</button>
-    <button data-hide="mean" aria-pressed="false">Nghĩa</button>
+<svg style="display:none">
+  <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.svg" alt="" width="36" height="36"><span>Học tiếng Trung</span></a>
+    <label class="jump" id="jump"></label>
   </div>
-</nav>
-
-<main id="app"></main>
-<footer><div class="legend" id="legend"></div>
-Mẹo: bật "ẩn" một cột rồi bấm vào ô bị mờ để xem đáp án · bấm 🔊 để nghe phát âm (cần có mạng).</footer>
-
+</header>
+<div id="app"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

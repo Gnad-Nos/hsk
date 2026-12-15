@@ -1,7 +1,3 @@
-export const POS = { danh: "Danh từ", dong: "Động từ", tinh: "Tính từ", dai: "Đại từ", tro: "Trợ từ / phó từ",
-              luong: "Lượng từ", lien: "Liên từ", than: "Thán từ" };
-export const POS_SHORT = { danh: "danh", dong: "động", tinh: "tính", dai: "đại", tro: "trợ", luong: "lượng", lien: "liên", than: "thán" };
-
 // [hán tự, pinyin, từ loại, nghĩa, ghi chú?]  — ghi chú "tên riêng" ứng với dấu * trong slide
 export const LESSONS = [
   { id: "bai2", n: 2, title: "我叫李文！", sub: "Wǒ jiào Lǐ Wén! · Tôi tên là Lý Văn",
@@ -174,11 +170,11 @@ export const LESSONS = [
         ["biǎo|yǎn|jiā","xiǎo|yǎn|yuán","Mǐ|lǎo|shǔ","yǎn|chàng|huì"],
         ["dǎ|zì|jī","pǎo|bù|xié","měi|shù|guǎn","dǎ|diàn|huà"] ] } ],
     tables: [
-      { title: "Các ngày trong tuần", head: ["星期","Pinyin","周 (cách nói khác)","Pinyin","Nghĩa"], hz: [0,2], rows: [
-        ["星期一","xīngqīyī","周一","zhōuyī","Thứ 2"],["星期二","xīngqī'èr","周二","zhōu'èr","Thứ 3"],
-        ["星期三","xīngqīsān","周三","zhōusān","Thứ 4"],["星期四","xīngqīsì","周四","zhōusì","Thứ 5"],
-        ["星期五","xīngqīwǔ","周五","zhōuwǔ","Thứ 6"],["星期六","xīngqīliù","周六","zhōuliù","Thứ 7"],
-        ["星期天 / 星期日","xīngqītiān / xīngqīrì","周日","zhōurì","Chủ nhật"] ] },
+      { title: "Các ngày trong tuần", head: ["星期","Cách nói khác: 周","Nghĩa"], rows: [
+        ["星期一 xīngqīyī","周一 zhōuyī","Thứ 2"],["星期二 xīngqī'èr","周二 zhōu'èr","Thứ 3"],
+        ["星期三 xīngqīsān","周三 zhōusān","Thứ 4"],["星期四 xīngqīsì","周四 zhōusì","Thứ 5"],
+        ["星期五 xīngqīwǔ","周五 zhōuwǔ","Thứ 6"],["星期六 xīngqīliù","周六 zhōuliù","Thứ 7"],
+        ["星期天 xīngqītiān, 星期日 xīngqīrì","周日 zhōurì","Chủ nhật"] ] },
       { title: "Câu vị ngữ danh từ (lược bỏ 是)", head: ["Cách dùng","Ví dụ"], rows: [
         ["Nói tuổi","我20岁。 Wǒ èrshí suì."],["Nói ngày, thứ","今天星期一。 Jīntiān xīngqīyī."],
         ["Nói quốc tịch","我中国人。 Wǒ Zhōngguó rén."] ] } ] }

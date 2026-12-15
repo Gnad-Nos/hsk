@@ -1,16 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LESSONS } from "./data.js";
-import { EXERCISES } from "./exercises.js";
+import { LEVELS } from "./levels.js";
 import { buildItem, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
 
 test("mọi câu đều giải được, không có lựa chọn trùng", () => {
-  for (const L of LESSONS) {
-    assert.ok(EXERCISES[L.id]?.length, L.id);
-    for (const ex of EXERCISES[L.id]) for (const raw of ex.items) {
-      const it = buildItem(raw, ex), where = `${L.id} / ${ex.title} / ${raw.text ?? raw.zh ?? raw.pair}`;
+  for (const level of LEVELS) for (const L of level.lessons) {
+    assert.ok(L.words.length && L.sub.includes(" · "), `${level.id} / ${L.id}`);
+    for (const ex of L.exercises) for (const raw of ex.items) {
+      const it = buildItem(raw, ex), where = `${level.id} / ${L.id} / ${ex.title} / ${raw.text ?? raw.zh ?? raw.pair}`;
       assert.ok(it.blanks.length, where);
       for (const b of it.blanks) {
         assert.ok(b.opts.includes(b.ans[0]), where + " thiếu " + b.ans[0]);
@@ -23,6 +22,11 @@ test("mọi câu đều giải được, không có lựa chọn trùng", () => 
         assert.equal([...alt].sort().join(""), [...it.opts ?? it.blanks[0].opts].join("").split("").sort().join(""), where);
     }
   }
+});
+
+test("mã cấp và mã bài không trùng", () => {
+  const ids = LEVELS.flatMap(v => [v.id, ...v.lessons.map(L => `${v.id}/${L.id}`)]);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test("chấm điểm", () => {

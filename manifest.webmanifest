@@ -1,11 +1,11 @@
 {
-  "name": "Học tiếng Trung HSK1",
-  "short_name": "HSK1",
+  "name": "Học tiếng Trung HSK",
+  "short_name": "HSK",
   "lang": "vi",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#fbf6f0",
-  "theme_color": "#b8302a",
+  "background_color": "#f2f4f3",
+  "theme_color": "#b3261f",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },

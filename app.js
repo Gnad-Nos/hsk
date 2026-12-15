@@ -1,64 +1,124 @@
-import { LESSONS, POS, POS_SHORT } from "./data.js";
-import { EXERCISES } from "./exercises.js";
+import { LEVELS } from "./levels.js";
 import { buildItem, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
+const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ từ / phó từ",
+              luong: "lượng từ", lien: "liên từ", than: "thán từ" };
+const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-const hzWrap = s => esc(s).replace(/([㐀-鿿]+)/g, '<span class="hz">$1</span>');
+const hzWrap = s => esc(s).replace(/([\u3400-\u9fff\u3001-\u3011\uff01-\uff5e]+)/g, '<span class="hz" lang="zh">$1</span>');
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } }, // chế độ riêng tư có thể chặn
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* bỏ qua */ } },
+};
 
-function vocabTable(words) {
-  const rows = words.map((w, i) => `<tr>
-      <td class="num">${i + 1}</td>
-      <td class="hanzi hz">${esc(w[0])}</td>
-      <td class="py">${esc(w[1])}</td>
-      <td class="c-pos"><span class="pos ${w[2]}">${POS_SHORT[w[2]]}</span></td>
-      <td class="mean">${esc(w[3])}${w[4] ? `<span class="tag">${esc(w[4])}</span>` : ""}</td>
-      <td class="say"><button title="Nghe" data-say="${esc(w[0])}">🔊</button></td></tr>`).join("");
-  return `<h3>Từ vựng · 生词</h3><div class="tbl-wrap"><table>
-    <thead><tr><th class="c-num">#</th><th>Chữ Hán</th><th>Pinyin</th><th class="c-pos">Từ loại</th><th>Nghĩa</th><th></th></tr></thead>
-    <tbody>${rows}</tbody></table></div>`;
+// Mỗi chữ Hán nằm trong một ô tập viết (田字格).
+const hanziOf = s => s.match(/\p{Script=Han}/gu) ?? [];
+const tiles = s => hanziOf(s).map(c => `<span class="tile">${c}</span>`).join("");
+const titleOf = L => hanziOf(L.title).join("");
+const [pyOf, viOf] = [0, 1].map(i => L => L.sub.split(" · ")[i]);
+
+// ---- Trang chủ ----
+function progress(v, L) {
+  const done = L.exercises.map((ex, i) => +bestScore(`${v.id}:${L.id}`, i) / ex.items.length);
+  return { full: done.filter(x => x === 1).length, bar: `<span class="steps" aria-hidden="true">${done.map(x => `<i style="--p:${x}"></i>`).join("")}</span>` };
 }
-function plainTable(t) {
-  const body = t.rows.map(r => `<tr>${r.map(c => `<td>${hzWrap(c)}</td>`).join("")}</tr>`).join("");
-  return `<h3>${esc(t.title)}</h3><div class="tbl-wrap"><table>
-    <thead><tr>${t.head.map(h => `<th>${hzWrap(h)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
+function homeView(v) {
+  const [lastV, lastL] = (store.get("hsk:last") ?? "").split("/");
+  const hv = LEVELS.find(x => x.id === lastV && x.lessons.some(l => l.id === lastL)) ?? v;
+  const hl = hv.lessons.find(l => l.id === lastL) ?? hv.lessons[0];
+  const n = hanziOf(hl.title).length, sum = f => v.lessons.reduce((a, L) => a + f(L), 0);
+  return `<section class="hero"><div class="wrap">
+      <p class="eyebrow">HSK ${hv.n}, bài ${hl.n}</p>
+      <h1 class="hero-tiles" lang="zh" style="--n:${n};--m:${n > 5 ? Math.ceil(n / 2) : n}">${tiles(hl.title)}</h1>
+      <div class="hero-foot"><p><span class="hero-py">${esc(pyOf(hl))}</span><br>${esc(viOf(hl))}</p>
+      <a class="btn light" href="#${hv.id}/${hl.id}">${lastL ? "Học tiếp" : "Bắt đầu học"} ${icon("next")}</a></div>
+    </div></section>
+  <main class="wrap">
+    <div class="levels" role="group" aria-label="Cấp HSK">${LEVELS.map(x => x.lessons.length
+      ? `<a href="#${x.id}"${x === v ? ' aria-current="true"' : ""}>HSK ${x.n}</a>`
+      : `<span>HSK ${x.n}<small>Sắp có</small></span>`).join("")}</div>
+    <p class="level-sum">${v.lessons.length} bài, ${sum(L => L.words.length)} từ vựng, ${sum(L => L.exercises.length)} bài tập</p>
+    <ul class="lessons">${v.lessons.map(L => {
+      const p = progress(v, L);
+      return `<li><a class="lesson-card card" href="#${v.id}/${L.id}">
+        <span class="no">Bài ${L.n}</span>
+        <strong class="hz" lang="zh">${titleOf(L)}</strong>
+        <span class="vi">${esc(viOf(L))}</span>
+        <span class="meta">${p.bar}<span>${p.full ? `Đúng hết ${p.full}/${L.exercises.length} bài tập` : `${L.words.length} từ, ${L.exercises.length} bài tập`}</span></span></a></li>`;
+    }).join("")}</ul>
+  </main>`;
 }
 
+// ---- Trang bài học ----
+const wordRow = w => `<li class="word">
+    <div class="hanzi" lang="zh">${tiles(w[0])}</div>
+    <div class="info"><span class="py">${esc(w[1])}</span><span class="pos ${w[2]}">${POS[w[2]]}${w[4] === "tên riêng" ? " riêng" : ""}</span>
+      <span class="mean">${esc(w[3])}</span></div>
+    <button class="play" data-say="${esc(w[0])}" aria-label="Nghe ${esc(w[0])}">${icon("sound")}</button></li>`;
+const tableHTML = t => `<section class="card block"><h2>${hzWrap(t.title)}</h2><div class="tbl"><table>
+    <thead><tr>${t.head.map(h => `<th>${hzWrap(h)}</th>`).join("")}</tr></thead>
+    <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${hzWrap(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
 const vocabView = L => `
-    ${L.note ? `<p class="note" style="padding-top:12px">${esc(L.note)}</p>` : ""}
-    ${L.words ? vocabTable(L.words) : ""}
-    ${L.chips ? `<h3>${esc(L.chips.title)}</h3><div class="chips">${L.chips.items.map(c => `<span class="chip">${hzWrap(c)}</span>`).join("")}</div>` : ""}
-    ${(L.grids || []).map(g => `<h3>${esc(g.title)}</h3><div class="grid">${g.rows.map(r =>
-        `<div class="row">${r.map(c => `<button class="cell" data-py="${esc(c)}" title="Nghe">${esc(c.replace(/\|/g, ""))}</button>`).join("")}</div>`).join("")}</div>`).join("")}
-    ${(L.tables || []).map(plainTable).join("")}`;
+    <div class="hide-bar" role="group" aria-label="Ẩn để tự kiểm tra"><span>Ẩn</span>${[["hz", "Chữ Hán"], ["py", "Pinyin"], ["mean", "Nghĩa"]].map(([k, t]) =>
+      `<button data-hide="${k}" aria-pressed="${document.body.classList.contains("hide-" + k)}">${t}</button>`).join("")}</div>
+    <ul class="words card">${L.words.map(wordRow).join("")}</ul>
+    ${L.chips ? `<section class="card block"><h2>${esc(L.chips.title)}</h2><div class="chips">${L.chips.items.map(c => {
+      const [h, py, n] = c.split(" ");
+      return `<button data-say="${h}" aria-label="Nghe số ${n}"><span class="tile" lang="zh">${h}</span><b>${esc(py)}</b><small>${n}</small></button>`;
+    }).join("")}</div></section>` : ""}
+    ${(L.tables ?? []).map(tableHTML).join("")}`;
+const readView = L => `<p class="hint">Bấm vào từng ô để nghe, rồi đọc theo.</p>` + L.grids.map(g => `
+    <section class="card block"><h2>${esc(g.title)}</h2>${g.rows.map(r => `<div class="cells">${r.map(c =>
+      `<button class="cell" data-py="${esc(c)}">${esc(c.replace(/\|/g, ""))}</button>`).join("")}</div>`).join("")}</section>`).join("");
+const quizView = (L, key) => `<div class="quizzes">${quizzes.map((q, i) => quizHTML(q, i, key)).join("")}</div>`;
+
+function lessonView({ v, L, tab, key }) {
+  const base = `#${v.id}/${L.id}`, cur = on => on ? ' aria-current="page"' : "";
+  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "Luyện đọc"], L.exercises.length && ["bai-tap", "Bài tập"]].filter(Boolean);
+  const next = v.lessons[v.lessons.indexOf(L) + 1];
+  const cta = tab !== "bai-tap" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
+  return `<div class="wrap lesson-page">
+    <nav class="side" aria-label="Các bài HSK ${v.n}"><p>HSK ${v.n}</p>${v.lessons.map(x =>
+      `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${cur(x === L)}><b>${x.n}</b><span class="hz" lang="zh">${titleOf(x)}</span></a>`).join("")}</nav>
+    <main>
+      <div class="lesson-head"><p class="eyebrow">HSK ${v.n}, bài ${L.n}</p><h1 class="hz" lang="zh">${titleOf(L)}</h1>
+        <p><span class="py">${esc(pyOf(L))}</span> ${esc(viOf(L))}</p></div>
+      <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name]) => `<a href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
+      ${tab === "bai-tap" ? quizView(L, key) : tab === "luyen-doc" ? readView(L) : vocabView(L)}
+      <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
+    </main></div>`;
+}
 
 // ---- Bài tập ----
 let quizzes = []; // các bài tập đang hiện: { ex, items, results }
-const scoreKey = (id, i) => `hsk1:${id}:${i}`;
-function bestScore(id, i) { try { return localStorage.getItem(scoreKey(id, i)); } catch { return null; } }
-function saveScore(id, i, n) { try { if (n > +bestScore(id, i)) localStorage.setItem(scoreKey(id, i), n); } catch { /* chế độ riêng tư */ } }
+const scoreKey = (id, i) => `${id}:${i}`;
+const bestScore = (id, i) => store.get(scoreKey(id, i));
+const saveScore = (id, i, n) => { if (n > +bestScore(id, i)) store.set(scoreKey(id, i), n); };
 const newQuiz = ex => ({ ex, items: ex.items.map(raw => buildItem(raw, ex)), results: null });
 
 function itemHTML(q, qi, ii) {
   const it = q.items[ii], res = q.results?.[ii];
   let bi = -1;
-  const line = it.parts.map(p => {
-    if (typeof p === "string") return hzWrap(p).replace(/\n/g, "<br>");
+  // dấu câu ngay sau chỗ trống đi liền với chỗ trống, không rơi xuống dòng một mình
+  const punct = /^[，。？！、：,.?!]*/;
+  const line = it.parts.map((p, i) => {
+    if (typeof p === "string") return hzWrap(i ? p.replace(punct, "") : p).replace(/\n/g, "<br>");
     bi++;
     const val = picked(p) || (q.ex.tones ? stripTone(p.ans[0]) : "");
     const cls = res ? (res[bi] ? "ok" : "bad") : it.active === bi ? "active" : "";
     const label = `Chỗ trống ${bi + 1}${val ? ": " + val : ""}${res ? (res[bi] ? ", đúng" : ", sai") : ""}`;
-    return `<button class="blank ${cls}${p.pick === null ? " empty" : ""}" data-blank="${bi}" aria-label="${esc(label)}"${res ? " disabled" : ""}>${hzWrap(val) || "&nbsp;"}${res ? (res[bi] ? " ✓" : " ✗") : ""}</button>`;
+    return `<span class="nb"><button class="blank ${cls}${p.pick === null ? " empty" : ""}" data-blank="${bi}" aria-label="${esc(label)}"${res ? " disabled" : ""}>${hzWrap(val) || "&nbsp;"}${res ? (res[bi] ? " ✓" : " ✗") : ""}</button>${hzWrap(it.parts[i + 1].match(punct)[0])}</span>`;
   }).join("");
   const b = it.blanks[it.active];
   const used = it.once ? it.blanks.map(x => x.pick) : [];
   const opts = res ? "" : `<div class="opts">${b.opts.map((o, oi) =>
     `<button class="opt" data-opt="${oi}" aria-pressed="${b.pick === oi}"${used.includes(oi) ? " disabled" : ""}>${hzWrap(o)}</button>`).join("")}
-    ${it.once && used.some(x => x !== null) ? `<button class="undo" data-undo>↩ Xóa</button>` : ""}</div>`;
+    ${it.once && used.some(x => x !== null) ? `<button class="undo" data-undo>Xóa</button>` : ""}</div>`;
   const wrong = res?.includes(false);
   const answer = it.parts.map(p => typeof p === "string" ? p : p.ans[0]).join("").replace(/^[^\n]*\n/, m => q.ex.tones ? "" : m);
-  return `${it.pic ? `<div class="pic">${esc(it.pic)}</div>` : ""}
-    ${it.vi ? `<p class="vi">${esc(it.vi)}</p>` : ""}
-    <div class="line">${it.py ? `<button class="play" data-py="${esc(it.py)}" aria-label="Nghe">🔊</button>` : ""}${it.say ? `<button class="play" data-say="${esc(it.say)}" aria-label="Nghe">🔊</button>` : ""}<div>${line}</div></div>${opts}
+  return `${it.vi ? `<p class="vi">${esc(it.vi)}</p>` : ""}
+    <div class="line">${it.pic ? `<span class="pic${/\p{L}/u.test(it.pic) ? " words-in" : ""}">${esc(it.pic)}</span>` : ""}${it.py ? `<button class="play" data-py="${esc(it.py)}" aria-label="Nghe">${icon("sound")}</button>` : ""}${it.say ? `<button class="play" data-say="${esc(it.say)}" aria-label="Nghe">${icon("sound")}</button>` : ""}<div class="text">${line}</div></div>${opts}
     ${wrong ? `<p class="answer">Đáp án: ${hzWrap(answer).replace(/\n/g, "<br>")}</p>` : ""}
     ${res && it.note ? `<p class="explain">${hzWrap(it.note)}</p>` : ""}`;
 }
@@ -72,21 +132,22 @@ function footHTML(q) {
 }
 function quizHTML(q, qi, id) {
   const best = bestScore(id, qi);
-  return `<div class="quiz" data-quiz="${qi}">
-    <h3>${qi + 1}. ${hzWrap(q.ex.title)}${best !== null ? `<span class="best">Tốt nhất ${esc(best)}/${q.items.length}</span>` : ""}</h3>
-    ${q.ex.hint ? `<p class="note">${esc(q.ex.hint)}</p>` : ""}
+  return `<details class="quiz card" data-quiz="${qi}"${q.open ? " open" : ""}>
+    <summary><span class="q-no">${qi + 1}</span><h3>${hzWrap(q.ex.title)}<small>${q.items.length} câu${best !== null ? ` · tốt nhất ${esc(best)}/${q.items.length}` : ""}</small></h3>${icon("down")}</summary>
+    ${q.ex.hint ? `<p class="hint">${esc(q.ex.hint)}</p>` : ""}
     <ol>${q.items.map((_, ii) => `<li data-item="${ii}">${itemHTML(q, qi, ii)}</li>`).join("")}</ol>
-    <div class="foot" aria-live="polite">${footHTML(q)}</div></div>`;
+    <div class="foot" aria-live="polite">${footHTML(q)}</div></details>`;
 }
 
 function onQuizClick(e) {
   const box = e.target.closest("[data-quiz]"), btn = e.target.closest("button");
   if (!box || !btn) return;
-  const qi = +box.dataset.quiz, q = quizzes[qi], { id } = route();
+  const qi = +box.dataset.quiz, q = quizzes[qi], id = route().key;
   if ("retry" in btn.dataset || "check" in btn.dataset) {
-    if ("retry" in btn.dataset) quizzes[qi] = newQuiz(q.ex);
+    if ("retry" in btn.dataset) quizzes[qi] = { ...newQuiz(q.ex), open: true };
     else {
       q.results = q.items.map(gradeItem);
+      q.open = true;
       saveScore(id, qi, q.results.filter(r => r.every(Boolean)).length);
     }
     box.outerHTML = quizHTML(quizzes[qi], qi, id);
@@ -114,43 +175,39 @@ function onQuizClick(e) {
   (li.querySelector(`[data-opt="${d.opt}"]:not(:disabled)`) ?? li.querySelector(".opt:not(:disabled)") ?? li.querySelector(".blank")).focus({ preventScroll: true });
 }
 
-// ---- Điều hướng: #bai3 = từ vựng, #bai3/bai-tap = bài tập ----
+// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc, #hsk1/bai3/bai-tap ----
 function route() {
-  const [id, tab] = location.hash.slice(1).split("/");
-  const L = LESSONS.find(x => x.id === id) ?? LESSONS[0];
-  return { L, id: L.id, quiz: tab === "bai-tap" };
+  const parts = location.hash.slice(1).split("/");
+  if (parts[0].startsWith("bai")) parts.unshift("hsk1"); // link cũ dạng #bai3
+  const v = LEVELS.find(x => x.id === parts[0] && x.lessons.length) ?? LEVELS[0];
+  const L = v.lessons.find(x => x.id === parts[1]);
+  const tab = parts[2] === "bai-tap" && L?.exercises.length || parts[2] === "luyen-doc" && L?.grids ? parts[2] : "";
+  return { v, L, tab, key: `${v.id}:${L?.id}` };
 }
 function render() {
-  const { L, id, quiz } = route();
-  if (audio) audio.pause();
-  quizzes = quiz ? EXERCISES[id].map(newQuiz) : [];
-  const cur = on => on ? ' aria-current="page"' : "";
-  document.getElementById("lessons").innerHTML = LESSONS.map(x =>
-    `<a href="#${x.id}${quiz ? "/bai-tap" : ""}"${cur(x === L)}>Bài ${x.n}</a>`).join("");
-  document.getElementById("tools").hidden = quiz;
-  document.getElementById("app").innerHTML = `
-  <section class="lesson">
-    <div class="lesson-head">
-      <div class="badge">${L.n}</div>
-      <div><h2 class="hz">第${"零一二三四五六七八九"[L.n]}课：${esc(L.title)}</h2><div class="sub">${esc(L.sub)}</div></div>
-    </div>
-    <div class="tabs"><a href="#${id}"${cur(!quiz)}>Từ vựng (${L.words.length})</a><a href="#${id}/bai-tap"${cur(quiz)}>Bài tập (${EXERCISES[id].length})</a></div>
-    ${quiz ? quizzes.map((q, i) => quizHTML(q, i, id)).join("") : vocabView(L)}
-  </section>`;
-  scrollTo(0, 0);
+  const r = route(), { v, L, tab } = r, switchLevel = !L && document.querySelector(".hero");
+  audio?.pause();
+  quizzes = tab === "bai-tap" ? L.exercises.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 })) : [];
+  if (L) store.set("hsk:last", `${v.id}/${L.id}`);
+  $("app").innerHTML = L ? lessonView(r) : homeView(v);
+  $("jump").innerHTML = L ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
+    `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${titleOf(l)}</option>`).join("")}</optgroup>`).join("")}</select>${icon("down")}` : "";
+  document.title = (L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
+  if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
 }
+$("jump").addEventListener("change", e => {
+  const { tab } = route();
+  location.hash = e.target.value + (tab && "/" + tab);
+});
 
-document.getElementById("legend").innerHTML = Object.keys(POS).map(k => `<span class="pos ${k}">${POS[k]}</span>`).join("");
-
-document.querySelectorAll("[data-hide]").forEach(b => b.addEventListener("click", () => {
-  const on = b.getAttribute("aria-pressed") !== "true";
-  b.setAttribute("aria-pressed", on);
-  document.body.classList.toggle("hide-" + b.dataset.hide, on);
-  document.querySelectorAll(".shown").forEach(td => td.classList.remove("shown"));
-}));
 document.addEventListener("click", e => {
-  const td = e.target.closest("td.hanzi, td.py, td.mean");
-  if (td) td.classList.toggle("shown");
+  const hide = e.target.closest("[data-hide]");
+  if (hide) {
+    const on = document.body.classList.toggle("hide-" + hide.dataset.hide);
+    hide.setAttribute("aria-pressed", on);
+    document.querySelectorAll(".shown").forEach(x => x.classList.remove("shown"));
+  }
+  e.target.closest(".word .hanzi, .word .py, .word .mean")?.classList.toggle("shown");
   const say = e.target.closest("[data-say]");
   if (say) speak(say.dataset.say);
   const cell = e.target.closest("[data-py]");
@@ -158,7 +215,7 @@ document.addEventListener("click", e => {
   onQuizClick(e);
 });
 
-// Ô pinyin: phát file ghi âm chuẩn cho từng âm tiết (ü → uu, thanh nhẹ → 5).
+// ---- Âm thanh ----
 const PY_MP3 = "https://cdn.jsdelivr.net/gh/davinfifield/mp3-chinese-pinyin-sound@master/mp3/";
 function speakPinyin(cell) {
   const files = cell.dataset.py.split("|").map(pyFile);
