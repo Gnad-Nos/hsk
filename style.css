@@ -176,6 +176,8 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .pic-opt[aria-pressed="true"] { background: var(--red-soft); border-color: var(--red); color: inherit; }
 .pic-blank { font-size: 26px; min-width: 58px; }
 .total { margin-top: 16px; padding: 16px 20px; font-size: 18px; font-weight: 700; }
+.exam-head { margin-bottom: 18px; }
+.pic-answer { font-size: 22px; }
 .exam-head h1 { font-size: 36px; font-weight: 750; letter-spacing: -.015em; }
 .undo { border: 0; background: none; color: var(--muted); min-height: 46px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
 .answer, .explain { margin-top: 8px; }
