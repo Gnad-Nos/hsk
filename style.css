@@ -85,7 +85,7 @@ body:has(.lesson-page) .home { display: flex; }
 .tabs a { padding: 12px 0; color: var(--muted); font-weight: 600; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .tabs [aria-current] { color: var(--ink); border-color: var(--red); }
 .btn.end { margin-top: 24px; }
-.hint { color: var(--muted); margin-bottom: 14px; }
+.hint { font-weight: 700; margin-bottom: 14px; }
 
 .hide-bar { position: sticky; top: var(--top); z-index: 10; display: flex; align-items: center; gap: 8px; padding: 8px 0; margin-bottom: 4px; background: var(--bg); }
 .hide-bar span { color: var(--muted); font-weight: 600; font-size: 15px; margin-right: 4px; }
