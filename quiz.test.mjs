@@ -6,9 +6,9 @@ import { buildItem, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
 
 test("mọi câu đều giải được, không có lựa chọn trùng", () => {
-  for (const level of LEVELS) for (const L of level.lessons) {
-    assert.ok(L.words.length && L.sub.includes(" · "), `${level.id} / ${L.id}`);
-    for (const ex of L.exercises) for (const raw of ex.items) {
+  for (const level of LEVELS) for (const L of level.lessons) assert.ok(L.words.length && L.sub.includes(" · "), `${level.id} / ${L.id}`);
+  for (const level of LEVELS) for (const L of [...level.lessons, { id: "thi-thu", exercises: [], exam: level.exam }]) {
+    for (const ex of [...L.exercises, ...L.exam]) for (const raw of ex.items) {
       const it = buildItem(raw, ex), where = `${level.id} / ${L.id} / ${ex.title} / ${raw.text ?? raw.zh ?? raw.pair}`;
       assert.ok(it.blanks.length, where);
       for (const b of it.blanks) {

@@ -4,6 +4,7 @@
 //   { pair }         nghe một trong hai âm rồi chọn ("|" ngăn cách âm tiết)
 //   { vi, zh }       dịch bằng cách ghép từ; zh tách từ bằng dấu cách; alts là các cách ghép khác cũng đúng
 // Tùy chọn: say = đoạn đọc bằng giọng máy, pic = hình minh họa, note = giải thích hiện sau khi kiểm tra.
+// Điểm lưu theo số thứ tự bài tập: bài mới luôn thêm vào CUỐI danh sách của bài học.
 // ex.tones = true: mỗi chỗ trống là một âm tiết, lựa chọn là 4 thanh của âm tiết đó.
 export const EXERCISES = {
   bai1: [
@@ -38,7 +39,23 @@ export const EXERCISES = {
       { vi: "Chào các bạn!", zh: "你 们 好 ！", note: "Nǐmen hǎo!" },
       { vi: "Cảm ơn các bạn!", zh: "谢谢 你 们 ！", note: "Xièxie nǐmen!" },
       { vi: "Đừng khách sáo!", zh: "不 客气 ！", note: "Bú kèqi!" },
-      { vi: "Các bạn học, tạm biệt!", zh: "同学 们 ， 再见 ！", alts: ["再见同学们"], note: "Tóngxuémen, zàijiàn!" } ] }
+      { vi: "Các bạn học, tạm biệt!", zh: "同学 们 ， 再见 ！", alts: ["再见同学们"], note: "Tóngxuémen, zàijiàn!" } ] },
+    { title: "Nghe và chọn thanh mẫu", hint: "Bấm nút loa để nghe, rồi chọn phần còn thiếu của âm tiết.", items: [
+      { py: "pàng", text: "{p}àng", opts: ["b","p","m"] },
+      { py: "hǎn", text: "{h}ǎn", opts: ["h","k","g"] },
+      { py: "tóu", text: "{t}óu", opts: ["d","t","n"] },
+      { py: "lóu", text: "{l}óu", opts: ["n","h","l"] },
+      { py: "gēn", text: "{g}ēn", opts: ["k","g","h"] },
+      { py: "dī", text: "{d}ī", opts: ["d","t","l"] },
+      { py: "mō", text: "{m}ō", opts: ["b","f","m"] } ] },
+    { title: "Nghe và chọn vận mẫu", hint: "Bấm nút loa để nghe, rồi chọn phần còn thiếu của âm tiết.", items: [
+      { py: "māo", text: "m{āo}", opts: ["āo","ōu","āi"] },
+      { py: "hěn", text: "h{ěn}", opts: ["ǎn","ěn","ěng"] },
+      { py: "fáng", text: "f{áng}", opts: ["án","éng","áng"] },
+      { py: "gǒu", text: "g{ǒu}", opts: ["ǒu","ǎo","uǒ"] },
+      { py: "nù", text: "n{ù}", opts: ["ì","ù","ǜ"] },
+      { py: "kāi", text: "k{āi}", opts: ["āo","ēi","āi"] },
+      { py: "dōng", text: "d{ōng}", opts: ["ōng","ēng","uō"] } ] }
   ],
 
   bai2: [
@@ -67,7 +84,21 @@ export const EXERCISES = {
       { vi: "Bạn tên là gì?", zh: "你 叫 什么 名字 ？", note: "Nǐ jiào shénme míngzi?" },
       { vi: "Tôi tên là Thanh Tâm.", zh: "我 叫 青心 。", note: "Wǒ jiào Qīngxīn." },
       { vi: "Tôi không phải là học sinh, tôi là giáo viên.", zh: "我 不 是 学生 ， 我 是 老师 。", note: "Wǒ bú shì xuésheng, wǒ shì lǎoshī." },
-      { vi: "Rất vui được quen biết bạn.", zh: "很 高兴 认识 你 。", note: "Hěn gāoxìng rènshi nǐ." } ] }
+      { vi: "Rất vui được quen biết bạn.", zh: "很 高兴 认识 你 。", note: "Hěn gāoxìng rènshi nǐ." } ] },
+    { title: "Nghe và chọn thanh mẫu j, q, x", hint: "Bấm nút loa để nghe, rồi chọn phần còn thiếu của âm tiết.", items: [
+      { py: "qián", text: "{q}ián", opts: ["j","q","x"] },
+      { py: "xiǎng", text: "{x}iǎng", opts: ["x","q","j"] },
+      { py: "jiào", text: "{j}iào", opts: ["q","x","j"] },
+      { py: "qǐng", text: "{q}ǐng", opts: ["q","j","x"] },
+      { py: "xiè", text: "{x}iè", opts: ["j","x","q"] },
+      { py: "jǐ", text: "{j}ǐ", opts: ["x","j","q"] } ] },
+    { title: "Nghe và chọn vận mẫu", hint: "Bấm nút loa để nghe, rồi chọn phần còn thiếu của âm tiết.", items: [
+      { py: "jiǔ", text: "j{iǔ}", opts: ["iǎo","iǔ","iě"] },
+      { py: "quán", text: "q{uán}", opts: ["uán","ián","iáng"] },
+      { py: "jiàn", text: "j{iàn}", opts: ["iàng","ià","iàn"] },
+      { py: "qún", text: "q{ún}", opts: ["ún","ín","uán"] },
+      { py: "jiā", text: "j{iā}", opts: ["iē","iā","iāo"] },
+      { py: "xué", text: "x{ué}", opts: ["ié","iáo","ué"] } ] }
   ],
 
   bai3: [
@@ -96,7 +127,22 @@ export const EXERCISES = {
       { vi: "Ai là giáo viên của chúng ta?", zh: "谁 是 我们 的 老师 ？", alts: ["我们的老师是谁"], note: "Shéi shì wǒmen de lǎoshī?" },
       { vi: "Cô ấy không phải là học sinh, cô ấy là giáo viên.", zh: "她 不 是 学生 ， 她 是 老师 。", note: "Tā bú shì xuésheng, tā shì lǎoshī." },
       { vi: "Công việc của bạn bận không?", zh: "你 工作 忙 吗 ？", note: "Nǐ gōngzuò máng ma?" },
-      { vi: "Công việc của tôi không bận.", zh: "我 工作 不 忙 。", note: "Wǒ gōngzuò bù máng." } ] }
+      { vi: "Công việc của tôi không bận.", zh: "我 工作 不 忙 。", note: "Wǒ gōngzuò bù máng." } ] },
+    { title: "Nghe và chọn thanh mẫu", hint: "Bấm nút loa để nghe, rồi chọn phần còn thiếu của âm tiết.", items: [
+      { py: "zhōng", text: "{zh}ōng", opts: ["z","zh","ch"] },
+      { py: "chī", text: "{ch}ī", opts: ["ch","sh","zh"] },
+      { py: "shū", text: "{sh}ū", opts: ["ch","s","sh"] },
+      { py: "rén", text: "{r}én", opts: ["r","l","sh"] },
+      { py: "zì", text: "{z}ì", opts: ["c","z","zh"] },
+      { py: "cài", text: "{c}ài", opts: ["c","z","s"] },
+      { py: "sān", text: "{s}ān", opts: ["sh","c","s"] } ] },
+    { title: "Nghe và chọn vận mẫu", hint: "Bấm nút loa để nghe, rồi chọn phần còn thiếu của âm tiết.", items: [
+      { py: "shǒu", text: "sh{ǒu}", opts: ["ǒu","uǒ","ǎo"] },
+      { py: "zhuō", text: "zh{uō}", opts: ["ōu","ū","uō"] },
+      { py: "chuáng", text: "ch{uáng}", opts: ["uán","uáng","áng"] },
+      { py: "shuǐ", text: "sh{uǐ}", opts: ["uǐ","uǎ","uǒ"] },
+      { py: "rì", text: "r{ì}", opts: ["è","ù","ì"] },
+      { py: "shéi", text: "sh{éi}", opts: ["uí","éi","ái"] } ] }
   ],
 
   bai4: [
@@ -134,7 +180,20 @@ export const EXERCISES = {
       { vi: "Cô ấy không có con trai, cô ấy có 2 cô con gái.", zh: "她 没有 儿子 ， 她 有 两 个 女儿 。", note: "Tā méiyǒu érzi, tā yǒu liǎng gè nǚ'ér." },
       { vi: "Anh ấy có 2 người con.", zh: "他 有 两 个 孩子 。", note: "Tā yǒu liǎng gè háizi." },
       { vi: "Con trai năm nay 4 tuổi, con gái năm nay 8 tuổi.", zh: "儿子 今年 四 岁 ， 女儿 今年 八 岁 。", alts: ["今年儿子四岁今年女儿八岁"], note: "Érzi jīnnián sì suì, nǚ'ér jīnnián bā suì." },
-      { vi: "Tôi có 12 quyển sách tiếng Trung.", zh: "我 有 十二 本 汉语 书 。", note: "Wǒ yǒu shí'èr běn Hànyǔ shū." } ] }
+      { vi: "Tôi có 12 quyển sách tiếng Trung.", zh: "我 有 十二 本 汉语 书 。", note: "Wǒ yǒu shí'èr běn Hànyǔ shū." } ] },
+    { title: "Biến điệu hai thanh 3", hint: "Hai thanh 3 đi liền, âm đầu đọc thành thanh 2. Chọn cách đọc thật sự nghe được.", items: [
+      { say: "你好", text: "你好 đọc là {ní hǎo}", opts: ["nì hǎo","ní hǎo","nī hǎo"], note: "Viết nǐ hǎo, đọc ní hǎo." },
+      { say: "可以", text: "可以 đọc là {kéyǐ}", opts: ["kéyǐ","kèyǐ","kēyǐ"], note: "Viết kěyǐ, đọc kéyǐ. · có thể" },
+      { say: "水果", text: "水果 đọc là {shuíguǒ}", opts: ["shuìguǒ","shuīguǒ","shuíguǒ"], note: "Viết shuǐguǒ, đọc shuíguǒ. · hoa quả" },
+      { say: "手表", text: "手表 đọc là {shóubiǎo}", opts: ["shóubiǎo","shòubiǎo","shōubiǎo"], note: "Viết shǒubiǎo, đọc shóubiǎo. · đồng hồ đeo tay" },
+      { say: "老师", text: "老师 đọc là {lǎoshī}", opts: ["láoshī","lǎoshī","làoshī"], note: "师 là thanh 1 nên 老 không biến thành thanh 2." },
+      { say: "好看", text: "好看 đọc là {hǎokàn}", opts: ["hǎokàn","háokàn","hāokàn"], note: "看 là thanh 4 nên 好 không biến thành thanh 2." } ] },
+    { title: "Thanh nhẹ", hint: "Nghe kỹ âm tiết thứ hai: đọc nhẹ hay đọc đủ thanh?", items: [
+      { say: "妈妈", text: "妈妈 đọc là {māma}", opts: ["māma","māmā"], note: "mẹ" },
+      { say: "谢谢", text: "谢谢 đọc là {xièxie}", opts: ["xièxiè","xièxie"], note: "cảm ơn" },
+      { say: "饺子", text: "饺子 đọc là {jiǎozi}", opts: ["jiǎozi","jiǎozǐ"], note: "子 ở cuối danh từ thường đọc nhẹ. · sủi cảo" },
+      { say: "漂亮", text: "漂亮 đọc là {piàoliang}", opts: ["piàoliàng","piàoliang"], note: "đẹp" },
+      { say: "今年", text: "今年 đọc là {jīnnián}", opts: ["jīnnian","jīnnián"], note: "今年 đọc đủ hai thanh, không có thanh nhẹ. · năm nay" } ] }
   ],
 
   bai5: [
@@ -170,6 +229,20 @@ export const EXERCISES = {
       { vi: "Tôi biết làm việc nhà, nhưng không biết nấu ăn.", zh: "我 会 做 家务 ， 但是 不 会 做饭 。", note: "Wǒ huì zuò jiāwù, dànshì bú huì zuò fàn." },
       { vi: "5 giờ chiều tôi tan làm.", zh: "我 下午 五 点 下班 。", alts: ["下午五点我下班","下午我五点下班"], note: "Wǒ xiàwǔ wǔ diǎn xiàbān." },
       { vi: "Con gái tôi thích ăn mì, con trai tôi thích ăn sủi cảo.", zh: "我 女儿 喜欢 吃 面条儿 ， 我 儿子 喜欢 吃 饺子 。", note: "Wǒ nǚ'ér xǐhuan chī miàntiáor, wǒ érzi xǐhuan chī jiǎozi." },
-      { vi: "Bạn biết nấu món Trung Quốc không?", zh: "你 会 做 中国 菜 吗 ？", note: "Nǐ huì zuò Zhōngguó cài ma?" } ] }
+      { vi: "Bạn biết nấu món Trung Quốc không?", zh: "你 会 做 中国 菜 吗 ？", note: "Nǐ huì zuò Zhōngguó cài ma?" } ] },
+    { title: "Biến điệu của 不", hint: "不 đọc bú khi đứng trước thanh 4, còn lại đọc bù.", items: [
+      { say: "不是", text: "不是: {bú} shì", opts: ["bù","bú"], note: "是 là thanh 4. · không phải" },
+      { say: "不喝", text: "不喝: {bù} hē", opts: ["bù","bú"], note: "喝 là thanh 1. · không uống" },
+      { say: "不来", text: "不来: {bù} lái", opts: ["bú","bù"], note: "来 là thanh 2. · không đến" },
+      { say: "不好", text: "不好: {bù} hǎo", opts: ["bù","bú"], note: "好 là thanh 3. · không tốt" },
+      { say: "不会", text: "不会: {bú} huì", opts: ["bù","bú"], note: "会 là thanh 4. · không biết" },
+      { say: "不对", text: "不对: {bú} duì", opts: ["bú","bù"], note: "对 là thanh 4. · không đúng" } ] },
+    { title: "Biến điệu của 一", hint: "一 đọc yí trước thanh 4, yì trước thanh 1, 2, 3. Khi là số thứ tự thì vẫn đọc yī.", items: [
+      { say: "一天", text: "一天: {yì} tiān", opts: ["yī","yí","yì"], note: "天 là thanh 1. · một ngày" },
+      { say: "一年", text: "一年: {yì} nián", opts: ["yì","yí","yī"], note: "年 là thanh 2. · một năm" },
+      { say: "一点儿", text: "一点儿: {yì} diǎnr", opts: ["yí","yì","yī"], note: "点 là thanh 3. · một chút" },
+      { say: "一个", text: "一个: {yí} gè", opts: ["yì","yī","yí"], note: "个 là thanh 4. · một cái" },
+      { say: "一岁", text: "一岁: {yí} suì", opts: ["yí","yì","yī"], note: "岁 là thanh 4. · một tuổi" },
+      { say: "一月", text: "一月: {yī} yuè", opts: ["yì","yī","yí"], note: "Tháng 1 là số thứ tự nên giữ yī." } ] }
   ]
 };

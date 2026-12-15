@@ -47,6 +47,8 @@ function homeView(v) {
         <span class="vi">${esc(viOf(L))}</span>
         <span class="meta">${p.bar}<span>${p.full ? `Đúng hết ${p.full}/${L.exercises.length} bài tập` : `${L.words.length} từ, ${L.exercises.length} bài tập`}</span></span></a></li>`;
     }).join("")}</ul>
+    ${v.exam.length ? `<a class="exam-card card" href="#${v.id}/thi-thu"><span><strong>Thi thử HSK ${v.n}</strong>
+      ${v.exam.reduce((a, ex) => a + ex.items.length, 0)} câu nghe, ${v.exam.length} phần như đề thật, dùng từ của các bài đã có</span><span class="btn">Bắt đầu thi ${icon("next")}</span></a>` : ""}
   </main>`;
 }
 
@@ -73,24 +75,44 @@ const vocabView = L => `
       return `<button data-say="${h}" aria-label="Nghe số ${n}"><span class="tile" lang="zh">${h}</span><b>${esc(py)}</b><small>${n}</small></button>`;
     }).join("")}</div></section>` : ""}
     ${(L.tables ?? []).map(tableHTML).join("")}`;
+// Ô luyện đọc: "bā|ba" phát từng âm tiết; "你好 nǐ hǎo" đọc cả từ bằng giọng máy để nghe đúng biến điệu.
+const cellHTML = c => {
+  const [h, ...py] = c.split(" ");
+  return py.length ? `<button class="cell" data-say="${esc(h)}"><span class="hz" lang="zh">${esc(h)}</span>${esc(py.join(" "))}</button>`
+    : `<button class="cell" data-py="${esc(c)}">${esc(c.replace(/\|/g, ""))}</button>`;
+};
 const readView = L => `<p class="hint">Bấm vào từng ô để nghe, rồi đọc theo.</p>` + L.grids.map(g => `
-    <section class="card block"><h2>${esc(g.title)}</h2>${g.rows.map(r => `<div class="cells">${r.map(c =>
-      `<button class="cell" data-py="${esc(c)}">${esc(c.replace(/\|/g, ""))}</button>`).join("")}</div>`).join("")}</section>`).join("");
-const quizView = (L, key) => `<div class="quizzes">${quizzes.map((q, i) => quizHTML(q, i, key)).join("")}</div>`;
+    <section class="card block"><h2>${esc(g.title)}</h2>${g.rows.map(r => `<div class="cells">${r.map(cellHTML).join("")}</div>`).join("")}</section>`).join("");
+const quizView = key => `<div class="quizzes">${quizzes.map((q, i) => quizHTML(q, i, key)).join("")}</div>`;
+// Đề nghe: làm xong hết các phần thì hiện tổng điểm.
+const examTotal = () => {
+  const left = quizzes.filter(q => !q.results).length, all = quizzes.flatMap(q => q.results ?? []);
+  return left ? `Còn ${left}/${quizzes.length} phần chưa kiểm tra.` : `Tổng điểm: ${all.filter(r => r.every(Boolean)).length}/${all.length} câu đúng.`;
+};
+const examView = key => `<p class="hint">Bấm nút loa để nghe, chọn đáp án, xong mỗi phần thì bấm Kiểm tra để xem lời thoại và nghĩa.</p>
+    ${quizView(key)}<p class="total card" id="total" aria-live="polite">${examTotal()}</p>`;
+const sideNav = ({ v, L, tab }) => `<nav class="side" aria-label="Các bài HSK ${v.n}"><p>Các bài học HSK ${v.n}</p>${v.lessons.map(x =>
+      `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${x === L ? ' aria-current="page"' : ""}><b>Bài ${x.n}</b><span>${esc(viOf(x))}</span></a>`).join("")}
+      ${v.exam.length ? `<a href="#${v.id}/thi-thu"${L ? "" : ' aria-current="page"'}><b>Thi thử</b><span>Đề nghe HSK ${v.n}</span></a>` : ""}</nav>`;
+const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
+    <main><div class="lesson-head exam-head"><p class="eyebrow">HSK ${r.v.n}</p><h1>Thi thử HSK ${r.v.n}</h1>
+      <p>Phần nghe, dùng từ vựng Bài ${r.v.lessons[0].n} đến Bài ${r.v.lessons.at(-1).n}</p></div>
+      ${examView(r.key)}
+      <a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
 
-function lessonView({ v, L, tab, key }) {
+function lessonView(r) {
+  const { v, L, tab, key } = r;
   const base = `#${v.id}/${L.id}`, cur = on => on ? ' aria-current="page"' : "";
-  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "Luyện đọc"], L.exercises.length && ["bai-tap", "Bài tập"]].filter(Boolean);
+  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "Luyện đọc"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "Luyện đề"]].filter(Boolean);
   const next = v.lessons[v.lessons.indexOf(L) + 1];
-  const cta = tab !== "bai-tap" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
+  const cta = tab === "bai-tap" && L.exam.length ? [`${base}/luyen-de`, "Luyện đề"] : tab !== "bai-tap" && tab !== "luyen-de" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
   return `<div class="wrap lesson-page">
-    <nav class="side" aria-label="Các bài HSK ${v.n}"><p>Các bài học HSK ${v.n}</p>${v.lessons.map(x =>
-      `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${cur(x === L)}><b>Bài ${x.n}</b><span>${esc(viOf(x))}</span></a>`).join("")}</nav>
+    ${sideNav(r)}
     <main>
       <div class="lesson-head"><p class="eyebrow">HSK ${v.n}, bài ${L.n}</p><h1 class="hz" lang="zh">${titleOf(L)}</h1>
         <p><span class="py">${esc(pyOf(L))}</span> ${esc(viOf(L))}</p></div>
       <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name]) => `<a href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
-      ${tab === "bai-tap" ? quizView(L, key) : tab === "luyen-doc" ? readView(L) : vocabView(L)}
+      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : vocabView(L)}
       <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
     </main></div>`;
 }
@@ -102,6 +124,7 @@ const bestScore = (id, i) => store.get(scoreKey(id, i));
 const saveScore = (id, i, n) => { if (n > +bestScore(id, i)) store.set(scoreKey(id, i), n); };
 const newQuiz = ex => ({ ex, items: ex.items.map(raw => buildItem(raw, ex)), results: null });
 
+const isPic = s => /\p{Extended_Pictographic}/u.test(s); // đáp án là hình
 function itemHTML(q, qi, ii) {
   const it = q.items[ii], res = q.results?.[ii];
   let bi = -1;
@@ -112,19 +135,20 @@ function itemHTML(q, qi, ii) {
     bi++;
     const val = picked(p) || (q.ex.tones ? stripTone(p.ans[0]) : "");
     const cls = res ? (res[bi] ? "ok" : "bad") : it.active === bi ? "active" : "";
+    const pic = isPic(p.ans[0]) ? " pic-blank" : "";
     const label = `Chỗ trống ${bi + 1}${val ? ": " + val : ""}${res ? (res[bi] ? ", đúng" : ", sai") : ""}`;
-    return `<span class="nb"><button class="blank ${cls}${p.pick === null ? " empty" : ""}" data-blank="${bi}" aria-label="${esc(label)}"${res ? " disabled" : ""}>${hzWrap(val) || "&nbsp;"}${res ? (res[bi] ? " ✓" : " ✗") : ""}</button>${hzWrap(it.parts[i + 1].match(punct)[0])}</span>`;
+    return `<span class="nb"><button class="blank ${cls}${pic}${p.pick === null ? " empty" : ""}" data-blank="${bi}" aria-label="${esc(label)}"${res ? " disabled" : ""}>${hzWrap(val) || "&nbsp;"}${res ? (res[bi] ? " ✓" : " ✗") : ""}</button>${hzWrap(it.parts[i + 1].match(punct)[0])}</span>`;
   }).join("");
   const b = it.blanks[it.active];
   const used = it.once ? it.blanks.map(x => x.pick) : [];
   const opts = res ? "" : `<div class="opts">${b.opts.map((o, oi) =>
-    `<button class="opt" data-opt="${oi}" aria-pressed="${b.pick === oi}"${used.includes(oi) ? " disabled" : ""}>${hzWrap(o)}</button>`).join("")}
+    `<button class="opt${isPic(o) ? " pic-opt" : ""}" data-opt="${oi}" aria-pressed="${b.pick === oi}"${used.includes(oi) ? " disabled" : ""}>${hzWrap(o)}</button>`).join("")}
     ${it.once && used.some(x => x !== null) ? `<button class="undo" data-undo>Xóa</button>` : ""}</div>`;
   const wrong = res?.includes(false);
   const answer = it.parts.map(p => typeof p === "string" ? p : p.ans[0]).join("").replace(/^[^\n]*\n/, m => q.ex.tones ? "" : m);
   return `${it.vi ? `<p class="vi">${esc(it.vi)}</p>` : ""}
     <div class="line">${it.pic ? `<span class="pic${/\p{L}/u.test(it.pic) ? " words-in" : ""}">${esc(it.pic)}</span>` : ""}${it.py ? `<button class="play" data-py="${esc(it.py)}" aria-label="Nghe">${icon("sound")}</button>` : ""}${it.say ? `<button class="play" data-say="${esc(it.say)}" aria-label="Nghe">${icon("sound")}</button>` : ""}<div class="text">${line}</div></div>${opts}
-    ${wrong ? `<p class="answer">Đáp án: ${hzWrap(answer).replace(/\n/g, "<br>")}</p>` : ""}
+    ${wrong ? `<p class="answer${isPic(answer) ? " pic-answer" : ""}">Đáp án: ${hzWrap(answer).replace(/\n/g, "<br>")}</p>` : ""}
     ${res && it.note ? `<p class="explain">${hzWrap(it.note)}</p>` : ""}`;
 }
 function footHTML(q) {
@@ -156,6 +180,7 @@ function onQuizClick(e) {
       saveScore(id, qi, q.results.filter(r => r.every(Boolean)).length);
     }
     box.outerHTML = quizHTML(quizzes[qi], qi, id);
+    if ($("total")) $("total").textContent = examTotal();
     const now = document.querySelector(`[data-quiz="${qi}"]`);
     if ("retry" in btn.dataset) now.scrollIntoView();
     else now.querySelector("[data-retry]").focus({ preventScroll: true });
@@ -180,25 +205,28 @@ function onQuizClick(e) {
   (li.querySelector(`[data-opt="${d.opt}"]:not(:disabled)`) ?? li.querySelector(".opt:not(:disabled)") ?? li.querySelector(".blank")).focus({ preventScroll: true });
 }
 
-// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc, #hsk1/bai3/bai-tap ----
+// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | bai-tap | luyen-de, #hsk1/thi-thu ----
 function route() {
   const parts = location.hash.slice(1).split("/");
   if (parts[0].startsWith("bai")) parts.unshift("hsk1"); // link cũ dạng #bai3
   const v = LEVELS.find(x => x.id === parts[0] && x.lessons.length) ?? LEVELS[0];
   const L = v.lessons.find(x => x.id === parts[1]);
-  const tab = parts[2] === "bai-tap" && L?.exercises.length || parts[2] === "luyen-doc" && L?.grids ? parts[2] : "";
-  return { v, L, tab, key: `${v.id}:${L?.id}` };
+  const full = parts[1] === "thi-thu" && v.exam.length > 0;
+  const has = { "luyen-doc": L?.grids, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length };
+  const tab = has[parts[2]] ? parts[2] : "";
+  return { v, L, tab, full, key: full ? `${v.id}:thi-thu` : `${v.id}:${L?.id}${tab === "luyen-de" ? ":de" : ""}` };
 }
 function render() {
-  const r = route(), { v, L, tab } = r, switchLevel = !L && document.querySelector(".hero");
+  const r = route(), { v, L, tab, full } = r, switchLevel = !L && !full && document.querySelector(".hero");
   audio?.pause();
-  quizzes = tab === "bai-tap" ? L.exercises.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 })) : [];
+  const set = full ? v.exam : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : [];
+  quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 || tab !== "bai-tap" }));
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
-  $("app").innerHTML = L ? lessonView(r) : homeView(v);
+  $("app").innerHTML = full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
   $("home").href = `#${v.id}`;
-  $("jump").innerHTML = L ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
-    `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${esc(viOf(l))}</option>`).join("")}</optgroup>`).join("")}</select>${icon("down")}` : "";
-  document.title = (L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
+  $("jump").innerHTML = L || full ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
+    `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${esc(viOf(l))}</option>`).join("")}${x.exam.length ? `<option value="${x.id}/thi-thu"${full && x === v ? " selected" : ""}>Thi thử HSK ${x.n}</option>` : ""}</optgroup>`).join("")}</select>${icon("down")}` : "";
+  document.title = (full ? `Thi thử HSK ${v.n}` : L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
   if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
 }
 $("jump").addEventListener("change", e => {

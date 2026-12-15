@@ -16,6 +16,8 @@ export const LESSONS = [
       ["客气","kèqi","dong","khách sáo, khách khí"],
       ["再见","zàijiàn","dong","tạm biệt"] ],
     grids: [
+      { title: "Từ quen thuộc", rows: [
+        ["茶 chá","狗 gǒu","猫 māo","菜 cài","口 kǒu","饭 fàn","朋友 péngyou","面包 miànbāo","妹妹 mèimei","白天 báitiān","饭店 fàndiàn","房间 fángjiān"] ] },
       { title: "Luyện đọc thanh mẫu (thanh 1)", rows: [
         ["bā","pā","mā","fā"],
         ["bī","pī","mī","fū"],
@@ -88,6 +90,8 @@ export const LESSONS = [
       ["认识","rènshi","dong","quen, quen biết, nhận biết"],
       ["也","yě","tro","cũng, cũng vậy"] ],
     grids: [
+      { title: "Từ có j, q, x và y", rows: [
+        ["再见 zàijiàn","谢谢 xièxie","星期 xīngqī","高兴 gāoxìng","酒 jiǔ","牛奶 niúnǎi","休息 xiūxi","叶子 yèzi","游泳 yóuyǒng","旅游 lǚyóu"] ] },
       { title: "Luyện đọc vận mẫu", rows: [
         ["bā","mǎ","pò","mó","le","hē"], ["yī","nǐ","hú","bù","yú","lǚ"],
         ["gāi","tài","měi","féi","māo","gǎo"], ["huò","duō","miè","tiě"],
@@ -131,6 +135,8 @@ export const LESSONS = [
       ["太","tài","tro","quá, rất, lắm"],
       ["想","xiǎng","dong","nhớ"] ],
     grids: [
+      { title: "Từ có zh, ch, sh, r, z, c, s", rows: [
+        ["人 rén","坐 zuò","菜 cài","书 shū","手机 shǒujī","医生 yīshēng","桌子 zhuōzi","出租车 chūzūchē","春 chūn","睡 shuì","嘴 zuǐ","村 cūn"] ] },
       { title: "Luyện đọc từ một âm tiết", rows: [
         ["zhī","zhí","zhǐ","zhì"],
         ["chuāng","chuáng","chuǎng","chuàng"],
@@ -178,6 +184,10 @@ export const LESSONS = [
       ["多","duō","dai","bao nhiêu (多大: bao nhiêu tuổi)"],
       ["大","dà","tinh","to, lớn"] ],
     grids: [
+      { title: "Hai thanh 3 liền nhau: âm đầu đọc như thanh 2", rows: [
+        ["你好 nǐ hǎo","可以 kěyǐ","哪里 nǎlǐ","水果 shuǐguǒ","手表 shǒubiǎo","所以 suǒyǐ","很好 hěn hǎo","洗澡 xǐzǎo","了解 liǎojiě","只有 zhǐyǒu"] ] },
+      { title: "Thanh nhẹ", rows: [
+        ["爸爸 bàba","椅子 yǐzi","饺子 jiǎozi","衣服 yīfu","漂亮 piàoliang","早上 zǎoshang","包子 bāozi","认识 rènshi"] ] },
       { title: "Thanh 1 + thanh 1/2/3/4", rows: [
         ["kā|fēi","gōng|yuán","jī|chǎng","chē|zhàn"],
         ["jīn|tiān","jīn|nián","jīng|cǎi","chē|piào"],
@@ -229,6 +239,10 @@ export const LESSONS = [
       ["喜欢","xǐhuan","dong","thích"],
       ["它","tā","dai","nó (chỉ vật)"] ],
     grids: [
+      { title: "Biến điệu của 不", rows: [
+        ["不是 bú shì","不会 bú huì","不大 bú dà","不对 bú duì","不要 bú yào","不喝 bù hē","不来 bù lái","不冷 bù lěng"] ] },
+      { title: "Biến điệu của 一", rows: [
+        ["一天 yì tiān","一年 yì nián","一点儿 yìdiǎnr","一半 yíbàn","一个 yí gè","一岁 yí suì","一下 yíxià","一碗 yì wǎn"] ] },
       { title: "Ba âm tiết, bắt đầu bằng thanh 1", rows: [
         ["xīng|qī|yī","bīng|jī|líng","xīng|qī|wǔ","xīng|qī|liù"],
         ["qīng|jié|gōng","zhuō|mí|cáng","chī|píng|guǒ","Jiā|ná|dà"],

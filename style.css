@@ -67,6 +67,10 @@ body:has(.lesson-page) .home { display: flex; }
 .steps { display: flex; gap: 4px; }
 .steps i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--jade) calc(var(--p) * 100%), var(--line) 0); }
 
+.exam-card { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin: -40px 0 64px; padding: 22px 24px; color: var(--muted); text-decoration: none; }
+.exam-card strong { display: block; color: var(--ink); font-size: 21px; font-weight: 750; }
+.exam-card:hover { border-color: var(--red); }
+
 /* Trang bài học */
 .lesson-page { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; padding-top: 32px; padding-bottom: 64px; }
 .side { position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -132,9 +136,10 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .stroke { display: block; width: 36px; height: 36px; fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-.cells:has([data-py*="|"]) { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+.cells:has([data-py*="|"], [data-say]) { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
 .cells + .cells { margin-top: 8px; }
 .cell { min-height: 46px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 550; font-size: 17px; }
+.cell .hz { display: block; font-size: 25px; line-height: 1.25; }
 .cell:hover { border-color: var(--grid); background: var(--red-soft); }
 .cell.playing { background: var(--red); border-color: var(--red); color: #fff; }
 
@@ -167,6 +172,11 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .opt:active:not(:disabled) { border-bottom-width: 1px; translate: 0 2px; }
 .opt[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .opt:disabled { opacity: .28; cursor: default; background: var(--card); border-color: var(--line); color: inherit; }
+.pic-opt { font-size: 26px; padding: 6px 14px; }
+.pic-opt[aria-pressed="true"] { background: var(--red-soft); border-color: var(--red); color: inherit; }
+.pic-blank { font-size: 26px; min-width: 58px; }
+.total { margin-top: 16px; padding: 16px 20px; font-size: 18px; font-weight: 700; }
+.exam-head h1 { font-size: 36px; font-weight: 750; letter-spacing: -.015em; }
 .undo { border: 0; background: none; color: var(--muted); min-height: 46px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
 .answer, .explain { margin-top: 8px; }
 .answer { color: var(--jade); font-weight: 650; }
@@ -207,12 +217,16 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .lesson-head h1 { font-size: 34px; }
   .tabs { gap: 0; margin: 14px 0 12px; }
   .tabs a { flex: 1; text-align: center; }
+  .tabs a { font-size: min(16px, 4.1vw); white-space: nowrap; }
+  .exam-card { margin: -20px 0 36px; padding: 18px; }
+  .exam-card .btn { width: 100%; }
+  .exam-head h1 { font-size: 28px; }
   .hide-bar button { flex: 1; padding: 0 4px; }
   .block { padding: 16px 14px; }
   .chips { grid-template-columns: repeat(5, 1fr); }
   .cells { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .cell { padding: 2px; font-size: min(17px, 4.6vw); }
-  .cells:has([data-py*="|"]) { grid-template-columns: repeat(2, 1fr); }
+  .cells:has([data-py*="|"], [data-say]) { grid-template-columns: repeat(2, 1fr); }
   th, td { padding-right: 8px; font-size: 14px; }
   .words th { padding: 9px 6px; }
   .words td { padding: 10px 6px; }
