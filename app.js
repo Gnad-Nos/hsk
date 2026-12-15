@@ -58,7 +58,7 @@ const wordRow = w => `<li class="word">
     <button class="play" data-say="${esc(w[0])}" aria-label="Nghe ${esc(w[0])}">${icon("sound")}</button></li>`;
 const tableHTML = t => `<section class="card block"><h2>${hzWrap(t.title)}</h2><div class="tbl"><table>
     <thead><tr>${t.head.map(h => `<th>${hzWrap(h)}</th>`).join("")}</tr></thead>
-    <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${hzWrap(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+    <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${c.path ? `<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="${c.path}"/></svg>` : hzWrap(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
 const vocabView = L => `
     <div class="hide-bar" role="group" aria-label="Ẩn để tự kiểm tra"><span>Ẩn</span>${[["hz", "Chữ Hán"], ["py", "Pinyin"], ["mean", "Nghĩa"]].map(([k, t]) =>
       `<button data-hide="${k}" aria-pressed="${document.body.classList.contains("hide-" + k)}">${t}</button>`).join("")}</div>

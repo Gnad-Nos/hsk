@@ -6,8 +6,43 @@
 // Tùy chọn: say = đoạn đọc bằng giọng máy, pic = hình minh họa, note = giải thích hiện sau khi kiểm tra.
 // ex.tones = true: mỗi chỗ trống là một âm tiết, lựa chọn là 4 thanh của âm tiết đó.
 export const EXERCISES = {
+  bai1: [
+    { title: "Phân biệt âm", hint: "Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
+      { pair: ["bā","pā"] }, { pair: ["dī","tī"] }, { pair: ["gū","kū"] }, { pair: ["nǐ","lǐ"] }, { pair: ["hū","fū"] },
+      { pair: ["dāo","tāo"] }, { pair: ["guā","kuā"] }, { pair: ["yú","yī"] }, { pair: ["guò","gòu"] }, { pair: ["huì","huài"] } ] },
+    { title: "Nghe và điền thanh điệu", hint: "Nghe rồi chọn thanh điệu đúng cho từng âm tiết.", tones: true, items: [
+      { py: "mǎ", text: "{mǎ}" }, { py: "bà", text: "{bà}" }, { py: "máo", text: "{máo}" }, { py: "fēi", text: "{fēi}" }, { py: "huǒ", text: "{huǒ}" }, { py: "guài", text: "{guài}" },
+      { say: "大家好！", text: "大家好！\n{dà}{jiā} {hǎo}!", note: "Chào mọi người!" },
+      { say: "老师，再见！", text: "老师，再见！\n{lǎo}{shī}, {zài}{jiàn}!", note: "Em chào thầy/cô (lúc ra về)!" } ] },
+    { title: "Nét và bộ", hint: "Chọn tên nét hoặc chữ ghép đúng.", items: [
+      { text: "一 là nét {ngang}", opts: ["ngang","sổ thẳng","phẩy"] }, { text: "丨 là nét {sổ thẳng}", opts: ["chấm","sổ thẳng","ngang"] },
+      { text: "丿 là nét {phẩy}", opts: ["phẩy","mác","hất"] }, { text: "丶 là nét {chấm}", opts: ["hất","ngang","chấm"] },
+      { text: "亻 + 尔 = {你}", opts: ["你","们","您"], note: "nǐ · bạn" }, { text: "女 + 子 = {好}", opts: ["学","好","我"], note: "hǎo · tốt" },
+      { text: "亻 + 门 = {们}", opts: ["你","好","们"], note: "men · chỉ số nhiều: 你们, 同学们" }, { text: "你 + 心 = {您}", opts: ["您","我","大"], note: "nín · cách gọi kính trọng" } ] },
+    { title: "热身 · Chọn từ đúng với hình", bank: ["老师","学生","大家","谢谢","再见"], items: [
+      { pic: "👩‍🏫", text: "{老师}", note: "lǎoshī · thầy giáo, cô giáo" }, { pic: "🙋‍♀️🎒", text: "{学生}", note: "xuésheng · học sinh" },
+      { pic: "👨‍👩‍👧‍👦👨‍👩‍👧‍👦", text: "{大家}", note: "dàjiā · mọi người" }, { pic: "🎁🙏", text: "{谢谢}", note: "xièxie · cảm ơn" }, { pic: "👋🚪", text: "{再见}", note: "zàijiàn · tạm biệt" } ] },
+    { title: "听对话 · Nghe và chọn đáp án đúng", items: [
+      { say: "老师，您好！大家好！", text: "Đoạn 1: học sinh chào cô giáo\n老师，{您}好！", opts: ["你","您","你们"], note: "Lǎoshī, nín hǎo! · Chào người lớn, thầy cô thì dùng 您." },
+      { say: "老师，您好！大家好！", text: "Đoạn 1 (nghe lại): cô giáo đáp\n{大家}好！", opts: ["大家","老师","你"], note: "Dàjiā hǎo! · Chào mọi người!" },
+      { say: "谢谢！不客气！同学们，再见！老师，再见！", text: "Đoạn 2: 学生们 và 王一飞\nA：谢谢！\nB：{不客气}！", opts: ["再见","不客气","你好"], note: "Xièxie! – Bú kèqi!" },
+      { say: "谢谢！不客气！同学们，再见！老师，再见！", text: "Đoạn 2 (nghe lại)\n{同学们}，再见！", opts: ["你们","大家","同学们"], note: "Tóngxuémen, zàijiàn! · Tạm biệt các em!" } ] },
+    { title: "选词填空 · Điền từ vào chỗ trống", bank: ["您","们","谢谢","不客气","再见","大家"], items: [
+      { text: "Chào cô giáo (kính trọng)\n老师，{您}好！", note: "Lǎoshī, nín hǎo!" },
+      { text: "Chào mọi người\n{大家}好！", note: "Dàjiā hǎo!" },
+      { text: "Chào các bạn\n你{们}好！", note: "Nǐmen hǎo! · 们 đứng sau từ chỉ người để nói số nhiều." },
+      { text: "A：{谢谢}你！\nB：{不客气}！", note: "Xièxie nǐ! – Bú kèqi! · Cảm ơn bạn! – Không có gì!" },
+      { text: "Lúc ra về\n老师，{再见}！", note: "Lǎoshī, zàijiàn!" } ] },
+    { title: "Dịch sang tiếng Trung", hint: "Bấm các từ theo đúng thứ tự để ghép thành câu.", items: [
+      { vi: "Em chào thầy ạ!", zh: "老师 ， 您 好 ！", alts: ["您好老师"], note: "Lǎoshī, nín hǎo!" },
+      { vi: "Chào các bạn!", zh: "你 们 好 ！", note: "Nǐmen hǎo!" },
+      { vi: "Cảm ơn các bạn!", zh: "谢谢 你 们 ！", note: "Xièxie nǐmen!" },
+      { vi: "Đừng khách sáo!", zh: "不 客气 ！", note: "Bú kèqi!" },
+      { vi: "Các bạn học, tạm biệt!", zh: "同学 们 ， 再见 ！", alts: ["再见同学们"], note: "Tóngxuémen, zàijiàn!" } ] }
+  ],
+
   bai2: [
-    { title: "Phân biệt âm", hint: "Bấm 🔊 nghe rồi chọn âm bạn nghe được.", items: [
+    { title: "Phân biệt âm", hint: "Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
       { pair: ["tā","dā"] }, { pair: ["gěi","gǎi"] }, { pair: ["fēng","fěn"] }, { pair: ["bǐ","pí"] }, { pair: ["hǎi","dài"] },
       { pair: ["xīn","yīng"] }, { pair: ["gǒu","hòu"] }, { pair: ["gāng","gān"] }, { pair: ["huì","jiǔ"] } ] },
     { title: "Nghe và điền thanh điệu", hint: "Nghe cả câu, chọn thanh điệu cho từng âm tiết.", tones: true, items: [
@@ -103,7 +138,7 @@ export const EXERCISES = {
   ],
 
   bai5: [
-    { title: "Phân biệt âm", hint: "Bấm 🔊 nghe rồi chọn từ bạn nghe được.", items: [
+    { title: "Phân biệt âm", hint: "Bấm nút loa để nghe, rồi chọn từ bạn nghe được.", items: [
       { pair: ["zhuāng|jiā","zhuān|jiā"] }, { pair: ["xīn|nián","xīn|niáng"] }, { pair: ["chèn|jī","chéng|jì"] }, { pair: ["fā|yán","fā|yáng"] },
       { pair: ["zhī|dào","chí|dào"] }, { pair: ["zhī|jǐ","chū|jí"] }, { pair: ["shǐ|yòng","zhǐ|yào"] }, { pair: ["rì|qī","zhì|qì"] },
       { pair: ["yīn|tiān","qíng|tiān"] }, { pair: ["fēn|zhōng","fēng|yǔ"] } ] },

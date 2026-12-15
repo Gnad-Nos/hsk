@@ -118,6 +118,7 @@ th { text-align: left; font-size: 14px; font-weight: 600; color: var(--muted); p
 td { padding: 9px 12px 9px 0; border-top: 1px solid var(--line); }
 td .hz { font-size: 20px; white-space: nowrap; }
 .nb { white-space: nowrap; }
+.stroke { display: block; width: 36px; height: 36px; fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .cells:has([data-py*="|"]) { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
@@ -178,7 +179,7 @@ td .hz { font-size: 20px; white-space: nowrap; }
 @media (max-width: 640px) {
   .wrap { padding-left: 16px; padding-right: 16px; }
   .hero .wrap { padding-top: 24px; padding-bottom: 26px; }
-  .hero-tiles { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); width: 100%; margin: 10px 0 16px; }
+  .hero-tiles { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); width: min(100%, calc(var(--m) * 116px)); margin: 10px 0 16px; }
   .hero-tiles::after { display: none; }
   .hero-tiles .tile { font-size: calc(100cqw / var(--m) * .74); margin-top: -1.5px; }
   .hero-py { font-size: 22px; }

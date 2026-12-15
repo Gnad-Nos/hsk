@@ -1,5 +1,80 @@
 // [hán tự, pinyin, từ loại, nghĩa, ghi chú?]  — ghi chú "tên riêng" ứng với dấu * trong slide
 export const LESSONS = [
+  { id: "bai1", n: 1, title: "你好！", sub: "Nǐ hǎo! · Xin chào!",
+    words: [
+      ["你","nǐ","dai","bạn, anh, chị (ngôi thứ 2 số ít)"],
+      ["你们","nǐmen","dai","các bạn, các anh, các chị"],
+      ["我","wǒ","dai","tôi, mình"],
+      ["好","hǎo","tinh","tốt, đẹp, hay, ngon"],
+      ["您","nín","dai","ông, bà, ngài (cách gọi kính trọng)"],
+      ["大家","dàjiā","dai","mọi người"],
+      ["老师","lǎoshī","danh","thầy giáo, cô giáo"],
+      ["学生","xuésheng","danh","học sinh"],
+      ["同学","tóngxué","danh","bạn học"],
+      ["谢谢","xièxie","dong","cảm ơn"],
+      ["不","bù","tro","không"],
+      ["客气","kèqi","dong","khách sáo, khách khí"],
+      ["再见","zàijiàn","dong","tạm biệt"] ],
+    grids: [
+      { title: "Luyện đọc thanh mẫu (thanh 1)", rows: [
+        ["bā","pā","mā","fā"],
+        ["bī","pī","mī","fū"],
+        ["bū","pū","mū","hū"],
+        ["bō","pō","dā","tā"],
+        ["dī","tī","nī","lī"],
+        ["gū","kū","bāo","pāo"],
+        ["māo","dāo","tāo","lāo"],
+        ["gāo","hāo"] ] },
+      { title: "Luyện 4 thanh điệu", rows: [
+        ["mā","má","mǎ","mà"],
+        ["bā","bá","bǎ","bà"],
+        ["nī","ní","nǐ","nì"],
+        ["māo","máo","mǎo","mào"],
+        ["māi","mái","mǎi","mài"],
+        ["huō","huó","huǒ","huò"],
+        ["huā","huá","huǎ","huà"],
+        ["fēi","féi","fěi","fèi"],
+        ["guāi","guái","guǎi","guài"] ] },
+      { title: "Bài tập về nhà: quay video luyện đọc", rows: [
+        ["bā","fá","mó","féi"],
+        ["de","táo","nèi","lǎo"],
+        ["guò","guā","guó","kuài"],
+        ["huì","huí","kǎo","hǎo"],
+        ["miè","hào","māo","mào"],
+        ["huǒ","huò","liǎ","ěr"],
+        ["èr","yú","yù","dié"],
+        ["yǔ","yuè","fā","lüè"],
+        ["guī","duì","kuā"] ] } ],
+    tables: [
+      { title: "Chào hỏi, cảm ơn, tạm biệt", head: ["Câu","Nghĩa"], rows: [
+        ["你好！ Nǐ hǎo!","Xin chào!"],["老师，您好！ Lǎoshī, nín hǎo!","Em chào thầy/cô ạ!"],
+        ["大家好！ Dàjiā hǎo!","Chào mọi người!"],["你们好！ Nǐmen hǎo!","Chào các bạn!"],
+        ["谢谢你！ Xièxie nǐ!","Cảm ơn bạn!"],["不客气！ Bú kèqi!","Đừng khách sáo, không có gì!"],
+        ["不谢！ Bú xiè!","Không cần cảm ơn đâu!"],["同学们，再见！ Tóngxuémen, zàijiàn!","Tạm biệt các em!"] ] },
+      { title: "不 + động từ: không làm gì", head: ["Động từ","Phủ định"], rows: [
+        ["吃 chī: ăn","不吃 bù chī"],["喝 hē: uống","不喝 bù hē"],["去 qù: đi","不去 bú qù (不 đọc thành bú trước thanh 4)"] ] },
+      { title: "Chiết tự", head: ["Chữ","Cấu tạo"], rows: [
+        ["你 nǐ","亻 bộ nhân đứng + 尔 ěr"],["们 men","亻 bộ nhân đứng + 门 mén"],["好 hǎo","女 bộ nữ + 子 bộ tử"],["您 nín","你 nǐ + 心 bộ tâm"] ] },
+      { title: "Các nét cơ bản", head: ["Nét","Tên","Cách viết"], rows: [
+        [{ path: "M4 13L20 11.5" },"ngang","từ trái sang phải"],[{ path: "M12 3v18" },"sổ thẳng","từ trên xuống dưới"],
+        [{ path: "M10 8q4 2 4.5 6" },"chấm","chấm từ trên xuống"],[{ path: "M6 16L18 8" },"hất","đi lên, từ trái sang phải"],
+        [{ path: "M16 4Q14 14 6 20" },"phẩy","cong xuống, từ phải qua trái"],[{ path: "M6 5Q11 15 19 19" },"mác","xiên xuống, từ trái qua phải"],
+        [{ path: "M4 8H19L16 13" },"ngang móc","nét ngang, cuối nét có móc"],[{ path: "M14 3V19Q13.5 21 9 18" },"sổ móc","nét sổ, cuối nét có móc"],
+        [{ path: "M7 4V18H20" },"sổ gập","nét sổ rồi gập sang phải"] ] },
+      { title: "Thanh mẫu", head: ["Âm","Cách đọc","Ví dụ"], rows: [
+        ["b","hai môi khép rồi bật ra, không bật hơi","爸爸 bàba, 比 bǐ, 部 bù"],["p","như b nhưng bật hơi","跑 pǎo, 爬 pá, 破 pò"],
+        ["m","hai môi khép, hơi ra đường mũi","妈妈 māma, 马 mǎ, 买 mǎi"],["f","răng trên chạm môi dưới","飞 fēi, 发 fā, 父母 fùmǔ"],
+        ["d","đầu lưỡi chạm chân răng trên, không bật hơi","弟弟 dìdi, 大 dà, 读 dú"],["t","như d nhưng bật hơi","天 tiān, 他 tā, 疼 téng"],
+        ["n","đầu lưỡi chạm lợi trên, hơi ra đường mũi","奶奶 nǎinai, 你 nǐ, 内 nèi"],["l","lưỡi lùi sau hơn n, hơi ra hai bên lưỡi","梨 lí, 路 lù, 老 lǎo"],
+        ["g","cuống lưỡi nâng sát ngạc mềm, không bật hơi","哥哥 gēge, 古 gǔ, 改 gǎi"],["k","như g nhưng bật hơi","口 kǒu, 课 kè, 哭 kū"],
+        ["h","hơi ma sát ở cuống lưỡi","花 huā, 喝 hē, 黑 hēi"],["w","cách viết của u khi đứng đầu âm tiết","我 wǒ, 文 wén, 问 wèn"] ] },
+      { title: "Vận mẫu", head: ["Vần","Cách đọc","Ví dụ"], rows: [
+        ["a","miệng mở rộng, lưỡi thấp, không tròn môi","阿姨 āyí"],["o","miệng mở vừa, tròn môi","噢 ō"],["e","miệng mở vừa, không tròn môi","饿 è"],
+        ["i","miệng hé, môi dẹt","一 yī"],["u","miệng hé, môi tròn","不 bù"],["ü","lưỡi như i nhưng môi tròn","绿 lǜ"],
+        ["ai","gần giống ai","来 lái"],["ei","gần giống ây","内 nèi"],["ao","gần giống ao","宝贝 bǎobèi"],["uo","gần giống ua","过 guò"],
+        ["ia","lướt qua i, nhấn a","家 jiā"],["ie","gần giống ia","姐姐 jiějie"],["ua","gần giống oa","花 huā"],["üe","gần giống uê","月 yuè"],
+        ["uai","gần giống oai","坏 huài"],["iao","lướt qua i, nhấn ao","香蕉 xiāngjiāo"],["uei (ui)","gần giống uây","会 huì"] ] } ] },
+
   { id: "bai2", n: 2, title: "我叫李文！", sub: "Wǒ jiào Lǐ Wén! · Tôi tên là Lý Văn",
     words: [
       ["请问","qǐngwèn","dong","cho hỏi, xin hỏi"],
