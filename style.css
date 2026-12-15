@@ -124,13 +124,12 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px
   header h1 img { width: 32px; height: 32px; border-radius: 8px; }
   header p { font-size: 13px; margin-top: 4px; }
 
-  /* chỉ hàng chọn bài dính trên đầu, hàng "ẩn cột" cuộn theo trang */
-  nav { display: contents; }
-  #lessons { position: sticky; top: 0; z-index: 10; flex-wrap: nowrap; padding: 6px 8px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  #lessons a { flex: 1; padding: 0; line-height: 42px; text-align: center; }
-  .tools { padding: 8px 8px 0; gap: 6px; }
-  .tools span { width: 100%; text-align: center; }
-  .tools button { flex: 1; min-height: 44px; font-size: 14px; }
+  /* hai hàng khi cầm dọc, tự dồn thành một hàng khi xoay ngang */
+  nav { padding: 6px 8px; gap: 6px 12px; }
+  #lessons, .tools { flex: 1 1 290px; flex-wrap: nowrap; gap: 6px; }
+  #lessons a { flex: 1; padding: 0; line-height: 40px; text-align: center; }
+  .tools span { white-space: nowrap; }
+  .tools button { flex: 1; min-height: 40px; padding: 0 6px; font-size: 14px; }
 
   main { padding: 0 8px 24px; }
   section.lesson { margin: 10px 0; border-radius: 12px; }
