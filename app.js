@@ -1,4 +1,5 @@
 import { LEVELS } from "./levels.js";
+import { store, initAccount } from "./account.js";
 import { buildItem, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -7,10 +8,6 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 const hzWrap = s => esc(s).replace(/([\u3400-\u9fff\u3001-\u3011\uff01-\uff5e]+)/g, '<span class="hz" lang="zh">$1</span>');
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const store = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } }, // chế độ riêng tư có thể chặn
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* bỏ qua */ } },
-};
 
 // Mỗi chữ Hán nằm trong một ô tập viết (田字格).
 const hanziOf = s => s.match(/\p{Script=Han}/gu) ?? [];
@@ -290,4 +287,5 @@ function speak(text) {
 
 addEventListener("hashchange", render);
 render();
+initAccount(render);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

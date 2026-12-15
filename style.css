@@ -39,6 +39,11 @@ ul { list-style: none; }
 .brand img { display: block; }
 .home { display: none; align-items: center; gap: 8px; flex: none; min-height: 44px; margin-left: auto; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
 body:has(.lesson-page) .home { display: flex; }
+.account { min-height: 44px; margin-left: auto; padding: 0 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 600; white-space: nowrap; }
+body:has(.lesson-page) .account { margin-left: 0; }
+.notice { width: min(1132px, 100% - 32px); margin: 12px auto; padding: 12px 18px; border-radius: 12px; background: var(--red-soft); color: var(--red-deep); font-weight: 600; }
+.notice:empty { display: none; }
+[hidden] { display: none !important; }
 .jump { display: none; position: relative; align-items: center; margin-left: auto; }
 .jump select { appearance: none; width: 100%; min-height: 44px; padding: 0 36px 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font-weight: 600; text-overflow: ellipsis; }
 .jump .icon { position: absolute; right: 10px; pointer-events: none; }
@@ -200,6 +205,7 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .jump:has(select) { display: flex; min-width: 0; }
   body:has(.lesson-page) .brand { display: none; } /* nhường chỗ cho nút Trang chủ và ô chọn bài */
   .home { margin-left: 0; padding: 0 12px; }
+  body:has(.lesson-page) .account { display: none; } /* màn nhỏ: đăng nhập ở trang chủ */
   .top .wrap { gap: 10px; }
   .jump:has(select) { flex: 1; }
 }
