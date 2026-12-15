@@ -79,8 +79,8 @@ function lessonView({ v, L, tab, key }) {
   const next = v.lessons[v.lessons.indexOf(L) + 1];
   const cta = tab !== "bai-tap" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
   return `<div class="wrap lesson-page">
-    <nav class="side" aria-label="Các bài HSK ${v.n}"><p>HSK ${v.n}</p>${v.lessons.map(x =>
-      `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${cur(x === L)}><b>${x.n}</b><span class="hz" lang="zh">${titleOf(x)}</span></a>`).join("")}</nav>
+    <nav class="side" aria-label="Các bài HSK ${v.n}"><p>Các bài học HSK ${v.n}</p>${v.lessons.map(x =>
+      `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${cur(x === L)}><b>Bài ${x.n}</b><span>${esc(viOf(x))}</span></a>`).join("")}</nav>
     <main>
       <div class="lesson-head"><p class="eyebrow">HSK ${v.n}, bài ${L.n}</p><h1 class="hz" lang="zh">${titleOf(L)}</h1>
         <p><span class="py">${esc(pyOf(L))}</span> ${esc(viOf(L))}</p></div>
@@ -190,8 +190,9 @@ function render() {
   quizzes = tab === "bai-tap" ? L.exercises.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 })) : [];
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = L ? lessonView(r) : homeView(v);
+  $("home").href = `#${v.id}`;
   $("jump").innerHTML = L ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
-    `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${titleOf(l)}</option>`).join("")}</optgroup>`).join("")}</select>${icon("down")}` : "";
+    `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${esc(viOf(l))}</option>`).join("")}</optgroup>`).join("")}</select>${icon("down")}` : "";
   document.title = (L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
   if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
 }
