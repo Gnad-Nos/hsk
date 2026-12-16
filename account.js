@@ -29,6 +29,7 @@ const el = id => document.getElementById(id);
 function show(msg) {
   el("account").textContent = user ? "Đăng xuất" : "Đăng nhập";
   el("account").title = user?.email ?? "";
+  document.body.classList.toggle("signed-in", !!user); // hiện nút AI
   el("notice").textContent = msg ?? "";
 }
 async function client() {
@@ -65,6 +66,13 @@ async function logout() {
   user = null;
   if (saved) for (const r of localRows()) localStorage.removeItem(r.key);
   location.assign(location.pathname);
+}
+
+// Nhờ AI giải thích câu sai; luôn trả về một câu để hiện cho người học.
+const AI_ERRORS = { 401: "Phiên đăng nhập đã hết hạn. Hãy tải lại trang.", 429: "Đã hết lượt AI hôm nay. Mai bạn thử lại nhé.", 503: "Phần AI chưa được bật." };
+export async function explain(body) {
+  const { data, error } = await sb.functions.invoke("explain", { body });
+  return error ? AI_ERRORS[error.context?.status] ?? "AI đang bận, bạn thử lại sau." : `${data.text}\n(Còn ${data.left} lượt hôm nay. AI có thể sai.)`;
 }
 
 export function initAccount(render) {

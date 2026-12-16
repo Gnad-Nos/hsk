@@ -1,5 +1,5 @@
 import { LEVELS } from "./levels.js";
-import { store, initAccount } from "./account.js";
+import { store, initAccount, explain } from "./account.js";
 import { buildItem, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -155,6 +155,7 @@ function itemHTML(q, qi, ii) {
     ${it.pin ? `<p class="pin">${esc(it.pin)}</p>` : ""}
     <div class="line">${it.pic ? `<span class="pic${/\p{L}/u.test(it.pic) ? " words-in" : ""}">${esc(it.pic)}</span>` : ""}${it.py ? `<button class="play" data-py="${esc(it.py)}" aria-label="Nghe">${icon("sound")}</button>` : ""}${it.say ? `<button class="play" data-say="${esc(it.say)}" aria-label="Nghe">${icon("sound")}</button>` : ""}<div class="text">${line}</div></div>${opts}
     ${wrong ? `<p class="answer${isPic(answer) ? " pic-answer" : ""}">Đáp án: ${hzWrap(answer).replace(/\n/g, "<br>")}</p>` : ""}
+    ${wrong ? `<button class="ask-ai" data-ai>AI giải thích</button>` : ""}
     ${res && it.note ? `<p class="explain">${hzWrap(it.note)}</p>` : ""}`;
 }
 function footHTML(q) {
@@ -172,6 +173,16 @@ function quizHTML(q, qi, id) {
     ${q.ex.hint ? `<p class="hint">${esc(q.ex.hint)}</p>` : ""}
     <ol>${q.items.map((_, ii) => `<li data-item="${ii}">${itemHTML(q, qi, ii)}</li>`).join("")}</ol>
     <div class="foot" aria-live="polite">${footHTML(q)}</div></details>`;
+}
+
+async function askAI(q, it, btn) {
+  const fill = f => it.parts.map(p => typeof p === "string" ? p : f(p)).join("");
+  const out = Object.assign(document.createElement("p"), { className: "ai", role: "status", textContent: "AI đang giải thích…" });
+  btn.replaceWith(out);
+  out.textContent = await explain({
+    question: [q.ex.title, it.vi, it.say && `Đoạn nghe: ${it.say}`, it.py && `Âm đã phát: ${it.py}`, it.pic && `Hình: ${it.pic}`, fill(() => "___")].filter(Boolean).join("\n"),
+    correct: fill(p => p.ans[0]), picked: fill(picked),
+  });
 }
 
 function onQuizClick(e) {
@@ -195,6 +206,7 @@ function onQuizClick(e) {
   const li = btn.closest("[data-item]");
   if (!li) return;
   const it = q.items[+li.dataset.item], d = btn.dataset;
+  if ("ai" in d) return askAI(q, it, btn);
   if (d.blank) {
     it.active = +d.blank;
     if (it.once) it.blanks[it.active].pick = null;

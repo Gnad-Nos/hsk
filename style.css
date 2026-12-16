@@ -186,6 +186,9 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .pic-answer { font-size: 22px; }
 .exam-head h1 { font-size: 36px; font-weight: 750; letter-spacing: -.015em; }
 .undo { border: 0; background: none; color: var(--muted); min-height: 46px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
+.ask-ai { display: none; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 1px solid var(--jade); border-radius: 12px; background: var(--card); color: var(--jade); font-weight: 600; }
+.signed-in .ask-ai { display: inline-block; }
+.ai { margin-top: 8px; padding: 12px 14px; border-radius: 12px; background: var(--jade-soft); white-space: pre-line; }
 .answer, .explain { margin-top: 8px; }
 .answer { color: var(--jade); font-weight: 650; }
 .answer .hz { font-size: 1.2em; }

@@ -1,6 +1,6 @@
 # Bật đăng nhập cho web
 
-Làm một lần, khoảng 8 bước. Tên mục trong trang quản trị có thể thay đổi đôi chút theo thời gian.
+Làm một lần, khoảng 9 bước. Tên mục trong trang quản trị có thể thay đổi đôi chút theo thời gian.
 
 ## 1. Supabase
 1. Vào https://supabase.com, tạo tài khoản và một dự án mới. Chọn vùng gần bạn, ví dụ Singapore. Giữ kín mật khẩu cơ sở dữ liệu.
@@ -20,6 +20,11 @@ Làm một lần, khoảng 8 bước. Tên mục trong trang quản trị có th
    - tắt **Email**, vì web chỉ dùng Google
 7. Mở **Authentication > URL Configuration**, điền `https://gnad-nos.github.io/hsk/` vào cả **Site URL** và **Redirect URLs**.
 8. Mở **Project Settings > API Keys**, lấy **Project URL** và khóa **publishable** (hoặc **anon**), điền vào `config.js`.
+
+## 4. AI giải thích câu sai (DeepSeek)
+9. Đưa hàm `functions/explain` lên Supabase, rồi mở **Edge Functions > Secrets**, thêm khóa tên `DEEPSEEK_API_KEY`.
+   Mỗi người 20 lượt mỗi ngày, cả web 300 lượt mỗi ngày; sửa hai số này trong `take_ai_turn()` ở `schema.sql`.
+   Nạp vào DeepSeek một khoản nhỏ và không bật tự động nạp: đó là trần chi tiêu cuối cùng.
 
 ## Khóa nào để ở đâu
 
