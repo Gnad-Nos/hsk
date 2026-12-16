@@ -52,6 +52,19 @@ Lưu ý khi soạn:
 - Trong đáp án, dấu `/` nghĩa là "hoặc". Ngày tháng viết `20-8`.
 - Kho mp3 pinyin thiếu `xiang2` và `xiu1`. Với bài "nghe và chọn âm", kiểm tra file âm có tồn tại trước.
 
+## Guest và user
+Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người không đăng nhập, **user** là người đã đăng nhập (và được mời).
+
+| Chức năng | Guest | User |
+|---|---|---|
+| Từ vựng, luyện đọc, bài tập, luyện đề, thi thử | Có, điểm lưu trên máy | Có, điểm lưu theo tài khoản |
+| Luyện viết, Ôn tập, Từ của tôi | **Không** | Có |
+| AI giải thích, Hỏi AI | Không | Có |
+| Hồ sơ, Cài đặt | Không | Có |
+| Quản lý người học | Không | Chỉ chủ web |
+
+Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc bằng `forUser()` trong `app.js`; link hoặc tab chỉ cho user thì thêm class `user-only`. Chức năng mới chưa rõ cho ai thì hỏi.
+
 ## Đăng nhập và AI
 - Chỉ người trong danh sách mời mới lưu điểm và dùng AI. Chủ web thêm, xóa người ở avatar > Hồ sơ > Quản lý người học.
 - Ai có Gmail cũng qua được màn hình Google (ứng dụng "HSK web" đã In production), nhưng không có trong danh sách thì web đăng xuất ngay.

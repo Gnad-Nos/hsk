@@ -182,7 +182,7 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .btn.end { margin-top: 24px; }
 
 /* Luyện viết */
-.signed-in .guest-only, body:not(.signed-in) .ai-only { display: none; }
+body:not(.signed-in) .user-only { display: none; }
 .write { padding: 20px 22px 22px; overflow-wrap: anywhere; }
 .write-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
 .write h2 { margin: 8px 0 4px; font-size: 26px; line-height: 1.3; text-wrap: balance; }

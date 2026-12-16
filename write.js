@@ -72,7 +72,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       note.textContent = `${res.error} Bạn vẫn có thể bấm Xem đáp án để tự chấm.`;
     }
     const self = ok => { note.textContent = grade(ok); foot.replaceChildren(next); };
-    const check = btn("Kiểm tra", submit, "btn ai-only");
+    const check = btn("Kiểm tra", submit, "btn");
     const reveal = btn("Xem đáp án", () => {
       if (busy) return;
       answer(w, "Bạn có nhớ chữ này không?");
@@ -94,7 +94,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
   function finish() {
     const now = Date.now(), own = lesson ? buildSession({ level, lessons, lesson, get, now }) : [], fresh = own.filter(x => x.copy).length, due = buildSession({ level, lessons, lesson: null, get, now }).length;
     const plan = nextReview(level, lessons, get, now);
-    const when = !plan ? "Chưa có từ nào trong lịch ôn. Học từ mới ở tab Luyện viết của mỗi bài hoặc thêm ở Từ của tôi."
+    const when = !plan ? "Chưa có từ nào trong lịch ôn. Học từ mới ở tab Luyện viết của mỗi bài, hoặc thêm ở Từ của tôi."
       : plan.days ? `Lần ôn tới: ${plan.days === 1 ? "ngày mai" : `${plan.days} ngày nữa`}, ${plan.count} từ.` : "";
     root.replaceChildren(el("section", { className: "card write" },
       el("h2", { textContent: done.size ? `Đã nhớ ${done.size} từ` : due || fresh ? "Tạm dừng ở đây" : "Chưa có từ nào đến hạn" }), el("p", { textContent: due ? `Còn ${due} từ đến hạn hôm nay.` : when }),

@@ -6,6 +6,7 @@ let sb = null, user = null; // user chỉ có giá trị khi đã đăng nhập 
 let avatar = null; // null: chữ cái đầu của email; emoji: hình có sẵn; data:…: ảnh tải lên
 let mine = null; // từ người học tự thêm, cùng khuôn với từ trong bài: [chữ, pinyin, "", nghĩa]; null = chưa tải được
 let owner = false; // chỉ để hiện hay ẩn mục quản lý; quyền thật do máy chủ kiểm tra
+// guest: không đăng nhập, me() là null. user: đã đăng nhập và được mời.
 export const me = () => user && { email: user.email, since: user.created_at, owner, avatar };
 
 export const store = {
@@ -90,7 +91,7 @@ async function readAll(table, columns, ...order) {
     if (data.length < 1000) return { data: rows };
   }
 }
-async function resume(render) {
+async function resume() { // trả về true khi dữ liệu trên máy vừa đổi theo tài khoản
   const { data: { session } } = await (await client()).auth.getSession();
   if (!session) return show();
   const [invited, own, profile, added] = await Promise.all([sb.rpc("is_invited"), sb.rpc("is_owner"), sb.from("profiles").select("avatar").maybeSingle(),
@@ -110,8 +111,11 @@ async function resume(render) {
   mine = added.data?.map(w => [w.hanzi, w.pinyin, "", w.meaning]) ?? null;
   const saved = await push(toRemote);
   show(saved ? "" : "Chưa lưu được điểm lên tài khoản. Hãy tải lại trang.");
-  if (toLocal.length || document.querySelector("[data-account]")) render(); // trang có phần tùy theo tài khoản thì vẽ lại
+  return toLocal.length > 0;
 }
+const hasSession = () => { try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch { return false; } };
+let checking = hasSession() || /[#&]id_token=/.test(globalThis.location?.hash ?? "");
+export const checkingLogin = () => checking; // đang hỏi máy chủ xem là guest hay user
 async function logout() {
   // Máy dùng chung: chỉ xóa điểm trên máy khi chắc chắn đã lưu lên tài khoản.
   const saved = await push(localRows());
@@ -167,7 +171,8 @@ function initMenu() {
   document.addEventListener("click", e => { if (!box.contains(e.target)) open(false); });
 }
 
-export function initAccount(render) {
+// render: vẽ lại cả trang; paintTop: chỉ vẽ lại thanh trên cùng, không đụng bài đang làm dở.
+export function initAccount(render, paintTop) {
   if (!SUPABASE_URL || !SUPABASE_KEY || !GOOGLE_CLIENT_ID) return;
   const fail = () => show("Không kết nối được máy chủ đăng nhập. Hãy thử lại sau.");
   el("account").addEventListener("click", () => goToGoogle().catch(fail));
@@ -175,7 +180,10 @@ export function initAccount(render) {
   initMenu();
   const back = new URLSearchParams(location.hash.slice(1)), token = back.get("id_token");
   if (token || back.has("error")) history.replaceState(null, "", location.pathname); // xóa mã khỏi thanh địa chỉ
-  if (token) return void backFromGoogle(token).then(() => resume(render)).catch(fail);
-  const hasSession = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k));
-  if (hasSession) resume(render).catch(fail); else show();
+  const settle = changed => {
+    checking = false;
+    if (changed === true || document.querySelector("[data-account]")) render(); else paintTop();
+  };
+  if (token) return void backFromGoogle(token).then(resume).catch(fail).then(settle);
+  if (hasSession()) resume().catch(fail).then(settle); else { checking = false; show(); }
 }

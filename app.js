@@ -1,5 +1,5 @@
 import { LEVELS } from "./levels.js";
-import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvatar, myWords } from "./account.js";
+import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvatar, myWords, checkingLogin } from "./account.js";
 import { startMyWords } from "./mywords.js";
 import { toJpeg } from "./image.js";
 import { initChat } from "./chat.js";
@@ -42,10 +42,10 @@ function homeView(v) {
       <a class="btn light" href="#${hv.id}/${hl.id}">${lastL ? "Học tiếp" : "Bắt đầu học"} ${icon("next")}</a></div>
     </div></section>
   <main class="wrap" data-account>
-    <div class="quick">
+    ${me() ? `<div class="quick">
       <a class="card${due() ? " now" : ""}" href="#on-tap"><span><strong>Ôn tập</strong>${due() ? `${due()} từ cần viết lại hôm nay` : "Chưa có từ nào đến hạn"}</span>${icon("next")}</a>
       <a class="card" href="#tu-cua-toi"><span><strong>Từ của tôi</strong>${MY.words.length ? `${MY.words.length} từ tự thêm` : "Thêm chữ bạn muốn nhớ"}</span>${icon("next")}</a>
-    </div>
+    </div>` : ""}
     <div class="levels" role="group" aria-label="Cấp HSK">${LEVELS.map(x => x.lessons.length
       ? `<a href="#${x.id}"${x === v ? ' aria-current="true"' : ""}>HSK ${x.n}</a>`
       : `<span>HSK ${x.n}<small>Sắp có</small></span>`).join("")}</div>
@@ -94,7 +94,7 @@ const cellHTML = c => {
 };
 const readView = L => `<p class="hint">Bấm vào từng ô để nghe, rồi đọc theo.</p>` + L.grids.map(g => `
     <section class="card block"><h2>${esc(g.title)}</h2>${g.rows.map(r => `<div class="cells">${r.map(cellHTML).join("")}</div>`).join("")}</section>`).join("");
-const writeView = `<p class="hint">Xem nghĩa tiếng Việt rồi viết chữ Hán từ trí nhớ. Nhớ thì lâu hơn mới gặp lại, quên thì web hỏi lại ngay.<span class="guest-only"> Đăng nhập để AI chấm chữ và giữ lịch ôn.</span></p><div id="write"></div>`;
+const writeView = `<p class="hint">Xem nghĩa tiếng Việt rồi viết chữ Hán từ trí nhớ. Nhớ thì lâu hơn mới gặp lại, quên thì web hỏi lại ngay.</p><div id="write"></div>`;
 const quizView = key => `<div class="quizzes">${quizzes.map((q, i) => quizHTML(q, i, key)).join("")}</div>`;
 // Đề gồm phần nghe rồi phần đọc; làm xong hết thì hiện tổng điểm.
 const isListening = ex => !!ex.items[0].say;
@@ -115,23 +115,29 @@ const MY = { id: "my", label: "Từ của tôi", level: "hskmy", get words() { r
 // Ôn tập gộp mọi cấp HSK và từ tự thêm.
 const reviewed = () => [...LEVELS.flatMap(v => v.lessons.map(L => ({ ...L, level: v.id, label: `HSK ${v.n}, bài ${L.n}` }))), MY];
 const due = () => dueCount("", reviewed(), store.get, Date.now());
-function paintNav({ review, mine }) {
-  const n = due();
+// Thanh trên cùng: Ôn tập, Từ của tôi (chỉ user) và ô chọn bài trên điện thoại.
+function paintTop({ v, L, full, review, mine } = route()) {
+  const n = me() ? due() : 0;
   $("due-badge").hidden = !n;
   $("due-badge").textContent = n;
   document.querySelectorAll(".mine-nav a").forEach((a, i) => [review, mine][i] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("jump").innerHTML = L || full || review || mine ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
+    `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${esc(viOf(l))}</option>`).join("")}${x.exam.length ? `<option value="${x.id}/thi-thu"${full && x === v ? " selected" : ""}>Thi thử HSK ${x.n}</option>` : ""}</optgroup>`).join("")}${me() ? `<optgroup label="Dành cho bạn"><option value="on-tap"${review ? " selected" : ""}>Ôn tập${due() ? ` (${due()})` : ""}</option><option value="tu-cua-toi"${mine ? " selected" : ""}>Từ của tôi</option></optgroup>` : ""}</select>${icon("down")}` : "";
 }
+// Trang chỉ dành cho user: guest thấy lời mời đăng nhập; đang hỏi máy chủ thì chờ, không vội báo chưa đăng nhập.
+const forUser = view => me() ? view() : checkingLogin() ? `<p class="hint">Đang tải…</p>`
+  : `<section class="card block"><h2>Mục này dành cho người đã đăng nhập</h2><p>Đăng nhập để web lưu riêng cho bạn và nhắc bạn ôn đúng hạn.</p><button class="btn end" data-login>Đăng nhập</button></section>`;
 const myWordsView = r => {
   const base = "#tu-cua-toi", cur = on => on ? ' aria-current="page"' : "";
   return `<div class="wrap lesson-page solo">
     <main data-account><div class="lesson-head"><h1 class="plain">Từ của tôi</h1><p>Thêm chữ bạn muốn nhớ, web sẽ nhắc viết lại như từ trong bài.</p></div>
-      ${!me() ? `<p class="hint">Hãy đăng nhập để thêm từ của riêng bạn.</p>` : `<nav class="tabs" aria-label="Từ của tôi"><a href="${base}"${cur(!r.tab)}>Thêm từ</a><a href="${base}/luyen-viet"${cur(r.tab)}><span>Luyện </span>viết</a></nav>
-      ${!r.tab ? `<div id="my-words"></div>` : MY.words.length ? writeView : `<p class="hint">Chưa có từ nào để luyện. Hãy thêm từ trước.</p>`}`}</main></div>`;
+      ${forUser(() => `<nav class="tabs" aria-label="Từ của tôi"><a href="${base}"${cur(!r.tab)}>Thêm từ</a><a href="${base}/luyen-viet"${cur(r.tab)}><span>Luyện </span>viết</a></nav>
+      ${!r.tab ? `<div id="my-words"></div>` : MY.words.length ? writeView : `<p class="hint">Chưa có từ nào để luyện. Hãy thêm từ trước.</p>`}`)}</main></div>`;
 };
 const reviewView = r => `<div class="wrap lesson-page solo">
     <main data-account><div class="lesson-head exam-head"><h1>Ôn tập</h1>
       <p>Các chữ đến hạn ôn hôm nay, gộp từ mọi bài đã học và Từ của tôi.</p></div>
-      ${writeView}<a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
+      ${forUser(() => writeView)}<a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
 const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
     <main><div class="lesson-head exam-head"><p class="eyebrow">HSK ${r.v.n}</p><h1>Thi thử HSK ${r.v.n}</h1>
       <p>${examSize(r.v.exam)}, câu hỏi lấy từ ${allLessons(r.v)}. Mỗi lần mở là một đề khác.</p>
@@ -144,7 +150,7 @@ const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
 function lessonView(r) {
   const { v, L, tab, key } = r;
   const base = `#${v.id}/${L.id}`, cur = on => on ? ' aria-current="page"' : "";
-  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "<span>Luyện </span>đọc"], ["luyen-viet", "<span>Luyện </span>viết"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "<span>Luyện </span>đề"]].filter(Boolean);
+  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "<span>Luyện </span>đọc"], ["luyen-viet", "<span>Luyện </span>viết", "user-only"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "<span>Luyện </span>đề"]].filter(Boolean);
   const next = v.lessons[v.lessons.indexOf(L) + 1];
   const cta = tab === "bai-tap" && L.exam.length ? [`${base}/luyen-de`, "Luyện đề"] : tab !== "bai-tap" && tab !== "luyen-de" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
   return `<div class="wrap lesson-page">
@@ -152,8 +158,8 @@ function lessonView(r) {
     <main>
       <div class="lesson-head"><p class="eyebrow">HSK ${v.n}, bài ${L.n}</p><h1 class="hz" lang="zh">${titleOf(L)}</h1>
         <p><span class="py">${esc(pyOf(L))}</span> ${esc(viOf(L))}</p></div>
-      <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name]) => `<a href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
-      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? writeView : vocabView(L)}
+      <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name, cls]) => `<a href="${base}${t && "/" + t}"${cls ? ` class="${cls}"` : ""}${cur(t === tab)}>${name}</a>`).join("")}</nav>
+      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? `<div data-account>${forUser(() => writeView)}</div>` : vocabView(L)}
       <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
     </main></div>`;
 }
@@ -161,7 +167,7 @@ function lessonView(r) {
 // ---- Các trang tài khoản ----
 const accountView = r => `<div class="wrap lesson-page solo">
     <main data-account><div class="lesson-head exam-head"><h1>${r.page[0]}</h1></div>
-      ${me() ? r.page[1]() : `<p>Hãy về trang chủ và đăng nhập để xem mục này.</p>`}</main></div>`;
+      ${forUser(r.page[1])}</main></div>`;
 const profileView = () => `<section class="card block"><div class="who"><span class="avatar" id="my-avatar" aria-hidden="true"></span>
       <p><strong>${esc(me().email)}</strong><br>${me().owner ? "Chủ web" : "Người học"}, tham gia từ ${new Date(me().since).toLocaleDateString("vi-VN")}</p></div>
       <details class="pick" id="pick"><summary>Đổi ảnh đại diện</summary>
@@ -368,14 +374,12 @@ function render() {
   if ($("invite")) loadPeople();
   if ($("my-avatar")) paintProfile();
   if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak,
-    store: { get: store.get, set(k, x) { store.set(k, x); paintNav(r); } } }); // ôn xong từ nào thì số trên thanh giảm ngay
+    store: { get: store.get, set(k, x) { store.set(k, x); paintTop(r); } } }); // ôn xong từ nào thì số trên thanh giảm ngay
   if ($("my-words")) startMyWords($("my-words"), { speak, practiceUrl: "#tu-cua-toi/luyen-viet", lessonOf: hz => {
     for (const x of LEVELS) for (const l of x.lessons) if (l.words.some(w => w[0] === hz)) return `HSK ${x.n}, bài ${l.n}`;
   } });
   $("home").href = `#${v.id}`;
-  paintNav(r);
-  $("jump").innerHTML = L || full || review || mine ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
-    `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${esc(viOf(l))}</option>`).join("")}${x.exam.length ? `<option value="${x.id}/thi-thu"${full && x === v ? " selected" : ""}>Thi thử HSK ${x.n}</option>` : ""}</optgroup>`).join("")}<optgroup label="Dành cho bạn"><option value="on-tap"${review ? " selected" : ""}>Ôn tập${due() ? ` (${due()})` : ""}</option><option value="tu-cua-toi"${mine ? " selected" : ""}>Từ của tôi</option></optgroup></select>${icon("down")}` : "";
+  paintTop(r);
   document.title = (page ? page[0] : review ? "Ôn tập" : mine ? "Từ của tôi" : full ? `Thi thử HSK ${v.n}` : L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
   if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
 }
@@ -402,6 +406,7 @@ document.addEventListener("click", e => {
   const pick = e.target.closest("[data-avatar]");
   if (pick) changeAvatar(pick.dataset.avatar || null);
   if (e.target.closest("[data-new-exam]")) render();
+  if (e.target.closest("[data-login]")) $("account").click();
 });
 
 // ---- Âm thanh ----
@@ -438,6 +443,6 @@ function speak(text) {
 
 addEventListener("hashchange", render);
 render();
-initAccount(render);
+initAccount(render, paintTop);
 initChat();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
