@@ -1,7 +1,7 @@
 import { LEVELS } from "./levels.js";
 import { store, initAccount, explain, people } from "./account.js";
 import { initChat } from "./chat.js";
-import { buildItem, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
+import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
               luong: "lượng từ", lien: "liên từ", than: "thán từ" };
@@ -51,7 +51,7 @@ function homeView(v) {
         <span class="meta">${p.bar}<span>${p.full ? `Đúng hết ${p.full}/${L.exercises.length} bài tập` : `${L.words.length} từ, ${L.exercises.length} bài tập`}</span></span></a></li>`;
     }).join("")}</ul>
     ${v.exam.length ? `<a class="exam-card card" href="#${v.id}/thi-thu"><span><strong>Thi thử HSK ${v.n}</strong>
-      ${examSize(v.exam)}, cấu trúc như đề thật, dùng từ của các bài đã có</span><span class="btn">Bắt đầu thi ${icon("next")}</span></a>` : ""}
+      ${examSize(v.exam)}, cấu trúc như đề thật, câu hỏi lấy từ ${allLessons(v)}</span><span class="btn">Bắt đầu thi ${icon("next")}</span></a>` : ""}
     <a class="exam-card card owner-only" href="#quan-ly"><span><strong>Quản lý người học</strong>
       Thêm hoặc xóa người được đăng nhập</span><span class="btn">Mở danh sách ${icon("next")}</span></a>
   </main>`;
@@ -99,13 +99,17 @@ const examTotal = () => {
 };
 const examView = key => `<p class="hint">Làm xong mỗi phần thì bấm Kiểm tra để xem đáp án và nghĩa. Bấm tên phần để mở hoặc đóng.</p>
     ${quizView(key)}<p class="total card" id="total" aria-live="polite">${examTotal()}</p>`;
+const allLessons = v => `Bài ${v.lessons[0].n} đến Bài ${v.lessons.at(-1).n}`;
 const sideNav = ({ v, L, tab, full }) => `<nav class="side" aria-label="Các bài HSK ${v.n}"><p>Các bài học HSK ${v.n}</p>${v.lessons.map(x =>
       `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${x === L ? ' aria-current="page"' : ""}><b>Bài ${x.n}</b><span>${esc(viOf(x))}</span></a>`).join("")}
-      ${v.exam.length ? `<a href="#${v.id}/thi-thu"${full ? ' aria-current="page"' : ""}><b>Thi thử</b><span>Đề nghe và đọc HSK ${v.n}</span></a>` : ""}</nav>`;
+      ${v.exam.length ? `<a href="#${v.id}/thi-thu"${full ? ' aria-current="page"' : ""}><b>Thi thử</b><span>Đề tổng hợp ${allLessons(v)}</span></a>` : ""}</nav>`;
 const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
     <main><div class="lesson-head exam-head"><p class="eyebrow">HSK ${r.v.n}</p><h1>Thi thử HSK ${r.v.n}</h1>
-      <p>${examSize(r.v.exam)}, dùng từ vựng Bài ${r.v.lessons[0].n} đến Bài ${r.v.lessons.at(-1).n}</p></div>
+      <p>${examSize(r.v.exam)}, câu hỏi lấy từ ${allLessons(r.v)}. Mỗi lần mở là một đề khác.</p>
+      <button class="new-exam" data-new-exam>Đổi đề khác</button></div>
       ${examView(r.key)}
+      <section class="card block"><h2>Luyện đề riêng từng bài</h2><div class="exam-links">${r.v.lessons.filter(L => L.exam.length).map(L =>
+        `<a href="#${r.v.id}/${L.id}/luyen-de">Bài ${L.n}</a>`).join("")}</div></section>
       <a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
 
 function lessonView(r) {
@@ -275,7 +279,7 @@ function route() {
 function render() {
   const r = route(), { v, L, tab, full, manage } = r, switchLevel = !L && !full && !manage && document.querySelector(".hero");
   audio?.pause();
-  const set = full ? v.exam : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : [];
+  const set = full ? drawExam([v.exam, ...v.lessons.map(x => x.exam).filter(x => x.length)]) : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : [];
   quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 }));
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = manage ? peopleView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
@@ -305,6 +309,7 @@ document.addEventListener("click", e => {
   if (cell) speakPinyin(cell);
   onQuizClick(e);
   onPeopleClick(e);
+  if (e.target.closest("[data-new-exam]")) render();
 });
 
 // ---- Âm thanh ----

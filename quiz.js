@@ -51,6 +51,24 @@ export function buildItem(raw, ex = {}) {
   });
   return { ...raw, py, parts, blanks, once: !!raw.zh, active: 0 };
 }
+// Ghép một đề thi thử từ nhiều nguồn cùng cấu trúc: đề chung của cấp đứng đầu, rồi luyện đề của từng bài, bài mới nhất đứng cuối.
+// Phần nào cũng có câu của bài mới nhất; các câu còn lại chia đều cho những nguồn ít được lấy nhất.
+export function drawExam(sources, size = 5) {
+  const used = new Map(sources.map(s => [s, 0])), newest = sources.at(-1);
+  return sources[0].map(({ title, hint }, i) => {
+    // mỗi câu mang theo lựa chọn của đề gốc, nên trộn đề không sinh ra hai đáp án cùng đúng
+    const pool = new Map(sources.map(s => [s, shuffle(s[i].items).map(it => ({ ...it, opts: it.opts ?? s[i].bank }))]));
+    const items = [];
+    while (items.length < size) {
+      const left = shuffle(sources.filter(s => pool.get(s).length)).sort((a, b) => used.get(a) - used.get(b));
+      const from = !items.length && pool.get(newest).length ? newest : left[0];
+      if (!from) break;
+      items.push(pool.get(from).pop());
+      used.set(from, used.get(from) + 1);
+    }
+    return { title, hint, items };
+  });
+}
 export const picked = b => b.pick === null ? "" : b.opts[b.pick];
 
 // Kết quả đúng/sai của từng chỗ trống.

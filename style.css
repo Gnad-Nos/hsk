@@ -229,6 +229,9 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .pic-blank { font-size: 26px; min-width: 58px; }
 .total { margin-top: 16px; padding: 16px 20px; font-size: 18px; font-weight: 700; }
 .exam-head { margin-bottom: 18px; }
+.new-exam, .exam-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 600; text-decoration: none; }
+.new-exam { margin-top: 12px; }
+.exam-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .pic-answer { font-size: 22px; }
 .exam-head h1 { font-size: 36px; font-weight: 750; letter-spacing: -.015em; }
 .undo { border: 0; background: none; color: var(--muted); min-height: 46px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }

@@ -1,6 +1,7 @@
 // Luyện đề theo cấu trúc đề HSK 1: 4 phần nghe (có say) rồi 4 phần đọc (có pin). Câu hỏi tự soạn, chỉ dùng từ của các bài đã học.
 // Đáp án không được chứa "/" (dấu đó nghĩa là "hoặc").
-// Khóa là mã bài (tab Luyện đề của bài đó); "full" là đề thi thử của cả cấp.
+// Khóa là mã bài (tab Luyện đề của bài đó); "full" là các câu chung của đề thi thử cả cấp.
+// Thêm bài mới thì thêm luyện đề 20 câu của bài đó ở đây: đề thi thử tự lấy câu từ mọi bài, không phải sửa gì thêm.
 const q = (say, answer, opts, vi) => ({ say, text: `{${answer}}`, opts, note: `${say} · ${vi}` });
 const m = (say, answer, vi) => ({ say, text: `{${answer}}`, note: `${say} · ${vi}` });
 const r = (text, pin, vi, opts) => ({ text, pin, note: vi, opts });
@@ -106,7 +107,7 @@ export const EXAMS = {
     { title: P1, hint: twice, items: [
       q("两个孩子", "👦👧", ["👦", "👦👧", "👦👧👦👧"], "hai đứa trẻ"),
       q("中国老师", "👩‍🏫🇨🇳", ["👩‍🏫🇨🇳", "👩‍🏫🇫🇷", "👩‍🎓🇨🇳"], "giáo viên Trung Quốc"),
-      q("坐出租车", "🚕", ["🛋️", "👨‍🍳", "🚕"], "đi taxi"),
+      q("面条儿", "🍜", ["🥟", "🥗", "🍜"], "mì sợi"),
       q("五月九号", "📅 9-5", ["📅 9-5", "📅 5-9", "📅 19-5"], "ngày 9 tháng 5"),
       q("爸爸和女儿", "👨👧", ["👨👧", "👩👦", "👨👩"], "bố và con gái") ] },
     { title: P2, items: [

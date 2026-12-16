@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { LEVELS } from "./levels.js";
 import { merge } from "./account.js";
 import { recent } from "./chat.js";
-import { buildItem, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
+import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
 
@@ -65,4 +65,29 @@ test("chat: chỉ gửi phần cuối và ảnh mới nhất, câu hỏi hiện 
   assert.equal(out.at(-1).text, "5");
   assert.equal(recent(Array.from({ length: 21 }, (_, i) => i % 2 ? a("x") : u("x"))).length, 8);
   assert.deepEqual(recent([u("a".repeat(5000)), a("b".repeat(4000)), u("c")]).map(m => m.text[0]), ["b", "c"]);
+});
+
+test("đề thi thử tự có câu của mọi bài, bài mới phải có luyện đề", () => {
+  for (const v of LEVELS.filter(x => x.exam.length)) {
+    const from = v.lessons.findIndex(L => L.exam.length);
+    for (const L of v.lessons.slice(from)) // sách không có đề cho các bài đầu
+      assert.deepEqual(L.exam.map(p => p.items.length), [3, 2, 3, 2, 3, 3, 2, 2], `${v.id}/${L.id} thiếu luyện đề trong exams.js`);
+    const sources = [v.exam, ...v.lessons.slice(from).map(L => L.exam)];
+    const key = it => [it.say, it.text].join("|"), owner = new Map(sources.flatMap(s => s.flatMap((p, i) => p.items.map(it => [i + key(it), s]))));
+    assert.equal(owner.size, sources.flat().reduce((n, p) => n + p.items.length, 0), "hai bài có câu trùng nhau");
+    for (let n = 0; n < 200; n++) {
+      const exam = drawExam(sources), seen = new Set();
+      exam.forEach((p, i) => {
+        assert.equal(new Set(p.items.map(key)).size, 5);
+        assert.ok(p.items.some(it => owner.get(i + key(it)) === sources.at(-1)), "thiếu câu của bài mới nhất");
+        for (const raw of p.items) {
+          seen.add(owner.get(i + key(raw)));
+          const it = buildItem(raw, p);
+          fill(it, it.blanks.map(b => b.ans[0]));
+          assert.ok(gradeItem(it).every(Boolean), key(raw));
+        }
+      });
+      assert.equal(seen.size, sources.length, "có bài không xuất hiện trong đề");
+    }
+  }
 });
