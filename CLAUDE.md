@@ -72,6 +72,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm bốn việc: giải thích câu sai, trò chuyện, đọc chữ viết tay, tra từ tự thêm (đọc chữ trước, rồi mới so với nghĩa; gọi AI hai lần nhưng tính một lượt).
 - Giới hạn chung: **60 lượt mỗi người, 300 lượt cả web mỗi ngày** (giờ Việt Nam), trong `take_ai_turn()`. Tốn tối đa khoảng 1 USD mỗi ngày. Đổi giới hạn thì hỏi chủ dự án trước.
 - Luyện viết không cho AI biết đáp án, vì biết trước thì nó dễ gật bừa. Web tự so chữ AI đọc được với đáp án.
+- Phần user nhìn thấy (giao diện, trang quyền riêng tư, câu trả lời của AI) không nêu tên nhà cung cấp AI; chỉ nói là dịch vụ AI của bên thứ ba.
 - Khóa DeepSeek nằm trong Supabase Secrets và do chủ dự án tự dán. Không bao giờ hỏi xin, đọc hay ghi khóa này ra.
 - Lưu thêm dữ liệu gì, hoặc gửi gì mới cho bên khác, thì sửa `quyen-rieng-tu.html`.
 
@@ -93,6 +94,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Đo tràn ngang ở điện thoại bằng `document.documentElement.clientWidth`, đừng dùng `innerWidth`.
 
 ## Chưa làm, chưa chắc
+- **Để sau, chủ dự án đã hoãn ngày 16/12/2026:** chuyển `supabase/` và file này sang repo riêng tư, rồi viết lại lịch sử repo công khai và xóa nhánh `dang-nhap`. Làm khi họ yêu cầu; sao lưu đầy đủ trước.
 - Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
 - Chưa thử trên điện thoại thật: khung Hỏi AI và viết bằng ngón tay mới thử ở khổ giả lập.
 - Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt.
