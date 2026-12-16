@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LEVELS } from "./levels.js";
 import { merge } from "./account.js";
+import { recent } from "./chat.js";
 import { buildItem, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
@@ -55,4 +56,13 @@ test("gộp điểm máy này với tài khoản: không bao giờ làm mất đ
     [row("hsk1:bai1:0", "10"), row("hsk1:bai1:2", "4"), row("hsk:last", "hsk1/bai4")]);
   assert.deepEqual(toLocal, [row("hsk1:bai1:0", "10"), row("hsk:last", "hsk1/bai4"), row("hsk1:bai1:2", "4")]);
   assert.deepEqual(toRemote, [row("hsk1:bai1:1", "2")]);
+});
+
+test("chat: chỉ gửi phần cuối và ảnh mới nhất, câu hỏi hiện tại luôn còn", () => {
+  const u = (text, image) => ({ role: "user", text, image }), a = text => ({ role: "assistant", text });
+  const out = recent([u("1", "cũ"), a("2"), u("3", "mới"), a("4"), u("5")]);
+  assert.deepEqual(out.map(m => m.image), [undefined, undefined, "mới", undefined, undefined]);
+  assert.equal(out.at(-1).text, "5");
+  assert.equal(recent(Array.from({ length: 21 }, (_, i) => i % 2 ? a("x") : u("x"))).length, 8);
+  assert.deepEqual(recent([u("a".repeat(5000)), a("b".repeat(4000)), u("c")]).map(m => m.text[0]), ["b", "c"]);
 });

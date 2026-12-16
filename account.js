@@ -96,11 +96,15 @@ export const people = {
   remove: email => sb.from("invited").delete().eq("email", email),
 };
 
-// Nhờ AI giải thích câu sai; luôn trả về một câu để hiện cho người học.
-const AI_ERRORS = { 401: "Phiên đăng nhập đã hết hạn. Hãy tải lại trang.", 429: "Đã hết lượt AI hôm nay. Mai bạn thử lại nhé.", 503: "Phần AI chưa được bật." };
-export async function explain(body) {
+// Gọi AI: trả về { text, left } hoặc { error: câu báo lỗi cho người học }.
+const AI_ERRORS = { 401: "Phiên đăng nhập đã hết hạn. Hãy tải lại trang.", 400: "Câu hỏi hoặc ảnh quá lớn. Hãy rút gọn rồi thử lại.", 429: "Đã hết lượt AI hôm nay. Mai bạn thử lại nhé.", 503: "Phần AI chưa được bật." };
+export async function callAI(body) {
   const { data, error } = await sb.functions.invoke("explain", { body });
-  return error ? AI_ERRORS[error.context?.status] ?? "AI đang bận, bạn thử lại sau." : `${data.text}\n(Còn ${data.left} lượt hôm nay. AI có thể sai.)`;
+  return error ? { error: AI_ERRORS[error.context?.status] ?? "AI đang bận, bạn thử lại sau." } : data;
+}
+export async function explain(body) {
+  const data = await callAI(body);
+  return data.error ?? `${data.text}\n(Còn ${data.left} lượt hôm nay. AI có thể sai.)`;
 }
 
 export function initAccount(render) {

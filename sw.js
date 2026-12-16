@@ -1,12 +1,16 @@
 // Ưu tiên mạng để luôn có bản mới; mất mạng thì dùng bản đã lưu. Âm thanh vẫn cần mạng.
 const CACHE = "hsk1";
-const FILES = ["./", "quyen-rieng-tu.html", "style.css", "app.js", "account.js", "config.js", "levels.js", "quiz.js", "hsk1/lessons.js", "hsk1/exercises.js", "hsk1/exams.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
-self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
+const FILES = ["./", "quyen-rieng-tu.html", "style.css", "app.js", "account.js", "chat.js", "config.js", "levels.js", "quiz.js", "hsk1/lessons.js", "hsk1/exercises.js", "hsk1/exams.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+self.addEventListener("install", e => {
+  self.skipWaiting(); // dùng ngay bản sw.js mới, không đợi đóng hết các tab
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+});
 self.addEventListener("fetch", e => {
   const { request: req } = e, font = req.destination === "font";
   if (req.method !== "GET") return;
   if (!font && req.destination !== "style" && new URL(req.url).origin !== location.origin) return;
-  const fromNet = () => fetch(req).then(res => {
+  // "no-cache": luôn hỏi lại máy chủ, để sau khi deploy không bị lẫn file cũ với file mới
+  const fromNet = () => (font ? fetch(req) : fetch(req, { cache: "no-cache" })).then(res => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(req, copy))); }
     return res;
   });

@@ -22,6 +22,9 @@
   <symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9.5h8M8 12.5h5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-2 4 4M15.5 9h.01"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
 </svg>
 <header class="top">
@@ -35,6 +38,22 @@
 <p class="notice" id="notice" role="status"></p>
 <div id="app"></div>
 <footer class="site-foot wrap"><a href="quyen-rieng-tu.html">Quyền riêng tư</a></footer>
+<button class="chat-open" id="chat-open"><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>Hỏi AI</button>
+<section class="chat" id="chat" role="dialog" aria-label="Hỏi AI" hidden>
+  <div class="chat-head"><h2>Hỏi AI</h2><button id="chat-close" aria-label="Đóng khung hỏi AI"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="chat-log" id="chat-log" aria-live="polite">
+    <p class="chat-hello" id="chat-hello">Hỏi bất cứ câu hay chữ nào bạn chưa hiểu. Có thể dán ảnh chụp màn hình vào ô bên dưới, hoặc bấm nút ảnh để chọn ảnh.</p>
+  </div>
+  <form class="chat-form" id="chat-form">
+    <p class="chat-note" id="chat-note" role="status"></p>
+    <div class="chat-preview" id="chat-preview" hidden><img id="chat-thumb" alt="Ảnh sắp gửi"><button type="button" id="chat-remove">Bỏ ảnh</button></div>
+    <div class="chat-row">
+      <label class="chat-pick"><input class="sr" type="file" id="chat-file" accept="image/*"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span class="sr">Chọn ảnh</span></label>
+      <textarea id="chat-text" rows="2" maxlength="1000" aria-label="Câu hỏi của bạn" placeholder="Nhập câu hỏi"></textarea>
+      <button class="btn" id="chat-send">Gửi</button>
+    </div>
+  </form>
+</section>
 <script type="module" src="app.js"></script>
 </body>
 </html>

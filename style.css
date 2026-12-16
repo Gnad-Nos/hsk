@@ -88,6 +88,33 @@ body:has(.lesson-page) .account { margin-left: 0; }
 .people .tag { flex: none; }
 .people button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--red-deep); font-weight: 600; }
 
+/* Hỏi AI */
+.chat, .chat-open { display: none; position: fixed; right: 20px; bottom: 20px; z-index: 30; }
+.signed-in .chat-open { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 26px; background: var(--jade); color: #fff; font-weight: 650; box-shadow: 0 4px 16px rgb(23 32 29 / .28); }
+.signed-in .chat { display: flex; flex-direction: column; width: 400px; height: min(640px, 100dvh - 100px); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 8px 32px rgb(23 32 29 / .24); overflow: hidden; }
+.signed-in .site-foot { padding-bottom: 88px; } /* chừa chỗ cho nút Hỏi AI */
+.chat-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 18px; border-bottom: 1px solid var(--line); }
+.chat-head h2 { font-size: 18px; font-weight: 700; }
+.chat-head button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; }
+.chat-log { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.chat-hello { color: var(--muted); }
+.msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; white-space: pre-line; }
+.msg img { display: block; max-width: 100%; max-height: 200px; margin-bottom: 8px; border-radius: 8px; }
+.msg.mine { align-self: end; background: var(--ink); color: #fff; }
+.msg.theirs { align-self: start; background: var(--jade-soft); }
+.msg.wait { align-self: start; color: var(--muted); background: var(--bg); }
+.chat-form { padding: 8px 12px 12px; border-top: 1px solid var(--line); }
+.chat-note { font-size: 14px; color: var(--muted); }
+.chat-note:not(:empty) { padding: 2px 4px 8px; }
+.chat-preview { display: flex; align-items: center; gap: 12px; padding-bottom: 8px; }
+.chat-preview img { max-width: 160px; max-height: 72px; border: 1px solid var(--line); border-radius: 8px; }
+.chat-preview button { min-height: 44px; border: 0; background: none; color: var(--red-deep); font-weight: 600; }
+.chat-row { display: flex; align-items: end; gap: 8px; }
+.chat-row textarea { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #8b9792; border-radius: 12px; background: var(--card); color: inherit; font: inherit; resize: none; }
+.chat-row .btn { padding: 0 16px; }
+.chat-pick { display: grid; place-items: center; flex: none; width: 44px; height: 48px; border-radius: 12px; color: var(--jade); cursor: pointer; }
+.chat-pick:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+
 .site-foot { padding-bottom: 32px; font-size: 14px; }
 .site-foot a { display: inline-block; padding: 10px 0; color: var(--muted); }
 .policy { max-width: 760px; padding-top: 32px; padding-bottom: 64px; }
@@ -232,6 +259,8 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .jump:has(select) { flex: 1; }
 }
 @media (max-width: 640px) {
+  .signed-in .chat { inset: 0; width: auto; height: 100dvh; border: 0; border-radius: 0; }
+  .chat-open { right: 16px; bottom: 16px; }
   .wrap { padding-left: 16px; padding-right: 16px; }
   .hero .wrap { padding-top: 24px; padding-bottom: 26px; }
   .hero-tiles { grid-template-columns: repeat(var(--m), minmax(0, 1fr)); width: min(100%, calc(var(--m) * 116px)); margin: 10px auto 16px; }
@@ -285,4 +314,4 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .tag { padding: 0 4px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media print { .top, .site-foot, .side, .tabs, .hide-bar, .play, .btn { display: none !important; } .lesson-page { display: block; } }
+@media print { .top, .site-foot, .chat, .chat-open, .side, .tabs, .hide-bar, .play, .btn { display: none !important; } .lesson-page { display: block; } }

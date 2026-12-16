@@ -1,5 +1,6 @@
 import { LEVELS } from "./levels.js";
 import { store, initAccount, explain, people } from "./account.js";
+import { initChat } from "./chat.js";
 import { buildItem, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -148,6 +149,7 @@ async function changePeople(btn, action, done) {
   return !error;
 }
 document.addEventListener("submit", async e => {
+  if (e.target.id !== "invite") return;
   e.preventDefault();
   const input = $("email"), email = input.value.trim().toLowerCase();
   if (await changePeople(e.submitter ?? e.target.querySelector("button"), people.add(email), `Đã thêm ${email}.`)) input.value = "";
@@ -338,4 +340,5 @@ function speak(text) {
 addEventListener("hashchange", render);
 render();
 initAccount(render);
+initChat();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
