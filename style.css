@@ -90,6 +90,13 @@ body:has(.lesson-page) .account { margin-left: 0; }
 .people .tag { flex: none; }
 .people button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--red-deep); font-weight: 600; }
 
+.site-foot { padding-bottom: 32px; font-size: 14px; }
+.site-foot a { display: inline-block; padding: 10px 0; color: var(--muted); }
+.policy { max-width: 760px; padding-top: 32px; padding-bottom: 64px; }
+.policy h1 { margin-bottom: 8px; }
+.policy h2 { margin: 28px 0 6px; font-size: 20px; }
+.policy ul { margin: 8px 0; padding-left: 22px; list-style: disc; }
+
 /* Trang bài học */
 .lesson-page { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; padding-top: 32px; padding-bottom: 64px; }
 .side { position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -281,4 +288,4 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .tag { padding: 0 4px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media print { .top, .side, .tabs, .hide-bar, .play, .btn { display: none !important; } .lesson-page { display: block; } }
+@media print { .top, .site-foot, .side, .tabs, .hide-bar, .play, .btn { display: none !important; } .lesson-page { display: block; } }
