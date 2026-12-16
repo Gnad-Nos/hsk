@@ -56,6 +56,7 @@ test("gộp điểm máy này với tài khoản: không bao giờ làm mất đ
     [row("hsk1:bai1:0", "10"), row("hsk1:bai1:2", "4"), row("hsk:last", "hsk1/bai4")]);
   assert.deepEqual(toLocal, [row("hsk1:bai1:0", "10"), row("hsk:last", "hsk1/bai4"), row("hsk1:bai1:2", "4")]);
   assert.deepEqual(toRemote, [row("hsk1:bai1:1", "2")]);
+  assert.deepEqual(merge([row("hsk:speed", "1.25")], [row("hsk:speed", "0.75")]), { toLocal: [row("hsk:speed", "0.75")], toRemote: [] }); // cài đặt không lấy số lớn hơn
 });
 
 test("chat: chỉ gửi phần cuối và ảnh mới nhất, câu hỏi hiện tại luôn còn", () => {

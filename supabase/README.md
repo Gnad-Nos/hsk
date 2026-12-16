@@ -1,7 +1,7 @@
 # Đăng nhập và AI
 
 ## Thêm hoặc bớt người được đăng nhập
-Chủ web đăng nhập, về cuối trang chủ, mở **Quản lý người học**.
+Chủ web đăng nhập, bấm avatar > **Hồ sơ**, xem phần **Quản lý người học**.
 Khi ứng dụng Google **HSK web** còn ở chế độ **Testing** thì phải thêm email ở cả Google Auth Platform > **Audience** > **Test users**; đã chuyển sang **In production** thì không cần.
 Bớt ai thì người đó mất quyền ngay; điểm đã lưu vẫn được giữ.
 

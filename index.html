@@ -32,7 +32,16 @@
     <a class="brand" href="#"><img src="icon.svg" alt="" width="36" height="36"><span>Học tiếng Trung</span></a>
     <a class="home" id="home" href="#"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Trang chủ</a>
     <label class="jump" id="jump"></label>
-    <button class="account" id="account" hidden></button>
+    <div class="account-box" id="account-box">
+      <button class="account" id="account" hidden>Đăng nhập</button>
+      <button class="avatar" id="avatar" aria-label="Tài khoản" aria-expanded="false" aria-controls="account-menu" hidden></button>
+      <div class="account-menu" id="account-menu" hidden><div class="card">
+        <p id="account-email"></p>
+        <a href="#ho-so">Hồ sơ</a>
+        <a href="#cai-dat">Cài đặt</a>
+        <button id="logout">Đăng xuất</button>
+      </div></div>
+    </div>
   </div>
 </header>
 <p class="notice" id="notice" role="status"></p>

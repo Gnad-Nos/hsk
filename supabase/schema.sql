@@ -1,6 +1,6 @@
 -- Chạy một lần trong Supabase > SQL Editor.
 -- Rồi đặt chủ web: insert into public.invited (email, owner) values ('email-cua-ban@gmail.com', true);
--- Chủ web mời và thôi mời người khác ngay trên web, ở mục Quản lý người học.
+-- Chủ web mời và thôi mời người khác ngay trên web, ở Hồ sơ > Quản lý người học.
 
 create table public.invited (
   email text primary key check (email = lower(trim(email))),

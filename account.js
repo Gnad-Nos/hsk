@@ -4,6 +4,7 @@ import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_CLIENT_ID } from "./config.js";
 const KEY = /^hsk[a-z0-9:-]{1,40}$/;
 let sb = null, user = null; // user chỉ có giá trị khi đã đăng nhập VÀ được mời
 let owner = false; // chỉ để hiện hay ẩn mục quản lý; quyền thật do máy chủ kiểm tra
+export const me = () => user && { email: user.email, since: user.created_at, owner };
 
 export const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } }, // chế độ riêng tư có thể chặn
@@ -18,20 +19,21 @@ const localRows = () => {
 };
 const push = async rows => !rows.length || !(await sb.from("progress").upsert(rows)).error;
 
-// Gộp hai bên: điểm lấy số cao hơn, bài đang học dở lấy theo tài khoản.
+// Gộp hai bên: điểm lấy số cao hơn; bài đang học dở và cài đặt (hsk:…) lấy theo tài khoản.
 export function merge(local, remote) {
   const L = new Map(local.map(r => [r.key, r.value])), R = new Map(remote.map(r => [r.key, r.value]));
-  const pick = k => !L.has(k) ? R.get(k) : !R.has(k) ? L.get(k) : k === "hsk:last" ? R.get(k) : +L.get(k) > +R.get(k) ? L.get(k) : R.get(k);
+  const pick = k => !L.has(k) ? R.get(k) : !R.has(k) ? L.get(k) : k.startsWith("hsk:") ? R.get(k) : +L.get(k) > +R.get(k) ? L.get(k) : R.get(k);
   const all = [...new Set([...L.keys(), ...R.keys()])].map(key => ({ key, value: pick(key) }));
   return { toLocal: all.filter(r => L.get(r.key) !== r.value), toRemote: all.filter(r => R.get(r.key) !== r.value) };
 }
 
 const el = id => document.getElementById(id);
 function show(msg) {
-  el("account").textContent = user ? "Đăng xuất" : "Đăng nhập";
-  el("account").title = user?.email ?? "";
+  el("account").hidden = !!user;
+  el("avatar").hidden = !user;
+  el("avatar").textContent = user?.email[0].toUpperCase() ?? "";
+  el("account-email").textContent = user?.email ?? "";
   document.body.classList.toggle("signed-in", !!user); // hiện nút AI
-  document.body.classList.toggle("owner", owner);
   el("notice").textContent = msg ?? "";
 }
 async function client() {
@@ -76,7 +78,7 @@ async function resume(render) {
   owner = own.data === true;
   const saved = await push(toRemote);
   show(saved ? "" : "Chưa lưu được điểm lên tài khoản. Hãy tải lại trang.");
-  if (toLocal.length || el("people")) render();
+  if (toLocal.length || document.querySelector("[data-account]")) render(); // trang tài khoản mở sẵn cần vẽ lại
 }
 async function logout() {
   // Máy dùng chung: chỉ xóa điểm trên máy khi chắc chắn đã lưu lên tài khoản.
@@ -90,7 +92,6 @@ async function logout() {
 
 // Danh sách người được đăng nhập. Không phải chủ web thì máy chủ trả về rỗng hoặc từ chối.
 export const people = {
-  allowed: () => owner,
   list: () => sb.from("invited").select("email,owner").order("owner", { ascending: false }).order("email"),
   add: email => sb.from("invited").insert({ email }),
   remove: email => sb.from("invited").delete().eq("email", email),
@@ -107,15 +108,28 @@ export async function explain(body) {
   return data.error ?? `${data.text}\n(Còn ${data.left} lượt hôm nay. AI có thể sai.)`;
 }
 
+// Menu của avatar: chuột thì rê vào là mở, màn cảm ứng và bàn phím thì bấm.
+function initMenu() {
+  const box = el("account-box"), menu = el("account-menu"), avatar = el("avatar");
+  const open = on => { menu.hidden = !on; avatar.setAttribute("aria-expanded", on); };
+  box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse" && user) open(true); });
+  box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") open(false); });
+  avatar.addEventListener("click", e => open(e.pointerType === "mouse" || menu.hidden)); // rê chuột đã mở thì bấm không đóng lại
+  menu.addEventListener("click", e => { if (e.target.closest("a, button")) open(false); });
+  box.addEventListener("focusout", e => { if (e.relatedTarget && !box.contains(e.relatedTarget)) open(false); });
+  box.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { open(false); avatar.focus(); } });
+  document.addEventListener("click", e => { if (!box.contains(e.target)) open(false); });
+}
+
 export function initAccount(render) {
   if (!SUPABASE_URL || !SUPABASE_KEY || !GOOGLE_CLIENT_ID) return;
   const fail = () => show("Không kết nối được máy chủ đăng nhập. Hãy thử lại sau.");
-  el("account").hidden = false;
-  show();
-  el("account").addEventListener("click", () => user ? logout() : goToGoogle().catch(fail));
+  el("account").addEventListener("click", () => goToGoogle().catch(fail));
+  el("logout").addEventListener("click", logout);
+  initMenu();
   const back = new URLSearchParams(location.hash.slice(1)), token = back.get("id_token");
   if (token || back.has("error")) history.replaceState(null, "", location.pathname); // xóa mã khỏi thanh địa chỉ
   if (token) return void backFromGoogle(token).then(() => resume(render)).catch(fail);
   const hasSession = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k));
-  if (hasSession) resume(render).catch(fail);
+  if (hasSession) resume(render).catch(fail); else show();
 }
