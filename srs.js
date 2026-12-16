@@ -22,16 +22,16 @@ export function whenText(days) {
 }
 export const daysLeft = (c, now) => dueDay(c) - dayOf(now);
 
-// Từ của các bài, mỗi từ một lần; từ có ở hai bài thì lấy theo bài sau.
+// Từ của các bài, mỗi từ một lần; từ có ở hai bài thì lấy theo bài sau. Bài có level riêng (Từ của tôi) thì lưu lịch theo level đó.
 function pool(level, lessons, get) {
   const all = new Map();
-  for (const L of lessons) for (const w of L.words) { all.delete(w[0]); all.set(w[0], { w, from: L.n }); } // xóa rồi thêm để giữ đúng thứ tự của bài
-  return [...all.values()].map(x => ({ ...x, card: parseCard(get(srKey(level, x.w[0]))) }));
+  for (const L of lessons) for (const w of L.words) { all.delete(w[0]); all.set(w[0], { w, from: L, level: L.level ?? level }); } // xóa rồi thêm để giữ đúng thứ tự của bài
+  return [...all.values()].map(x => ({ ...x, card: parseCard(get(srKey(x.level, x.w[0]))) }));
 }
 export const dueCount = (level, lessons, get, now) => pool(level, lessons, get).filter(x => x.card && isDue(x.card, now)).length;
 // Một lượt học: từ đến hạn (quá hạn lâu nhất trước) rồi vài từ mới của bài. all = ôn trước cả bài dù chưa đến hạn.
 export function buildSession({ level, lessons, lesson, get, now, all = false }) {
-  const words = pool(level, lessons, get), own = x => x.from === lesson?.n;
+  const words = pool(level, lessons, get), own = x => x.from === lesson;
   if (all) return words.filter(own);
   return [...words.filter(x => x.card && isDue(x.card, now)).sort((a, b) => dueDay(a.card) - dueDay(b.card)).slice(0, MAX_DUE),
     ...words.filter(x => own(x) && !x.card).slice(0, NEW_WORDS).map(x => ({ ...x, copy: true }))];

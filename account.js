@@ -4,6 +4,7 @@ import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_CLIENT_ID } from "./config.js";
 const KEY = /^hsk[a-z0-9:-]{1,40}$/;
 let sb = null, user = null; // user chỉ có giá trị khi đã đăng nhập VÀ được mời
 let avatar = null; // null: chữ cái đầu của email; emoji: hình có sẵn; data:…: ảnh tải lên
+let mine = null; // từ người học tự thêm, cùng khuôn với từ trong bài: [chữ, pinyin, "", nghĩa]; null = chưa tải được
 let owner = false; // chỉ để hiện hay ẩn mục quản lý; quyền thật do máy chủ kiểm tra
 export const me = () => user && { email: user.email, since: user.created_at, owner, avatar };
 
@@ -81,7 +82,8 @@ async function backFromGoogle(token) {
 async function resume(render) {
   const { data: { session } } = await (await client()).auth.getSession();
   if (!session) return show();
-  const [invited, own, profile] = await Promise.all([sb.rpc("is_invited"), sb.rpc("is_owner"), sb.from("profiles").select("avatar").maybeSingle()]);
+  const [invited, own, profile, added] = await Promise.all([sb.rpc("is_invited"), sb.rpc("is_owner"), sb.from("profiles").select("avatar").maybeSingle(),
+    sb.from("my_words").select("hanzi,pinyin,meaning").order("created_at")]);
   if (invited.error) return show("Chưa kết nối được tài khoản. Bạn vẫn học bình thường, điểm đang lưu trên máy này.");
   if (!invited.data) {
     await sb.auth.signOut({ scope: "local" });
@@ -94,9 +96,10 @@ async function resume(render) {
   user = session.user;
   owner = own.data === true;
   avatar = profile.data?.avatar ?? null;
+  mine = added.data?.map(w => [w.hanzi, w.pinyin, "", w.meaning]) ?? null;
   const saved = await push(toRemote);
   show(saved ? "" : "Chưa lưu được điểm lên tài khoản. Hãy tải lại trang.");
-  if (toLocal.length || document.querySelector("[data-account]")) render(); // trang tài khoản mở sẵn cần vẽ lại
+  if (toLocal.length || document.querySelector("[data-account]")) render(); // trang có phần tùy theo tài khoản thì vẽ lại
 }
 async function logout() {
   // Máy dùng chung: chỉ xóa điểm trên máy khi chắc chắn đã lưu lên tài khoản.
@@ -107,6 +110,20 @@ async function logout() {
   if (saved) for (const r of localRows()) localStorage.removeItem(r.key);
   location.assign(location.pathname);
 }
+
+export const myWords = {
+  list: () => mine,
+  async add({ hanzi, pinyin, meaning }) {
+    const { error } = await sb.from("my_words").insert({ hanzi, pinyin, meaning });
+    if (!error) mine = [...mine ?? [], [hanzi, pinyin, "", meaning]];
+    return !error;
+  },
+  async remove(hanzi) {
+    const { error } = await sb.from("my_words").delete().eq("hanzi", hanzi);
+    if (!error) mine = mine.filter(w => w[0] !== hanzi);
+    return !error;
+  },
+};
 
 // Danh sách người được đăng nhập. Không phải chủ web thì máy chủ trả về rỗng hoặc từ chối.
 export const people = {

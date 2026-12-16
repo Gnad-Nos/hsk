@@ -96,3 +96,19 @@ grant select, insert, update on public.profiles to authenticated;
 create policy "chi ho so cua minh" on public.profiles for all to authenticated
   using      (user_id = (select auth.uid()) and (select public.is_invited()))
   with check (user_id = (select auth.uid()) and (select public.is_invited()));
+
+-- Từ người học tự thêm để luyện viết. Chỉ chính người đó xem, thêm và xóa được.
+create table public.my_words (
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  hanzi      text not null check (hanzi ~ '^[㐀-鿿]{1,5}$'),
+  pinyin     text not null check (char_length(pinyin) between 1 and 60 and pinyin !~ '[㐀-鿿]'),
+  meaning    text not null check (char_length(meaning) between 1 and 100 and meaning !~ '[㐀-鿿]'), -- có chữ Hán là lộ đáp án
+  created_at timestamptz not null default now(),
+  primary key (user_id, hanzi)
+);
+alter table public.my_words enable row level security;
+revoke all on public.my_words from anon, authenticated;
+grant select, insert (hanzi, pinyin, meaning), delete on public.my_words to authenticated;
+create policy "chi tu cua minh" on public.my_words for all to authenticated
+  using      (user_id = (select auth.uid()) and (select public.is_invited()))
+  with check (user_id = (select auth.uid()) and (select public.is_invited()));

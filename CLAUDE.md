@@ -31,6 +31,8 @@ HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang 
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
+| Ô vẽ chữ dùng chung | `board.js` | |
+| Từ của tôi (người học tự thêm từ) | `mywords.js` | Bảng `my_words`; lịch ôn dùng mã `hskmy`, chung mọi cấp HSK |
 | Thu nhỏ ảnh (chat, ảnh đại diện) | `image.js` | |
 | Trang quyền riêng tư | `quyen-rieng-tu.html` | |
 
@@ -54,7 +56,7 @@ Lưu ý khi soạn:
 - Chỉ người trong danh sách mời mới lưu điểm và dùng AI. Chủ web thêm, xóa người ở avatar > Hồ sơ > Quản lý người học.
 - Ai có Gmail cũng qua được màn hình Google (ứng dụng "HSK web" đã In production), nhưng không có trong danh sách thì web đăng xuất ngay.
 - Quyền do Supabase kiểm tra (`supabase/schema.sql`), không dựa vào code trên trình duyệt.
-- AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm ba việc: giải thích câu sai, trò chuyện, đọc chữ viết tay.
+- AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm bốn việc: giải thích câu sai, trò chuyện, đọc chữ viết tay, tra từ tự thêm (đọc chữ trước, rồi mới so với nghĩa; gọi AI hai lần nhưng tính một lượt).
 - Giới hạn chung: **60 lượt mỗi người, 300 lượt cả web mỗi ngày** (giờ Việt Nam), trong `take_ai_turn()`. Tốn tối đa khoảng 1 USD mỗi ngày. Đổi giới hạn thì hỏi chủ dự án trước.
 - Luyện viết không cho AI biết đáp án, vì biết trước thì nó dễ gật bừa. Web tự so chữ AI đọc được với đáp án.
 - Khóa DeepSeek nằm trong Supabase Secrets và do chủ dự án tự dán. Không bao giờ hỏi xin, đọc hay ghi khóa này ra.

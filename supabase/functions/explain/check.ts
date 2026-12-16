@@ -43,3 +43,30 @@ Deno.test("luyện viết: gửi ảnh mà không lộ đáp án, chặn đầu 
   for (const bad of [{ drawing, count: 0 }, { drawing, count: 7 }, { drawing, count: "2" }, { drawing }, { drawing: "https://x/a.jpg", count: 1 }, { drawing: null, count: 1 }])
     eq(await call(bad, new Response("19")), [400, { error: "input" }, 0]);
 });
+
+Deno.test("thêm từ: đọc chữ trước khi biết nghĩa, lọc kết quả lạ của AI", async () => {
+  const drawing = "data:image/jpeg;base64,/9j/4AAQ", ask = { drawing, count: 2, meaning: "quả táo" };
+  Deno.env.set("SUPABASE_URL", "http://db"); Deno.env.set("DEEPSEEK_API_KEY", "bi-mat");
+  async function add(answers: string[], body: unknown = ask, turn = "7") {
+    const seen: string[] = [];
+    globalThis.fetch = ((u: string, init: RequestInit) => Promise.resolve(u.includes("deepseek")
+      ? (seen.push(init.body as string), new Response(JSON.stringify({ choices: [{ message: { content: answers[seen.length - 1] } }] }))) : new Response(turn))) as typeof fetch;
+    const res = await handler(new Request("http://x", { method: "POST", body: JSON.stringify(body), headers: { Authorization: "Bearer t" } }));
+    return { status: res.status, data: await res.json(), seen };
+  }
+  const word = { hanzi: "苹果", pinyin: "píngguǒ", meaning: "quả táo" };
+  const good = await add(["苹果", JSON.stringify({ real: true, match: true, pinyin: "píngguǒ", meaning: "quả táo", suggest: [] })]);
+  eq(good.data, { text: "苹果", left: 7, word, match: true, suggest: [] });
+  eq(good.seen.length, 2);
+  eq(good.seen[0].includes("quả táo"), false); // lượt đọc chữ không được biết nghĩa
+  const wrong = await add(["苹果", JSON.stringify({ real: true, match: false, pinyin: "píngguǒ", meaning: "quả táo", suggest: [{ hanzi: "橙子", pinyin: "chéngzi", meaning: "quả cam" }, { hanzi: "<b>", pinyin: "x", meaning: "y" }, word] })]);
+  eq(wrong.data.suggest, [{ hanzi: "橙子", pinyin: "chéngzi", meaning: "quả cam" }]);
+  eq((await add(["苹果", JSON.stringify({ real: false, match: true, pinyin: "a", meaning: "b" })])).data.match, false);
+  eq((await add(["苹果", JSON.stringify({ real: true, match: true, pinyin: "píngguǒ", meaning: "táo 苹果" })])).data.word, null);
+  const blank = await add(["苹?"]);
+  eq([blank.data.word, blank.seen.length], [null, 1]);
+  eq((await add(["苹果", "không phải JSON"])).status, 502);
+  eq((await add([], ask, "null")).status, 429);
+  for (const meaning of ["", " ", 5, "a".repeat(101), "táo 苹"]) eq((await add([], { ...ask, meaning })).status, 400);
+  eq((await add([], { ...ask, count: 6 })).status, 400);
+});
