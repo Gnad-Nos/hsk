@@ -39,7 +39,7 @@ export function buildSession({ level, lessons, lesson, get, now, all = false }) 
   const words = pool(level, lessons, get), own = x => x.from === lesson;
   if (all) return words.filter(own);
   return [...words.filter(x => x.card && isDue(x.card, now)).sort((a, b) => dueDay(a.card) - dueDay(b.card)).slice(0, MAX_DUE),
-    ...words.filter(x => own(x) && !x.card).slice(0, NEW_WORDS).map(x => ({ ...x, copy: true }))];
+    ...words.filter(x => own(x) && !x.card).slice(0, NEW_WORDS).map(x => ({ ...x, isNew: true }))];
 }
 // Lần ôn sắp tới: { days, count } hoặc null khi chưa học từ nào.
 export function nextReview(level, lessons, get, now) {

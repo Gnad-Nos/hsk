@@ -24,14 +24,14 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
   let queue, done;
 
   // Hỏi lại từ này sau vài từ nữa.
-  const again = item => queue.splice(Math.min(3, queue.length), 0, { ...item, copy: false, retry: true });
+  const again = item => queue.splice(Math.min(3, queue.length), 0, { ...item, isNew: false, retry: true });
 
   function card() {
     const item = queue.shift();
     if (!item) return finish();
-    const { w, from, copy } = item, hz = chars(w[0]), n = hz.length, key = srKey(item.level, w[0]);
+    const { w, from, isNew } = item, n = chars(w[0]).length, key = srKey(item.level, w[0]);
     const before = parseCard(get(key)); // lịch trước lần này, để sửa lại khi AI đọc nhầm
-    const board = createBoard(n, copy ? hz : []);
+    const board = createBoard(n);
     let busy = false;
     const note = el("p", { className: "write-note" }), result = el("div", { className: "write-result", hidden: true }), foot = el("div", { className: "write-foot" });
     note.setAttribute("role", "status");
@@ -81,18 +81,17 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
     });
     const skip = btn("Bỏ qua", () => { if (!busy) card(); });
     const hint = btn("Gợi ý pinyin", () => hint.replaceWith(el("span", { className: "py", textContent: w[1] })));
-    if (copy) foot.append(btn("Tiếp", () => { again(item); card(); }, "btn"));
-    else foot.append(check, reveal, skip);
+    foot.append(check, reveal, skip);
 
     root.replaceChildren(el("section", { className: "card write" },
-      el("div", { className: "write-top" }, el("span", { textContent: `${copy ? "Từ mới" : item.retry ? "Viết lại từ trí nhớ" : "Ôn lại"}${from === lesson ? "" : ` · ${from.label ?? `Bài ${from.n}`}`}` }), el("span", { textContent: `Còn ${new Set([w[0], ...queue.map(x => x.w[0])]).size} từ` })),
+      el("div", { className: "write-top" }, el("span", { textContent: `${isNew ? "Từ mới" : item.retry ? "Viết lại" : "Ôn lại"}${from === lesson ? "" : ` · ${from.label ?? `Bài ${from.n}`}`}` }), el("span", { textContent: `Còn ${new Set([w[0], ...queue.map(x => x.w[0])]).size} từ` })),
       el("h2", { textContent: promptOf(w) }),
-      el("div", { className: "write-hint" }, ...(copy ? [el("span", { className: "py", textContent: w[1] }), playBtn(w[0], speak), el("span", { textContent: "Viết theo chữ mờ, lát nữa web sẽ hỏi lại." })] : [el("span", { textContent: `${n} chữ` }), hint])),
+      el("div", { className: "write-hint" }, el("span", { textContent: `${n} chữ` }), hint, ...(isNew ? [el("span", { textContent: "Chưa biết chữ này thì bấm Xem đáp án, lát nữa web hỏi lại." })] : [])),
       board.pads, board.tools, note, result, foot));
   }
 
   function finish() {
-    const now = Date.now(), own = lesson ? buildSession({ level, lessons, lesson, get, now }) : [], fresh = own.filter(x => x.copy).length, due = buildSession({ level, lessons, lesson: null, get, now }).length;
+    const now = Date.now(), own = lesson ? buildSession({ level, lessons, lesson, get, now }) : [], fresh = own.filter(x => x.isNew).length, due = buildSession({ level, lessons, lesson: null, get, now }).length;
     const plan = nextReview(level, lessons, get, now);
     const when = !plan ? "Chưa có từ nào trong lịch ôn. Học từ mới ở tab Luyện viết của mỗi bài, hoặc thêm ở Từ của tôi."
       : plan.days ? `Lần ôn tới: ${plan.days === 1 ? "ngày mai" : `${plan.days} ngày nữa`}, ${plan.count} từ.` : "";

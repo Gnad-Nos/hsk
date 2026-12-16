@@ -186,12 +186,11 @@ body:not(.signed-in) .user-only { display: none; }
 .write { padding: 20px 22px 22px; overflow-wrap: anywhere; }
 .write-top { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
 .write h2 { margin: 8px 0 4px; font-size: 26px; line-height: 1.3; text-wrap: balance; }
-.write-hint { display: flex; align-items: center; gap: 14px; min-height: 44px; color: var(--muted); }
+.write-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 44px; color: var(--muted); }
 .write .py { color: var(--ink); font-size: 19px; font-weight: 600; }
 .pads { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
-.pad { flex: 0 1 220px; min-width: 130px; width: 220px; aspect-ratio: 1; background: var(--card) var(--cross) center / 100% 100%; border: 2px solid var(--grid); border-radius: 4px; position: relative; overflow: hidden; container-type: inline-size; }
+.pad { flex: 0 1 220px; min-width: 130px; width: 220px; aspect-ratio: 1; background: var(--card) var(--cross) center / 100% 100%; border: 2px solid var(--grid); border-radius: 4px; position: relative; overflow: hidden; }
 .pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
-.ghost { position: absolute; inset: 0; display: grid; place-items: center; font: 400 80cqw/1 var(--hz); color: #2c1f182e; user-select: none; -webkit-user-select: none; }
 .pad.ok { border-color: var(--ok); background-color: var(--ok-soft); }
 .pad.bad { border-color: var(--bad); background-color: var(--bad-soft); }
 .write-tools, .write-foot { display: flex; flex-wrap: wrap; gap: 8px; }

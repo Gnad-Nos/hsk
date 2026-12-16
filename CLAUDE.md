@@ -81,6 +81,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Chữ Hán nằm trong ô tập viết 田字格. Bảng từ vựng có màu theo từ loại.
 - Trang bài học: phần học ở **giữa** màn hình, thanh bên **sát cạnh** phần học, logo thẳng hàng với thanh bên. Đã thử kéo ra hai mép và bị chê xấu.
 - Thanh bên chỉ có nội dung của một cấp HSK (các bài, Thi thử). Ôn tập và Từ của tôi dùng chung mọi cấp nên nằm ở thanh trên cùng và hai thẻ ở trang chủ; trên điện thoại thì ở trang chủ và ô chọn bài.
+- Luyện viết **không hiện chữ mẫu mờ** trong ô: người học phải tự nhớ. Chưa biết thì bấm Xem đáp án rồi web hỏi lại trong lượt đó.
 - Trang chủ: khối nâu căn giữa, không có ô trống tràn sang phải.
 - Avatar tròn mở menu Hồ sơ, Cài đặt, Đăng xuất. Đổi ảnh đại diện trong Hồ sơ: hình có sẵn (`AVATARS` trong `account.js`) hoặc ảnh tải lên, lưu ở bảng `profiles`. Trang Hồ sơ và Cài đặt không có thanh bên. Quản lý người học không để ở trang chủ.
 - Dòng hướng dẫn in đậm. Trên điện thoại, hàng tiêu đề bảng và nút ẩn cột phải ghim khi cuộn.

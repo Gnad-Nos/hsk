@@ -127,7 +127,7 @@ test("lượt học: từ đến hạn trước, rồi 5 từ mới của bài, 
   const v = LEVELS[0], L = v.lessons[5], now = new Date(2026, 11, 20, 12).getTime(), db = new Map(), get = k => db.get(k) ?? null;
   const put = (hz, days, box) => db.set(srKey(v.id, hz), cardValue({ last: now - days * 864e5, box }));
   const open = o => buildSession({ level: v.id, lessons: v.lessons, lesson: L, get, now, ...o });
-  assert.deepEqual(open().map(x => [x.w[0], x.copy]), L.words.slice(0, 5).map(w => [w[0], true]));
+  assert.deepEqual(open().map(x => [x.w[0], x.isNew]), L.words.slice(0, 5).map(w => [w[0], true]));
   put("你", 1, 1); put("好", 9, 2); put("手机", 1, 2);
   const s = open();
   assert.deepEqual(s.map(x => x.w[0]), ["好", "你", ...L.words.slice(1, 6).map(w => w[0])]);

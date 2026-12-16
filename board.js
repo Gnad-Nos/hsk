@@ -4,8 +4,8 @@ const SIZE = 320, INK = 15; // cạnh ô và độ dày nét, tính theo điểm
 export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const btn = (text, onclick, className = "soft") => el("button", { type: "button", className, textContent: text, onclick });
 
-// n ô trống; ghost: các chữ mẫu in mờ bên dưới để viết theo.
-export function createBoard(n, ghost = []) {
+// n ô trống. Không in mờ chữ mẫu: người học phải tự nhớ chứ không tô theo.
+export function createBoard(n) {
   let strokes = [], locked = false;
   const canvases = [], boxes = [], pads = el("div", { className: "pads" });
 
@@ -36,7 +36,7 @@ export function createBoard(n, ghost = []) {
       for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { now.points.push(point(x)); segment(now, now.points.length - 1); }
     });
     for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => { now = null; });
-    const box = el("div", { className: "pad" }, ...(ghost[i] ? [el("span", { className: "ghost", lang: "zh", textContent: ghost[i], ariaHidden: "true" })] : []), canvas);
+    const box = el("div", { className: "pad" }, canvas);
     canvases.push(canvas); boxes.push(box); pads.append(box);
   }
   function drop() {
