@@ -11,6 +11,8 @@ Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ng�
 - Kiểm tra web: `node --test`. Kiểm tra hàm AI: `deno test --allow-env supabase/functions/explain/check.ts`.
 - **Đẩy lên `main` là deploy** (GitHub Pages, khoảng 1 phút). Sửa xong thì chủ dự án muốn deploy luôn.
 - Repo phải để công khai, vì GitHub Pages gói miễn phí tắt web khi repo riêng tư.
+- Muốn thử phần của user trên máy thì cần máy chủ giả: chép web sang thư mục tạm, đổi `SUPABASE_URL` trong `config.js`, địa chỉ Google trong `account.js` và `connect-src` trong `index.html` sang một server nhỏ trả lời giống Supabase. Không đưa bản đã đổi này lên repo.
+- Thử trên web thật bằng tài khoản của ai thì tốn lượt AI và có thể đổi lịch ôn của người đó: thử ít, dọn lại sau khi thử, rồi báo.
 - Cần có: quyền đẩy lên repo này, và connector Supabase (dự án tên `hsk`) khi sửa hàm AI hay luật dữ liệu.
 - Thêm file JS/CSS/HTML mới thì thêm tên vào `FILES` trong `sw.js`.
 - Đổi hàm AI thì phải đưa lên Supabase riêng: đẩy lên GitHub không cập nhật hàm đó. Đổi luật dữ liệu cũng vậy: chạy trên Supabase và sửa `supabase/schema.sql` cho khớp.
@@ -31,10 +33,28 @@ HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang 
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
-| Ô vẽ chữ dùng chung | `board.js` | |
+| Ô vẽ chữ dùng chung | `board.js` | Ba cỡ nét; ảnh gửi AI luôn dùng một độ dày cố định |
 | Từ của tôi (người học tự thêm từ) | `mywords.js` | Bảng `my_words`; lịch ôn dùng mã `hskmy`, chung mọi cấp HSK |
 | Thu nhỏ ảnh (chat, ảnh đại diện) | `image.js` | |
+| Màu và bố cục, giao diện sáng và tối | `style.css`, `theme.js` | `theme.js` chạy trước khi trang hiện để không bị nháy |
+| Địa chỉ Supabase, mã ứng dụng Google | `config.js` | Toàn giá trị công khai |
+| Dùng khi mất mạng, luôn tải bản mới | `sw.js` | |
 | Trang quyền riêng tư | `quyen-rieng-tu.html` | |
+
+### Dữ liệu đang lưu
+Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp lại mỗi khi đăng nhập.
+
+| Nơi lưu | Nội dung | Khi hai bên khác nhau |
+|---|---|---|
+| `progress`, khóa `hsk1:bai6:0` | Điểm cao nhất của từng bài tập | Lấy điểm cao hơn |
+| `progress`, khóa `hsk1:sr:…`, `hskmy:sr:…` | Lịch ôn từng chữ: `phút ôn cuối:bậc` | Lấy lần ôn mới hơn |
+| `progress`, khóa `hsk:last`, `hsk:speed`, `hsk:pen`, `hsk:theme` | Bài đang học, tốc độ đọc, cỡ nét, giao diện | Lấy theo tài khoản |
+| `my_words` | Từ user tự thêm | |
+| `profiles` | Ảnh đại diện | |
+| `invited` | Ai được mời, ai là chủ web (`owner`) | |
+| `ai_usage` | Số lượt AI mỗi ngày | |
+
+Đăng xuất thì xóa dữ liệu trên máy sau khi đã lưu lên tài khoản, trừ `hsk:theme`. Khóa mới phải bắt đầu bằng `hsk`, giá trị tối đa 40 ký tự (luật trong `supabase/schema.sql`).
 
 ## Thêm một bài học mới
 Chủ dự án gửi file pptx của bài. Các file cũ nằm trong thư mục Downloads trên máy của họ: `HSK1 BÀI n.pptx`, sách bài tập PDF `HSK1 3.0  学练手册`, và thư mục `FILE NGHE SBT HSK1`.
@@ -58,12 +78,22 @@ Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người 
 | Chức năng | Guest | User |
 |---|---|---|
 | Từ vựng, luyện đọc, bài tập, luyện đề, thi thử | Có, điểm lưu trên máy | Có, điểm lưu theo tài khoản |
+| Đổi giao diện sáng, tối | Có | Có, đi theo tài khoản |
 | Luyện viết, Ôn tập, Từ của tôi | **Không** | Có |
 | AI giải thích, Hỏi AI | Không | Có |
 | Hồ sơ, Cài đặt | Không | Có |
 | Quản lý người học | Không | Chỉ chủ web |
 
 Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc bằng `forUser()` trong `app.js`; link hoặc tab chỉ cho user thì thêm class `user-only`. Chức năng mới chưa rõ cho ai thì hỏi.
+
+## Luyện viết hoạt động thế nào
+- Mỗi lượt: từ đến hạn trước, rồi 5 từ mới của bài. Web chỉ đưa nghĩa tiếng Việt, số chữ và nút gợi ý pinyin.
+- **Không hiện chữ mẫu mờ** trong ô: người học phải tự nhớ. Chưa biết thì bấm Xem đáp án, chọn Chưa nhớ, web hỏi lại trong lượt đó.
+- Nhớ thì lên một bậc (1, 3, 7, 16, 35, 90 ngày), quên thì về đầu. Ngày mới tính từ 4 giờ sáng.
+- **Chỉ lần chấm đầu tiên quyết định lịch.** Bấm Viết lại sau khi đã chấm hoặc đã xem đáp án chỉ để luyện tay.
+- AI đọc nhầm thì có nút "AI đọc nhầm, tôi viết đúng" ở lần chấm đầu. Chữ 苹 hay bị đọc thành 草.
+- Ôn tập gộp mọi cấp HSK và Từ của tôi. Web chỉ nhắc khi người học mở web, chưa gửi thông báo.
+- Từ của tôi: tối đa 5 chữ; từ đã có trong bài học thì không cho thêm trùng; danh sách hiện từng 20 từ, có ô tìm không cần gõ dấu.
 
 ## Đăng nhập và AI
 - Chỉ người trong danh sách mời mới lưu điểm và dùng AI. Chủ web thêm, xóa người ở avatar > Hồ sơ > Quản lý người học.
@@ -77,16 +107,17 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Lưu thêm dữ liệu gì, hoặc gửi gì mới cho bên khác, thì sửa `quyen-rieng-tu.html`.
 
 ## Giao diện đã chốt với chủ dự án
-- Màu theo sở thích của chủ dự án: nâu cacao (chính), be (nền), vàng (điểm nhấn), ghi ấm (chữ phụ). **Không dùng đỏ làm màu chủ đạo**; đỏ gạch chỉ để báo sai và nút xóa. Bảng màu ở đầu `style.css`. Có giao diện sáng (mặc định) và tối: thêm màu mới thì dùng biến và khai báo ở cả hai, không ghi mã màu thẳng.
+- Màu theo sở thích của chủ dự án: nâu cacao (chính), be (nền), vàng (điểm nhấn), ghi ấm (chữ phụ). **Không dùng đỏ làm màu chủ đạo**; đỏ gạch chỉ để báo sai và nút xóa. Bảng màu ở đầu `style.css`.
+- Có giao diện sáng (mặc định) và tối, cùng tông. Nút đổi nằm ở thanh trên cùng; trên điện thoại thì ở cuối trang; user còn có trong Cài đặt. Màu mới phải là biến và khai báo ở cả hai giao diện, không ghi mã màu thẳng. Chữ trên nền `--ink` dùng `--card`, chữ trên nền vàng dùng `--on-gold`.
 - Chữ Hán nằm trong ô tập viết 田字格. Bảng từ vựng có màu theo từ loại.
 - Trang bài học: phần học ở **giữa** màn hình, thanh bên **sát cạnh** phần học, logo thẳng hàng với thanh bên. Đã thử kéo ra hai mép và bị chê xấu.
 - Thanh bên chỉ có nội dung của một cấp HSK (các bài, Thi thử). Ôn tập và Từ của tôi dùng chung mọi cấp nên nằm ở thanh trên cùng và hai thẻ ở trang chủ; trên điện thoại thì ở trang chủ và ô chọn bài.
-- Luyện viết **không hiện chữ mẫu mờ** trong ô: người học phải tự nhớ. Chưa biết thì bấm Xem đáp án rồi web hỏi lại trong lượt đó.
 - Trang chủ: khối nâu căn giữa, không có ô trống tràn sang phải.
 - Avatar tròn mở menu Hồ sơ, Cài đặt, Đăng xuất. Đổi ảnh đại diện trong Hồ sơ: hình có sẵn (`AVATARS` trong `account.js`) hoặc ảnh tải lên, lưu ở bảng `profiles`. Trang Hồ sơ và Cài đặt không có thanh bên. Quản lý người học không để ở trang chủ.
 - Dòng hướng dẫn in đậm. Trên điện thoại, hàng tiêu đề bảng và nút ẩn cột phải ghim khi cuộn.
 
 ## Lỗi từng gặp
+- Sau khi deploy, trình duyệt có thể còn giữ file cũ lẫn với file mới. `sw.js` đã luôn hỏi lại máy chủ; nếu chủ dự án vẫn thấy bản cũ thì bảo tải lại trang một hai lần.
 - Google Translate trả 404 nếu có Referer: giữ thẻ `<meta name="referrer" content="no-referrer">`.
 - CSP trong `index.html` chỉ cho chạy script của repo và chỉ gọi tới Supabase. Thêm dịch vụ mới thì phải sửa dòng đó.
 - Lệnh của Supabase (`.insert()`, `.delete()`) không có `.catch()`: dùng `await` rồi xem `error`.
@@ -97,6 +128,6 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 ## Chưa làm, chưa chắc
 - **Để sau, chủ dự án đã hoãn ngày 16/12/2026:** chuyển `supabase/` và file này sang repo riêng tư, rồi viết lại lịch sử repo công khai và xóa nhánh `dang-nhap`. Làm khi họ yêu cầu; sao lưu đầy đủ trước.
 - Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
-- Chưa thử trên điện thoại thật: khung Hỏi AI và viết bằng ngón tay mới thử ở khổ giả lập.
+- Chưa tự thử được trên điện thoại thật: khung Hỏi AI, viết bằng ngón tay, tải ảnh đại diện mới thử ở khổ giả lập. Đã có một góp ý từ người dùng điện thoại (nét to quá), đã thêm cỡ nét.
 - Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt.
-- Ý tưởng đã nêu, chưa được yêu cầu: hiện từng ô lớn khi viết trên điện thoại.
+- Ý tưởng đã nêu, chưa được yêu cầu: hiện từng ô lớn khi viết trên điện thoại; nhắc ôn bằng thông báo.
