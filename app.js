@@ -1,5 +1,5 @@
 import { LEVELS } from "./levels.js";
-import { store, initAccount, explain } from "./account.js";
+import { store, initAccount, explain, people } from "./account.js";
 import { buildItem, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -51,6 +51,8 @@ function homeView(v) {
     }).join("")}</ul>
     ${v.exam.length ? `<a class="exam-card card" href="#${v.id}/thi-thu"><span><strong>Thi thử HSK ${v.n}</strong>
       ${examSize(v.exam)}, cấu trúc như đề thật, dùng từ của các bài đã có</span><span class="btn">Bắt đầu thi ${icon("next")}</span></a>` : ""}
+    <a class="exam-card card owner-only" href="#quan-ly"><span><strong>Quản lý người học</strong>
+      Thêm hoặc xóa người được đăng nhập</span><span class="btn">Mở danh sách ${icon("next")}</span></a>
   </main>`;
 }
 
@@ -96,9 +98,9 @@ const examTotal = () => {
 };
 const examView = key => `<p class="hint">Làm xong mỗi phần thì bấm Kiểm tra để xem đáp án và nghĩa. Bấm tên phần để mở hoặc đóng.</p>
     ${quizView(key)}<p class="total card" id="total" aria-live="polite">${examTotal()}</p>`;
-const sideNav = ({ v, L, tab }) => `<nav class="side" aria-label="Các bài HSK ${v.n}"><p>Các bài học HSK ${v.n}</p>${v.lessons.map(x =>
+const sideNav = ({ v, L, tab, full }) => `<nav class="side" aria-label="Các bài HSK ${v.n}"><p>Các bài học HSK ${v.n}</p>${v.lessons.map(x =>
       `<a href="#${v.id}/${x.id}${tab ? "/" + tab : ""}"${x === L ? ' aria-current="page"' : ""}><b>Bài ${x.n}</b><span>${esc(viOf(x))}</span></a>`).join("")}
-      ${v.exam.length ? `<a href="#${v.id}/thi-thu"${L ? "" : ' aria-current="page"'}><b>Thi thử</b><span>Đề nghe và đọc HSK ${v.n}</span></a>` : ""}</nav>`;
+      ${v.exam.length ? `<a href="#${v.id}/thi-thu"${full ? ' aria-current="page"' : ""}><b>Thi thử</b><span>Đề nghe và đọc HSK ${v.n}</span></a>` : ""}</nav>`;
 const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
     <main><div class="lesson-head exam-head"><p class="eyebrow">HSK ${r.v.n}</p><h1>Thi thử HSK ${r.v.n}</h1>
       <p>${examSize(r.v.exam)}, dùng từ vựng Bài ${r.v.lessons[0].n} đến Bài ${r.v.lessons.at(-1).n}</p></div>
@@ -120,6 +122,40 @@ function lessonView(r) {
       ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : vocabView(L)}
       <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
     </main></div>`;
+}
+
+// ---- Quản lý người học (chỉ chủ web) ----
+const peopleView = r => `<div class="wrap lesson-page">${sideNav(r)}
+    <main><div class="lesson-head exam-head"><h1>Quản lý người học</h1></div>
+      ${people.allowed() ? `<form class="invite" id="invite"><label for="email">Gmail của người mới</label>
+        <div><input id="email" type="email" required maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ten@gmail.com"><button class="btn">Thêm</button></div></form>
+      <p class="people-msg" id="people-msg" role="status"></p>
+      <ul class="people card" id="people"><li>Đang tải danh sách…</li></ul>`
+      : `<p id="people">Mục này chỉ dành cho chủ web. Hãy về trang chủ và đăng nhập bằng tài khoản chủ web.</p>`}</main></div>`;
+async function loadPeople() {
+  const { data, error } = await people.list();
+  if (!$("invite")) return; // đã chuyển sang trang khác trong lúc chờ
+  $("people").innerHTML = error ? "<li>Chưa tải được danh sách. Hãy tải lại trang.</li>" : data.map(p =>
+    `<li><span>${esc(p.email)}</span>${p.owner ? '<span class="tag">Chủ web</span>' : `<button data-remove="${esc(p.email)}" aria-label="Xóa ${esc(p.email)}">Xóa</button>`}</li>`).join("");
+}
+async function changePeople(btn, action, done) {
+  btn.disabled = true;
+  const { error } = await action; // mất mạng cũng trả về error chứ không ném lỗi
+  btn.disabled = false;
+  if (!$("people-msg")) return;
+  $("people-msg").textContent = !error ? done : error.code === "23505" ? "Email này đã có trong danh sách." : "Chưa lưu được. Hãy kiểm tra mạng rồi thử lại.";
+  if (!error) await loadPeople();
+  return !error;
+}
+document.addEventListener("submit", async e => {
+  e.preventDefault();
+  const input = $("email"), email = input.value.trim().toLowerCase();
+  if (await changePeople(e.submitter ?? e.target.querySelector("button"), people.add(email), `Đã thêm ${email}.`)) input.value = "";
+});
+function onPeopleClick(e) {
+  const btn = e.target.closest("[data-remove]"), email = btn?.dataset.remove;
+  if (btn && confirm(`Xóa ${email}? Người này sẽ không đăng nhập được nữa. Điểm đã lưu vẫn được giữ, thêm lại là có.`))
+    changePeople(btn, people.remove(email), `Đã xóa ${email}.`);
 }
 
 // ---- Bài tập ----
@@ -223,7 +259,7 @@ function onQuizClick(e) {
   (li.querySelector(`[data-opt="${d.opt}"]:not(:disabled)`) ?? li.querySelector(".opt:not(:disabled)") ?? li.querySelector(".blank")).focus({ preventScroll: true });
 }
 
-// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | bai-tap | luyen-de, #hsk1/thi-thu ----
+// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | bai-tap | luyen-de, #hsk1/thi-thu, #quan-ly ----
 function route() {
   const parts = location.hash.slice(1).split("/");
   if (parts[0].startsWith("bai")) parts.unshift("hsk1"); // link cũ dạng #bai3
@@ -232,19 +268,20 @@ function route() {
   const full = parts[1] === "thi-thu" && v.exam.length > 0;
   const has = { "luyen-doc": L?.grids, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length };
   const tab = has[parts[2]] ? parts[2] : "";
-  return { v, L, tab, full, key: full ? `${v.id}:thi-thu` : `${v.id}:${L?.id}${tab === "luyen-de" ? ":de" : ""}` };
+  return { v, L, tab, full, manage: parts[0] === "quan-ly", key: full ? `${v.id}:thi-thu` : `${v.id}:${L?.id}${tab === "luyen-de" ? ":de" : ""}` };
 }
 function render() {
-  const r = route(), { v, L, tab, full } = r, switchLevel = !L && !full && document.querySelector(".hero");
+  const r = route(), { v, L, tab, full, manage } = r, switchLevel = !L && !full && !manage && document.querySelector(".hero");
   audio?.pause();
   const set = full ? v.exam : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : [];
   quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 }));
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
-  $("app").innerHTML = full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
+  $("app").innerHTML = manage ? peopleView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
+  if ($("invite")) loadPeople();
   $("home").href = `#${v.id}`;
   $("jump").innerHTML = L || full ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
     `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${esc(viOf(l))}</option>`).join("")}${x.exam.length ? `<option value="${x.id}/thi-thu"${full && x === v ? " selected" : ""}>Thi thử HSK ${x.n}</option>` : ""}</optgroup>`).join("")}</select>${icon("down")}` : "";
-  document.title = (full ? `Thi thử HSK ${v.n}` : L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
+  document.title = (manage ? "Quản lý người học" : full ? `Thi thử HSK ${v.n}` : L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
   if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
 }
 $("jump").addEventListener("change", e => {
@@ -265,6 +302,7 @@ document.addEventListener("click", e => {
   const cell = e.target.closest("[data-py]");
   if (cell) speakPinyin(cell);
   onQuizClick(e);
+  onPeopleClick(e);
 });
 
 // ---- Âm thanh ----

@@ -3,6 +3,7 @@ import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_CLIENT_ID } from "./config.js";
 
 const KEY = /^hsk[a-z0-9:-]{1,40}$/;
 let sb = null, user = null; // user chỉ có giá trị khi đã đăng nhập VÀ được mời
+let owner = false; // chỉ để hiện hay ẩn mục quản lý; quyền thật do máy chủ kiểm tra
 
 export const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } }, // chế độ riêng tư có thể chặn
@@ -30,6 +31,7 @@ function show(msg) {
   el("account").textContent = user ? "Đăng xuất" : "Đăng nhập";
   el("account").title = user?.email ?? "";
   document.body.classList.toggle("signed-in", !!user); // hiện nút AI
+  document.body.classList.toggle("owner", owner);
   el("notice").textContent = msg ?? "";
 }
 async function client() {
@@ -60,7 +62,7 @@ async function backFromGoogle(token) {
 async function resume(render) {
   const { data: { session } } = await (await client()).auth.getSession();
   if (!session) return show();
-  const invited = await sb.rpc("is_invited");
+  const [invited, own] = await Promise.all([sb.rpc("is_invited"), sb.rpc("is_owner")]);
   if (invited.error) return show("Chưa kết nối được tài khoản. Bạn vẫn học bình thường, điểm đang lưu trên máy này.");
   if (!invited.data) {
     await sb.auth.signOut({ scope: "local" });
@@ -71,9 +73,10 @@ async function resume(render) {
   const { toLocal, toRemote } = merge(localRows(), remote.data);
   for (const r of toLocal) if (KEY.test(r.key)) store.set(r.key, r.value);
   user = session.user;
+  owner = own.data === true;
   const saved = await push(toRemote);
   show(saved ? "" : "Chưa lưu được điểm lên tài khoản. Hãy tải lại trang.");
-  if (toLocal.length) render();
+  if (toLocal.length || el("people")) render();
 }
 async function logout() {
   // Máy dùng chung: chỉ xóa điểm trên máy khi chắc chắn đã lưu lên tài khoản.
@@ -84,6 +87,14 @@ async function logout() {
   if (saved) for (const r of localRows()) localStorage.removeItem(r.key);
   location.assign(location.pathname);
 }
+
+// Danh sách người được đăng nhập. Không phải chủ web thì máy chủ trả về rỗng hoặc từ chối.
+export const people = {
+  allowed: () => owner,
+  list: () => sb.from("invited").select("email,owner").order("owner", { ascending: false }).order("email"),
+  add: email => sb.from("invited").insert({ email }),
+  remove: email => sb.from("invited").delete().eq("email", email),
+};
 
 // Nhờ AI giải thích câu sai; luôn trả về một câu để hiện cho người học.
 const AI_ERRORS = { 401: "Phiên đăng nhập đã hết hạn. Hãy tải lại trang.", 429: "Đã hết lượt AI hôm nay. Mai bạn thử lại nhé.", 503: "Phần AI chưa được bật." };

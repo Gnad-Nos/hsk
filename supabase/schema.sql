@@ -1,9 +1,10 @@
 -- Chạy một lần trong Supabase > SQL Editor.
--- Mời ai:      insert into public.invited (email) values ('ten@gmail.com');
--- Thôi mời ai: delete from public.invited where email = 'ten@gmail.com';   (mất quyền ngay)
+-- Rồi đặt chủ web: insert into public.invited (email, owner) values ('email-cua-ban@gmail.com', true);
+-- Chủ web mời và thôi mời người khác ngay trên web, ở mục Quản lý người học.
 
 create table public.invited (
-  email text primary key check (email = lower(trim(email)))
+  email text primary key check (email = lower(trim(email))),
+  owner boolean not null default false
 );
 
 create table public.progress (
@@ -23,9 +24,22 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- Danh sách mời: không ai đọc hay sửa được từ web, chỉ chủ dự án sửa trong trang Supabase.
+create function public.is_owner() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from auth.users u join public.invited i on i.email = lower(u.email)
+    where u.id = (select auth.uid()) and u.email_confirmed_at is not null and i.owner
+  );
+$$;
+
+-- Danh sách mời: chỉ chủ web xem, thêm và xóa được từ web. Cột owner chỉ sửa được trong trang Supabase,
+-- nên không ai tự phong mình hay người khác làm chủ web, và chủ web không lỡ tay tự xóa mình.
 alter table public.invited enable row level security;
 revoke all on public.invited from anon, authenticated;
+grant select, insert (email), delete on public.invited to authenticated;
+create policy "chu web xem"  on public.invited for select to authenticated using ((select public.is_owner()));
+create policy "chu web them" on public.invited for insert to authenticated with check ((select public.is_owner()) and not owner);
+create policy "chu web xoa"  on public.invited for delete to authenticated using ((select public.is_owner()) and not owner);
 
 -- Tiến độ: chỉ người được mời, và chỉ dòng của chính mình.
 alter table public.progress enable row level security;
@@ -37,6 +51,8 @@ create policy "chi du lieu cua minh" on public.progress for all to authenticated
 
 revoke all on function public.is_invited() from public, anon;
 grant execute on function public.is_invited() to authenticated;
+revoke all on function public.is_owner() from public, anon;
+grant execute on function public.is_owner() to authenticated;
 
 -- Lượt dùng AI: 20 lượt mỗi người mỗi ngày, 300 lượt mỗi ngày cho cả web (giờ Việt Nam).
 create table public.ai_usage (

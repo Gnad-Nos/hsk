@@ -76,6 +76,20 @@ body:has(.lesson-page) .account { margin-left: 0; }
 .exam-card strong { display: block; color: var(--ink); font-size: 21px; font-weight: 750; }
 .exam-card:hover { border-color: var(--red); }
 
+.owner-only { display: none; }
+.owner .owner-only { display: flex; }
+
+/* Quản lý người học */
+.invite label { display: block; margin-bottom: 8px; font-weight: 650; }
+.invite div { display: flex; gap: 10px; max-width: 560px; }
+.invite input { flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid #8b9792; border-radius: 12px; background: var(--card); color: inherit; font: inherit; }
+.people-msg { min-height: 24px; margin: 10px 0; font-weight: 600; }
+.people { max-width: 560px; padding: 0 18px; }
+.people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; overflow-wrap: anywhere; }
+.people li + li { border-top: 1px solid var(--line); }
+.people .tag { flex: none; }
+.people button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--red-deep); font-weight: 600; }
+
 /* Trang bài học */
 .lesson-page { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; padding-top: 32px; padding-bottom: 64px; }
 .side { position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
