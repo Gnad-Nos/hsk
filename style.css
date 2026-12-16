@@ -195,6 +195,12 @@ body:not(.signed-in) .user-only { display: none; }
 .pad.bad { border-color: var(--bad); background-color: var(--bad-soft); }
 .write-tools, .write-foot { display: flex; flex-wrap: wrap; gap: 8px; }
 .write-foot { margin-top: 16px; }
+.pens { display: flex; order: 1; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.pens button { display: grid; place-items: center; width: 52px; min-height: 42px; border: 0; background: var(--card); }
+.pens button + button { border-left: 1px solid var(--line); }
+.pens span { width: 24px; border-radius: 9px; background: var(--ink); }
+.pens [aria-pressed="true"] { background: var(--ink); }
+.pens [aria-pressed="true"] span { background: var(--card); }
 .soft { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 600; }
 .write-foot .soft { min-height: 48px; }
 .write-note { color: var(--muted); }
@@ -370,6 +376,8 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .tabs a span { display: none; } /* năm tab trên màn nhỏ: "Luyện đọc" còn "Đọc" */
   .write { padding: 16px 14px; }
   .pads:has(.pad:nth-child(2)) .pad { flex: 0 0 calc(50% - 5px); min-width: 0; }
+  .pens { flex: 1 1 100%; }
+  .pens button { flex: 1; }
   .write-foot .btn { width: 100%; }
   .write-foot .soft, .write-tools .soft { flex: 1 1 40%; padding: 0 8px; }
   .tabs a { font-size: min(16px, 4.1vw); white-space: nowrap; }

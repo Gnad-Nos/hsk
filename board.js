@@ -1,5 +1,10 @@
 // Ô tập viết để vẽ chữ Hán bằng chuột, ngón tay hoặc bút; dùng ở Luyện viết và Từ của tôi.
-const SIZE = 320, INK = 15; // cạnh ô và độ dày nét, tính theo điểm ảnh của canvas
+import { store } from "./account.js";
+
+const SIZE = 320; // cạnh ô, tính theo điểm ảnh của canvas
+// Cỡ nét người học chọn, lưu theo tài khoản. Ảnh gửi AI luôn dùng AI_INK nên chọn cỡ nào AI cũng đọc như nhau.
+const PENS = [[6, "Nét nhỏ"], [10, "Nét vừa"], [15, "Nét to"]], AI_INK = 13;
+const pen = () => PENS.find(p => p[0] === +store.get("hsk:pen"))?.[0] ?? 10;
 
 export const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 export const btn = (text, onclick, className = "soft") => el("button", { type: "button", className, textContent: text, onclick });
@@ -10,9 +15,9 @@ export function createBoard(n, onRewrite = () => false) {
   let strokes = [], locked = false;
   const canvases = [], boxes = [], pads = el("div", { className: "pads" });
 
-  function segment({ canvas, points }, i) {
-    const g = canvas.getContext("2d"), [x, y] = points[i], [px, py] = points[i - 1] ?? points[i];
-    Object.assign(g, { lineWidth: INK, lineCap: "round", lineJoin: "round", strokeStyle: "#2c1f18" });
+  function segment({ canvas, points }, i, g = canvas.getContext("2d"), lineWidth = pen()) {
+    const [x, y] = points[i], [px, py] = points[i - 1] ?? points[i];
+    Object.assign(g, { lineWidth, lineCap: "round", lineJoin: "round", strokeStyle: "#2c1f18" });
     g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
   }
   function redraw() {
@@ -49,9 +54,22 @@ export function createBoard(n, onRewrite = () => false) {
   const undo = btn("Xóa nét cuối", () => { strokes.pop(); redraw(); });
   const clear = btn("Viết lại", () => { if (locked && !onRewrite()) return; strokes = []; redraw(); });
 
+  const sizes = el("div", { className: "pens" }, ...PENS.map(([w, name]) => {
+    const b = el("button", { type: "button", ariaLabel: name, title: name, onclick() {
+      store.set("hsk:pen", w);
+      for (const x of sizes.children) x.setAttribute("aria-pressed", x === b);
+      redraw();
+    } }, el("span"));
+    b.firstChild.style.height = `${w * .6}px`;
+    b.setAttribute("aria-pressed", w === pen());
+    return b;
+  }));
+  sizes.setAttribute("role", "group");
+  sizes.setAttribute("aria-label", "Cỡ nét vẽ");
+
   return {
     boxes, pads, add, drop,
-    tools: el("div", { className: "write-tools" }, undo, clear),
+    tools: el("div", { className: "write-tools" }, undo, clear, sizes),
     lock() { locked = undo.disabled = true; },
     unlock() { locked = undo.disabled = false; },
     missing: () => canvases.some(c => !strokes.some(s => s.canvas === c)), // còn ô chưa viết
@@ -60,7 +78,14 @@ export function createBoard(n, onRewrite = () => false) {
       const gap = 24, c = el("canvas", { width: canvases.length * (SIZE + gap) + gap, height: SIZE + gap * 2 }), g = c.getContext("2d");
       g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
       g.strokeStyle = "#c9c9c9"; g.lineWidth = 2;
-      canvases.forEach((p, i) => { const x = gap + i * (SIZE + gap); g.strokeRect(x, gap, SIZE, SIZE); g.drawImage(p, x, gap); });
+      canvases.forEach((canvas, i) => {
+        g.save();
+        g.translate(gap + i * (SIZE + gap), gap);
+        g.strokeRect(0, 0, SIZE, SIZE);
+        g.beginPath(); g.rect(0, 0, SIZE, SIZE); g.clip(); // nét vẽ lố không lấn sang ô bên cạnh
+        for (const s of strokes) if (s.canvas === canvas) s.points.forEach((_, k) => segment(s, k, g, AI_INK));
+        g.restore();
+      });
       return c.toDataURL("image/jpeg", .9);
     },
   };
