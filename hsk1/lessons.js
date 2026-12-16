@@ -266,5 +266,65 @@ export const LESSONS = [
         ["星期天 xīngqītiān, 星期日 xīngqīrì","周日 zhōurì","Chủ nhật"] ] },
       { title: "Câu vị ngữ danh từ (lược bỏ 是)", head: ["Cách dùng","Ví dụ"], rows: [
         ["Nói tuổi","我20岁。 Wǒ èrshí suì."],["Nói ngày, thứ","今天星期一。 Jīntiān xīngqīyī."],
-        ["Nói quốc tịch","我中国人。 Wǒ Zhōngguó rén."] ] } ] }
+        ["Nói quốc tịch","我中国人。 Wǒ Zhōngguó rén."] ] } ] },
+
+  { id: "bai6", n: 6, title: "你的手机号是多少？", sub: "Nǐ de shǒujī hào shì duōshao? · Số điện thoại của bạn là bao nhiêu?",
+    words: [
+      ["手机","shǒujī","danh","điện thoại di động"],
+      ["电话","diànhuà","danh","điện thoại (打电话: gọi điện)"],
+      ["号","hào","danh","số (手机号: số điện thoại)"],
+      ["去","qù","dong","đi"],
+      ["哪儿","nǎr","dai","ở đâu, đâu"],
+      ["想","xiǎng","dong","muốn; nhớ; suy nghĩ"],
+      ["超市","chāoshì","danh","siêu thị"],
+      ["买","mǎi","dong","mua"],
+      ["东西","dōngxi","danh","đồ, đồ đạc"],
+      ["牛奶","niúnǎi","danh","sữa bò"],
+      ["吃","chī","dong","ăn"],
+      ["晚饭","wǎnfàn","danh","bữa tối, cơm tối"],
+      ["那边","nàbiān","dai","bên kia"],
+      ["包子","bāozi","danh","bánh bao"],
+      ["非常","fēicháng","tro","vô cùng, rất"],
+      ["好吃","hǎochī","tinh","ngon (đồ ăn)"],
+      ["米饭","mǐfàn","danh","cơm trắng"],
+      ["怎么","zěnme","dai","thế nào, bằng cách nào"],
+      ["坐","zuò","dong","ngồi; đi (bằng xe)"],
+      ["出租车","chūzūchē","danh","taxi"] ],
+    grids: [
+      { title: "Biến điệu của 不: đọc bú trước thanh 4", rows: [
+        ["不吃 bù chī","不行 bù xíng","不好 bù hǎo","不喝 bù hē","不能 bù néng","不想 bù xiǎng"],
+        ["不会 bú huì","不是 bú shì","不看 bú kàn","不去 bú qù"] ] },
+      { title: "Biến điệu của 一: yí trước thanh 4, yì trước thanh 1, 2, 3", rows: [
+        ["一定 yídìng","一样 yíyàng","一半 yíbàn"],
+        ["一天 yì tiān","一年 yì nián","一起 yìqǐ"],
+        ["一 yī","第一 dìyī"] ] },
+      { title: "Âm uốn lưỡi 儿 (儿化)", rows: [
+        ["这儿 zhèr","那儿 nàr","哪儿 nǎr","面条儿 miàntiáor"],
+        ["一点儿 yìdiǎnr","好玩儿 hǎowánr","画儿 huàr","歌儿 gēr"] ] },
+      { title: "Dấu cách âm (') trước a, o, e", rows: [
+        ["西安 Xī'ān","十二 shí'èr","女儿 nǚ'ér","星期二 xīngqī'èr"] ] },
+      { title: "Từ trong bài", rows: [
+        ["手机 shǒujī","电话 diànhuà","超市 chāoshì","东西 dōngxi","牛奶 niúnǎi","晚饭 wǎnfàn"],
+        ["那边 nàbiān","包子 bāozi","非常 fēicháng","好吃 hǎochī","米饭 mǐfàn","出租车 chūzūchē"] ] } ],
+    tables: [
+      { title: "Đọc số điện thoại", head: ["Quy tắc","Ví dụ"], rows: [
+        ["Đọc từng số một","138 → 一三八 yāo sān bā"],["Số 1 đọc là yāo","110 → yāo yāo líng"],["Số 0 đọc là líng","2005 → èr líng líng wǔ"] ] },
+      { title: "Câu liên động (1): đi đâu để làm gì", head: ["S + 去 + nơi chốn + động từ","Nghĩa"], rows: [
+        ["我想去超市买东西。 Wǒ xiǎng qù chāoshì mǎi dōngxi.","Tôi muốn đi siêu thị mua đồ."],
+        ["我们去饭店吃晚饭。 Wǒmen qù fàndiàn chī wǎnfàn.","Chúng tôi đi nhà hàng ăn tối."] ] },
+      { title: "Câu liên động (2): đi bằng gì", head: ["S + 坐 + xe + 去 + nơi chốn","Nghĩa"], rows: [
+        ["她坐出租车去超市。 Tā zuò chūzūchē qù chāoshì.","Cô ấy đi taxi đến siêu thị."],
+        ["你们怎么去？ Nǐmen zěnme qù?","Các bạn đi bằng gì?"] ] },
+      { title: "Cách dùng 想", head: ["Cấu trúc","Ví dụ","Nghĩa"], rows: [
+        ["想 + động từ","我想吃米饭。 Wǒ xiǎng chī mǐfàn.","Tôi muốn ăn cơm."],
+        ["不想 + động từ","我不想去。 Wǒ bù xiǎng qù.","Tôi không muốn đi."],
+        ["想 + người","我很想妈妈。 Wǒ hěn xiǎng māma.","Tôi rất nhớ mẹ."] ] },
+      { title: "哪儿, 怎么, 非常", head: ["Cấu trúc","Ví dụ","Nghĩa"], rows: [
+        ["哪儿 = 哪里: ở đâu","我的书在哪儿？ Wǒ de shū zài nǎr?","Sách của tôi ở đâu?"],
+        ["怎么 + động từ: làm thế nào","这个汉字怎么读？ Zhège Hànzì zěnme dú?","Chữ Hán này đọc thế nào?"],
+        ["非常 + tính từ: vô cùng","包子非常好吃。 Bāozi fēicháng hǎochī.","Bánh bao vô cùng ngon."] ] },
+      { title: "Từ mở rộng", head: ["Từ","Nghĩa"], rows: [
+        ["打电话 dǎ diànhuà","gọi điện thoại"],["接电话 jiē diànhuà","nghe điện thoại"],["早饭 zǎofàn","bữa sáng"],["午饭 wǔfàn","bữa trưa"],
+        ["馒头 mántou","màn thầu"],["好喝 hǎohē","ngon (đồ uống)"],["买菜 mǎi cài","mua thức ăn, đi chợ"],["一杯牛奶 yì bēi niúnǎi","một cốc sữa"],
+        ["一盒牛奶 yì hé niúnǎi","một hộp sữa"],["每天 měitiān","mỗi ngày"],["这边 zhèbiān","bên này"] ] } ] }
 ];

@@ -262,5 +262,68 @@ export const EXERCISES = {
       { say: "一个", text: "一个: {yí} gè", opts: ["yì","yī","yí"], note: "个 là thanh 4. · một cái" },
       { say: "一岁", text: "一岁: {yí} suì", opts: ["yí","yì","yī"], note: "岁 là thanh 4. · một tuổi" },
       { say: "一月", text: "一月: {yī} yuè", opts: ["yì","yī","yí"], note: "Tháng 1 là số thứ tự nên giữ yī." } ] }
+  ],
+
+  bai6: [
+    { title: "热身 · Chọn từ đúng với hình", bank: ["手机","晚饭","超市","牛奶","出租车","米饭"], items: [
+      { pic: "🛒🏬", text: "{超市}", note: "chāoshì · siêu thị" }, { pic: "📱", text: "{手机}", note: "shǒujī · điện thoại di động" },
+      { pic: "🥛", text: "{牛奶}", note: "niúnǎi · sữa bò" }, { pic: "🍚", text: "{米饭}", note: "mǐfàn · cơm trắng" },
+      { pic: "🚕", text: "{出租车}", note: "chūzūchē · taxi" }, { pic: "🌙🍽️", text: "{晚饭}", note: "wǎnfàn · bữa tối" } ] },
+    { title: "听对话 · Nghe và chọn đáp án đúng", items: [
+      { say: "家月，明天你去哪儿？我想去超市买东西。你去超市买什么？我想买些牛奶。", text: "Đoạn 1: 陈天中 hỏi 白家月\n白家月{明天}想去超市。", opts: ["现在","今天","明天"], note: "明天你去哪儿？– 我想去超市买东西。" },
+      { say: "家月，明天你去哪儿？我想去超市买东西。你去超市买什么？我想买些牛奶。", text: "Đoạn 1 (nghe lại)\n白家月想买{牛奶}。", opts: ["菜","牛奶","面条儿和牛奶"], note: "你去超市买什么？– 我想买些牛奶。" },
+      { say: "星期天我们去哪儿吃晚饭？我还想去西安饭店。那边的包子非常好吃，我想吃包子。妈妈，我想吃米饭，不想吃包子。好的，我们怎么去？坐出租车去。", text: "Đoạn 2: cả nhà 王一雪\n王一雪一家人想去西安饭店{吃晚饭}。", opts: ["吃早饭","吃午饭","吃晚饭"], note: "星期天我们去哪儿吃晚饭？– 我还想去西安饭店。" },
+      { say: "星期天我们去哪儿吃晚饭？我还想去西安饭店。那边的包子非常好吃，我想吃包子。妈妈，我想吃米饭，不想吃包子。好的，我们怎么去？坐出租车去。", text: "Đoạn 2 (nghe lại)\n刘小明不想吃{包子}。", opts: ["米饭","包子","面条儿"], note: "妈妈，我想吃米饭，不想吃包子。" },
+      { say: "星期天我们去哪儿吃晚饭？我还想去西安饭店。那边的包子非常好吃，我想吃包子。妈妈，我想吃米饭，不想吃包子。好的，我们怎么去？坐出租车去。", text: "Đoạn 2 (nghe lại)\n他们{坐出租车}去。", opts: ["坐出租车","坐地铁","走路"], note: "我们怎么去？– 坐出租车去。 · 地铁 dìtiě: tàu điện ngầm, 走路 zǒulù: đi bộ" } ] },
+    { title: "选词填空 · Điền từ vào chỗ trống", bank: ["多少","买","米饭","坐","去"], items: [
+      { text: "我想{去}超市{买}牛奶。", note: "Wǒ xiǎng qù chāoshì mǎi niúnǎi. · Tôi muốn đi siêu thị mua sữa." },
+      { text: "我们{坐}出租车去西安饭店吃晚饭。", note: "Wǒmen zuò chūzūchē qù Xī'ān Fàndiàn chī wǎnfàn." },
+      { text: "妈妈：你想吃什么？\n孩子：我想吃{米饭}。", note: "Nǐ xiǎng chī shénme? – Wǒ xiǎng chī mǐfàn." },
+      { text: "老师：你的手机号是{多少}？\n学生：我的手机号是13800138000。", note: "Nǐ de shǒujī hào shì duōshao? · Hỏi số điện thoại dùng 多少." } ] },
+    { title: "描述图片 · Mô tả tranh", items: [
+      { pic: "📱❓", text: "她的{手机号}是多少？", opts: ["手机号","出租车","名字"], note: "Tā de shǒujī hào shì duōshao? · Số điện thoại của cô ấy là bao nhiêu?" },
+      { pic: "🛒🥬🥛", text: "我想{去}超市{买菜}和牛奶。", opts: ["去","坐","买菜","吃菜"], note: "Wǒ xiǎng qù chāoshì mǎi cài hé niúnǎi." },
+      { pic: "👩🚕➡️🏬", text: "王一雪想{坐出租车}去超市。", opts: ["坐出租车","打电话","吃晚饭"], note: "Wáng Yīxuě xiǎng zuò chūzūchē qù chāoshì. · Cách đi đứng trước 去." },
+      { pic: "🥟😋", text: "这些包子{非常好吃}。", opts: ["非常好吃","非常好看","非常忙"], note: "Zhèxiē bāozi fēicháng hǎochī. · Những chiếc bánh bao này vô cùng ngon." } ] },
+    { title: "Chọn từ để hỏi", bank: ["哪儿","怎么","什么","多少","谁"], items: [
+      { text: "A：你去{哪儿}？\nB：我去超市。", note: "Nǐ qù nǎr? · Hỏi nơi chốn dùng 哪儿." },
+      { text: "A：你想买{什么}？\nB：我想买牛奶。", note: "Nǐ xiǎng mǎi shénme? · Hỏi đồ vật dùng 什么." },
+      { text: "A：你们{怎么}去？\nB：坐出租车去。", note: "Nǐmen zěnme qù? · Hỏi cách thức dùng 怎么 + động từ." },
+      { text: "A：你的电话号是{多少}？\nB：5362805。", note: "Nǐ de diànhuà hào shì duōshao? · Hỏi số điện thoại dùng 多少." },
+      { text: "A：这个手机是{谁}的？\nB：是我哥哥的。", note: "Zhège shǒujī shì shéi de? · Hỏi người dùng 谁." } ] },
+    { title: "Kế hoạch cuối tuần: đi đâu, làm gì, bằng gì", hint: "Chọn cụm từ để câu hợp nghĩa. Đi bằng gì đứng trước 去, đi làm gì đứng sau nơi chốn.", items: [
+      { text: "我想去饭店{吃晚饭}。", opts: ["买电脑","吃晚饭","坐出租车"], note: "Wǒ xiǎng qù fàndiàn chī wǎnfàn. · Tôi muốn đi nhà hàng ăn tối." },
+      { text: "我想去超市{买东西}。", opts: ["买东西","看老师","做晚饭"], note: "Wǒ xiǎng qù chāoshì mǎi dōngxi. · Tôi muốn đi siêu thị mua đồ." },
+      { text: "我们{坐出租车}去公园。", opts: ["买出租车","坐手机","坐出租车"], note: "Wǒmen zuò chūzūchē qù gōngyuán. · Chúng tôi đi taxi đến công viên." },
+      { text: "星期六我去朋友家{吃饺子}。", opts: ["吃饺子","吃手机","坐电脑"], note: "Xīngqīliù wǒ qù péngyou jiā chī jiǎozi. · Thứ 7 tôi đến nhà bạn ăn sủi cảo." } ] },
+    { title: "Dịch sang tiếng Trung", hint: "Bấm các từ theo đúng thứ tự để ghép thành câu.", items: [
+      { vi: "Hôm nay tôi đi taxi đến siêu thị.", zh: "今天 我 坐 出租车 去 超市 。", alts: ["我今天坐出租车去超市"], note: "Jīntiān wǒ zuò chūzūchē qù chāoshì." },
+      { vi: "Tôi muốn mua một ít đồ.", zh: "我 想 买 一些 东西 。", note: "Wǒ xiǎng mǎi yìxiē dōngxi." },
+      { vi: "Tôi muốn mua sách và sữa.", zh: "我 想 买 书 和 牛奶 。", alts: ["我想买牛奶和书"], note: "Wǒ xiǎng mǎi shū hé niúnǎi." },
+      { vi: "Sách của tôi ở đâu?", zh: "我 的 书 在 哪儿 ？", note: "Wǒ de shū zài nǎr?" },
+      { vi: "Sách của bạn ở bên kia.", zh: "你 的 书 在 那边 。", note: "Nǐ de shū zài nàbiān." },
+      { vi: "Mì mẹ nấu vô cùng ngon.", zh: "妈妈 做 的 面条儿 非常 好吃 。", note: "Māma zuò de miàntiáor fēicháng hǎochī." },
+      { vi: "Tôi muốn đi nhà hàng ăn tối.", zh: "我 想 去 饭店 吃 晚饭 。", note: "Wǒ xiǎng qù fàndiàn chī wǎnfàn." },
+      { vi: "Cái điện thoại này là của ai?", zh: "这个 手机 是 谁 的 ？", note: "Zhège shǒujī shì shéi de?" },
+      { vi: "Chữ Hán này đọc thế nào?", zh: "这个 汉字 怎么 读 ？", note: "Zhège Hànzì zěnme dú?" },
+      { vi: "Con trai tôi thích ăn bánh bao, không thích ăn cơm.", zh: "我 儿子 喜欢 吃 包子 ， 不 喜欢 吃 米饭 。", note: "Wǒ érzi xǐhuan chī bāozi, bù xǐhuan chī mǐfàn." } ] },
+    { title: "Nghe số điện thoại", hint: "Số 1 đọc là yāo, số 0 đọc là líng.", items: [
+      { say: "幺三八，零零幺三，八零零零", text: "Bạn nghe được số nào? {138 0013 8000}", opts: ["138 0013 8000","138 0031 8000","137 0013 8000"], note: "yāo sān bā, líng líng yāo sān, bā líng líng líng" },
+      { say: "五三六，二八零五", text: "Bạn nghe được số nào? {536 2805}", opts: ["536 2085","536 2805","563 2805"], note: "wǔ sān liù, èr bā líng wǔ" },
+      { say: "九零四，七幺六二", text: "Bạn nghe được số nào? {904 7162}", opts: ["904 7162","940 7162","904 1762"], note: "jiǔ líng sì, qī yāo liù èr" },
+      { say: "二二幺，六九三四", text: "Bạn nghe được số nào? {221 6934}", opts: ["212 6934","221 9634","221 6934"], note: "èr èr yāo, liù jiǔ sān sì" } ] },
+    { title: "Âm uốn lưỡi 儿 (儿化)", hint: "Nghe kỹ cuối từ: có uốn lưỡi (r) hay không?", items: [
+      { say: "哪儿", text: "Bạn nghe được: {nǎr}", opts: ["nǎ","nǎr"], note: "哪儿 nǎr · ở đâu. 哪 nǎ · nào" },
+      { say: "这", text: "Bạn nghe được: {zhè}", opts: ["zhè","zhèr"], note: "这 zhè · này. 这儿 zhèr · ở đây" },
+      { say: "那儿", text: "Bạn nghe được: {nàr}", opts: ["nàr","nà"], note: "那儿 nàr · ở kia. 那 nà · kia" },
+      { say: "面条儿", text: "Bạn nghe được: {miàntiáor}", opts: ["miàntiáo","miàntiáor"], note: "面条儿 miàntiáor · mì sợi" } ] },
+    { title: "Dấu cách âm (')", hint: "Âm tiết bắt đầu bằng a, o, e đứng sau âm tiết khác thì thêm dấu ' ở giữa.", items: [
+      { say: "西安", text: "西安 viết là {Xī'ān}", opts: ["Xīān","Xī'ān","Xiān"], note: "安 ān bắt đầu bằng a. · Tây An" },
+      { say: "十二", text: "十二 viết là {shí'èr}", opts: ["shí'èr","shíèr","shí-èr"], note: "二 èr bắt đầu bằng e. · 12" },
+      { say: "女儿", text: "女儿 viết là {nǚ'ér}", opts: ["nǚér","nǚ'ér","nǚr"], note: "儿 ér bắt đầu bằng e. · con gái" },
+      { say: "晚饭", text: "晚饭 viết là {wǎnfàn}", opts: ["wǎn'fàn","wǎnfàn","wǎn-fàn"], note: "饭 fàn bắt đầu bằng f nên không cần dấu. · bữa tối" } ] },
+    { title: "Nghe và chọn âm tiết", hint: "Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
+      { pair: ["shǒu|jī","shōu|qǐ"] }, { pair: ["niú|nǎi","liú|lái"] }, { pair: ["chāo|shì","jiāo|shī"] }, { pair: ["mǐ|fàn","mí|fàng"] }, { pair: ["diàn|huà","tiān|huā"] },
+      { pair: ["bāo|zi","páo|zi"] }, { pair: ["mǎi","mài"] }, { pair: ["zuò","cuò"] }, { pair: ["qù","jù"] }, { pair: ["chī","cī"] } ] }
   ]
 };
