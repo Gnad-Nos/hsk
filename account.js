@@ -3,8 +3,9 @@ import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_CLIENT_ID } from "./config.js";
 
 const KEY = /^hsk[a-z0-9:-]{1,40}$/;
 let sb = null, user = null; // user chỉ có giá trị khi đã đăng nhập VÀ được mời
+let avatar = null; // null: chữ cái đầu của email; emoji: hình có sẵn; data:…: ảnh tải lên
 let owner = false; // chỉ để hiện hay ẩn mục quản lý; quyền thật do máy chủ kiểm tra
-export const me = () => user && { email: user.email, since: user.created_at, owner };
+export const me = () => user && { email: user.email, since: user.created_at, owner, avatar };
 
 export const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } }, // chế độ riêng tư có thể chặn
@@ -28,10 +29,26 @@ export function merge(local, remote) {
 }
 
 const el = id => document.getElementById(id);
+
+// Hình đại diện có sẵn: [hình, tên, màu nền]
+export const AVATARS = [["🐼", "Gấu trúc", "#d7e8df"], ["🐯", "Hổ", "#fbe3c0"], ["🐰", "Thỏ", "#f6dce6"], ["🐲", "Rồng", "#d3ecd2"], ["🐱", "Mèo", "#fbeab8"],
+  ["🦊", "Cáo", "#fad9c6"], ["🐧", "Chim cánh cụt", "#d3e3f4"], ["🥟", "Sủi cảo", "#f3e6d2"], ["🍜", "Mì", "#f8d9d5"], ["🏮", "Đèn lồng", "#f7cfcb"]];
+export function paintAvatar(node, value, email) {
+  const pic = value?.startsWith("data:image/jpeg;base64,");
+  node.replaceChildren(pic ? Object.assign(new Image(), { src: value, alt: "" }) : value ?? email[0].toUpperCase());
+  node.style.background = AVATARS.find(a => a[0] === value)?.[2] ?? "";
+}
+export async function saveAvatar(value) {
+  const { error } = await sb.from("profiles").upsert({ avatar: value });
+  if (error) return false;
+  avatar = value;
+  show(el("notice").textContent);
+  return true;
+}
 function show(msg) {
   el("account").hidden = !!user;
   el("avatar").hidden = !user;
-  el("avatar").textContent = user?.email[0].toUpperCase() ?? "";
+  if (user) paintAvatar(el("avatar"), avatar, user.email);
   el("account-email").textContent = user?.email ?? "";
   document.body.classList.toggle("signed-in", !!user); // hiện nút AI
   el("notice").textContent = msg ?? "";
@@ -64,7 +81,7 @@ async function backFromGoogle(token) {
 async function resume(render) {
   const { data: { session } } = await (await client()).auth.getSession();
   if (!session) return show();
-  const [invited, own] = await Promise.all([sb.rpc("is_invited"), sb.rpc("is_owner")]);
+  const [invited, own, profile] = await Promise.all([sb.rpc("is_invited"), sb.rpc("is_owner"), sb.from("profiles").select("avatar").maybeSingle()]);
   if (invited.error) return show("Chưa kết nối được tài khoản. Bạn vẫn học bình thường, điểm đang lưu trên máy này.");
   if (!invited.data) {
     await sb.auth.signOut({ scope: "local" });
@@ -76,6 +93,7 @@ async function resume(render) {
   for (const r of toLocal) if (KEY.test(r.key)) store.set(r.key, r.value);
   user = session.user;
   owner = own.data === true;
+  avatar = profile.data?.avatar ?? null;
   const saved = await push(toRemote);
   show(saved ? "" : "Chưa lưu được điểm lên tài khoản. Hãy tải lại trang.");
   if (toLocal.length || document.querySelector("[data-account]")) render(); // trang tài khoản mở sẵn cần vẽ lại

@@ -1,5 +1,6 @@
 // Khung hỏi AI, chỉ hiện khi đã đăng nhập và được mời. Cuộc trò chuyện không lưu ở đâu, tải lại trang là mất.
 import { callAI } from "./account.js";
+import { toJpeg } from "./image.js";
 
 // Chỉ gửi phần cuối cuộc trò chuyện và ảnh mới nhất, khớp với giới hạn của máy chủ (8 tin, 8000 ký tự, 1 ảnh).
 export function recent(history) {
@@ -12,17 +13,6 @@ export function recent(history) {
     out.unshift(i === last ? { role, text, image } : { role, text });
   }
   return out;
-}
-
-// Thu nhỏ rồi chuyển sang JPEG: gửi nhanh hơn, ảnh chụp màn hình nặng vẫn lọt giới hạn.
-async function toJpeg(file) {
-  const bmp = await createImageBitmap(file), scale = Math.min(1, 1300 / Math.max(bmp.width, bmp.height));
-  const c = Object.assign(document.createElement("canvas"), { width: Math.max(1, Math.round(bmp.width * scale)), height: Math.max(1, Math.round(bmp.height * scale)) });
-  const g = c.getContext("2d");
-  g.fillStyle = "#fff"; // nền trong suốt sẽ thành đen nếu không tô trắng
-  g.fillRect(0, 0, c.width, c.height);
-  g.drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", .85);
 }
 
 export function initChat() {
@@ -42,7 +32,7 @@ export function initChat() {
   };
   async function attach(file) {
     note.textContent = "";
-    try { setImage(await toJpeg(file)); input.focus(); }
+    try { setImage(await toJpeg(file, 1300)); input.focus(); }
     catch { note.textContent = "Không đọc được ảnh này. Hãy thử ảnh PNG hoặc JPG."; }
   }
   function bubble(cls, text, pic) {

@@ -1,5 +1,6 @@
 import { LEVELS } from "./levels.js";
-import { store, initAccount, explain, people, me } from "./account.js";
+import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvatar } from "./account.js";
+import { toJpeg } from "./image.js";
 import { initChat } from "./chat.js";
 import { startWriting } from "./write.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
@@ -133,13 +134,43 @@ function lessonView(r) {
 const accountView = r => `<div class="wrap lesson-page solo">
     <main data-account><div class="lesson-head exam-head"><h1>${r.page[0]}</h1></div>
       ${me() ? r.page[1]() : `<p>Hãy về trang chủ và đăng nhập để xem mục này.</p>`}</main></div>`;
-const profileView = () => `<section class="card block who"><span class="avatar" aria-hidden="true">${esc(me().email[0].toUpperCase())}</span>
-      <p><strong>${esc(me().email)}</strong><br>${me().owner ? "Chủ web" : "Người học"}, tham gia từ ${new Date(me().since).toLocaleDateString("vi-VN")}</p></section>
+const profileView = () => `<section class="card block"><div class="who"><span class="avatar" id="my-avatar" aria-hidden="true"></span>
+      <p><strong>${esc(me().email)}</strong><br>${me().owner ? "Chủ web" : "Người học"}, tham gia từ ${new Date(me().since).toLocaleDateString("vi-VN")}</p></div>
+      <details class="pick" id="pick"><summary>Đổi ảnh đại diện</summary>
+        <div class="avatars">${[["", "Chữ cái đầu của email"], ...AVATARS].map(([v, name]) => `<button class="avatar" data-avatar="${v}" aria-label="${name}"></button>`).join("")}</div>
+        <label class="upload"><input class="sr" type="file" id="avatar-file" accept="image/*">Tải ảnh lên</label>
+        <p class="note" id="avatar-msg" role="status"></p></details></section>
     ${me().owner ? peopleCard : ""}
     ${LEVELS.filter(v => v.lessons.length).map(v => `<section class="card block"><h2>Tiến độ HSK ${v.n}</h2><ul class="done">${v.lessons.map(L => {
       const p = progress(v, L);
       return `<li><a href="#${v.id}/${L.id}/bai-tap"><b>Bài ${L.n}</b>${p.bar}<span>Đúng hết ${p.full}/${L.exercises.length} bài tập</span></a></li>`;
     }).join("")}</ul></section>`).join("")}`;
+function paintProfile() {
+  const { avatar, email } = me();
+  paintAvatar($("my-avatar"), avatar, email);
+  document.querySelectorAll("[data-avatar]").forEach(b => {
+    paintAvatar(b, b.dataset.avatar || null, email);
+    b.setAttribute("aria-pressed", b.dataset.avatar === (avatar ?? ""));
+  });
+}
+let savingAvatar = false;
+async function changeAvatar(value) { // value: emoji, null (chữ cái) hoặc file ảnh
+  if (savingAvatar) return;
+  savingAvatar = true;
+  const say = t => { if ($("avatar-msg")) $("avatar-msg").textContent = t; };
+  say("Đang lưu…");
+  try {
+    const ok = await saveAvatar(value instanceof File ? await toJpeg(value, 160, true) : value);
+    if (ok && $("my-avatar")) paintProfile();
+    say(ok ? "Đã đổi ảnh đại diện." : "Chưa lưu được. Hãy kiểm tra mạng rồi thử lại.");
+  } catch { say("Không đọc được ảnh này. Hãy thử ảnh PNG hoặc JPG."); }
+  savingAvatar = false;
+}
+document.addEventListener("change", e => {
+  if (e.target.id !== "avatar-file") return;
+  if (e.target.files[0]) changeAvatar(e.target.files[0]);
+  e.target.value = "";
+});
 const speed = () => +store.get("hsk:speed") || 1;
 const settingsView = () => `<section class="card block"><h2 id="speed-name">Tốc độ đọc</h2>
       <div class="choice" role="group" aria-labelledby="speed-name">${[[.75, "Chậm"], [1, "Bình thường"], [1.25, "Nhanh"]].map(([x, t]) =>
@@ -306,6 +337,7 @@ function render() {
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = page ? accountView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
   if ($("invite")) loadPeople();
+  if ($("my-avatar")) paintProfile();
   if ($("write")) startWriting($("write"), { lessons: v.lessons, lesson: L, speak });
   $("home").href = `#${v.id}`;
   $("jump").innerHTML = L || full ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
@@ -333,6 +365,8 @@ document.addEventListener("click", e => {
   onQuizClick(e);
   onPeopleClick(e);
   onSpeedClick(e);
+  const pick = e.target.closest("[data-avatar]");
+  if (pick) changeAvatar(pick.dataset.avatar || null);
   if (e.target.closest("[data-new-exam]")) render();
 });
 

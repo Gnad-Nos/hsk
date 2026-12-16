@@ -30,6 +30,7 @@ HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang 
 | Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện |
 | Luyện viết (vẽ chữ Hán) | `write.js` | Không chấm thứ tự nét |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
+| Thu nhỏ ảnh (chat, ảnh đại diện) | `image.js` | |
 | Trang quyền riêng tư | `quyen-rieng-tu.html` | |
 
 ## Thêm một bài học mới
@@ -62,7 +63,7 @@ Lưu ý khi soạn:
 - Chữ Hán nằm trong ô tập viết 田字格, màu chính là đỏ. Bảng từ vựng có màu theo từ loại.
 - Trang bài học: phần học ở **giữa** màn hình, thanh bên **sát cạnh** phần học, logo thẳng hàng với thanh bên. Đã thử kéo ra hai mép và bị chê xấu.
 - Trang chủ: khối đỏ căn giữa, không có ô trống tràn sang phải.
-- Avatar tròn mở menu Hồ sơ, Cài đặt, Đăng xuất. Trang Hồ sơ và Cài đặt không có thanh bên. Quản lý người học không để ở trang chủ.
+- Avatar tròn mở menu Hồ sơ, Cài đặt, Đăng xuất. Đổi ảnh đại diện trong Hồ sơ: hình có sẵn (`AVATARS` trong `account.js`) hoặc ảnh tải lên, lưu ở bảng `profiles`. Trang Hồ sơ và Cài đặt không có thanh bên. Quản lý người học không để ở trang chủ.
 - Dòng hướng dẫn in đậm. Trên điện thoại, hàng tiêu đề bảng và nút ẩn cột phải ghim khi cuộn.
 
 ## Lỗi từng gặp
@@ -76,4 +77,4 @@ Lưu ý khi soạn:
 - Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
 - Chưa thử trên điện thoại thật: khung Hỏi AI và viết bằng ngón tay mới thử ở khổ giả lập.
 - Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt.
-- Ý tưởng đã nêu, chưa được yêu cầu: hiện từng ô lớn khi viết trên điện thoại; ảnh Google làm avatar (phải xin thêm quyền xem tên và ảnh).
+- Ý tưởng đã nêu, chưa được yêu cầu: hiện từng ô lớn khi viết trên điện thoại.

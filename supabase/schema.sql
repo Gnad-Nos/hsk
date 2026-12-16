@@ -84,3 +84,15 @@ end;
 $$;
 revoke all on function public.take_ai_turn() from public, anon;
 grant execute on function public.take_ai_turn() to authenticated;
+
+-- Ảnh đại diện: một hình có sẵn (emoji) hoặc ảnh JPEG nhỏ người dùng tải lên. Chỉ chính người đó xem và sửa được.
+create table public.profiles (
+  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  avatar  text check (char_length(avatar) <= 8 or (char_length(avatar) <= 40000 and avatar ~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+=*$'))
+);
+alter table public.profiles enable row level security;
+revoke all on public.profiles from anon, authenticated;
+grant select, insert, update on public.profiles to authenticated;
+create policy "chi ho so cua minh" on public.profiles for all to authenticated
+  using      (user_id = (select auth.uid()) and (select public.is_invited()))
+  with check (user_id = (select auth.uid()) and (select public.is_invited()));
