@@ -4,6 +4,8 @@ import { btn, createBoard, el } from "./board.js";
 import { modelRow, playBtn } from "./write.js";
 
 const HAN = /[㐀-鿿]/, MAX = 5;
+// Bỏ dấu để tìm: gõ "qua tao" vẫn ra "quả táo", "pingguo" vẫn ra "píngguǒ".
+export const plain = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/đ/g, "d").trim();
 
 // lessonOf(hz): tên bài đã có từ này, để không thêm trùng.
 export function startMyWords(root, { speak, lessonOf, practiceUrl }) {
@@ -63,7 +65,7 @@ export function startMyWords(root, { speak, lessonOf, practiceUrl }) {
       else {
         const add = btn(`Thêm ${word.hanzi}`, async () => {
           add.disabled = true;
-          if (await myWords.add(word)) { showForm(`Đã thêm ${word.hanzi}. Bạn có thể thêm từ khác hoặc luyện viết ngay.`); showList(); }
+          if (await myWords.add(word)) { showForm(`Đã thêm ${word.hanzi}. Bạn có thể thêm từ khác hoặc luyện viết ngay.`); find = ""; shown = PAGE; showList(); }
           else { add.disabled = false; note.textContent = "Chưa lưu được. Hãy kiểm tra mạng rồi thử lại."; }
         }, cls);
         row.append(add);
@@ -76,20 +78,37 @@ export function startMyWords(root, { speak, lessonOf, practiceUrl }) {
       el("p", { className: "field-name", textContent: "Vẽ chữ Hán, mỗi chữ một ô" }), board.pads, board.tools, foot, note, result);
   }
 
+  // Từ mới thêm nằm trên cùng; hiện từng đợt 20 từ, có ô tìm khi danh sách dài.
+  const PAGE = 20;
+  let shown = PAGE, find = "";
   function showList() {
     const words = myWords.list();
     list.replaceChildren(el("h2", { textContent: words?.length ? `Từ đã thêm (${words.length})` : "Từ đã thêm" }));
     if (!words) return list.append(el("p", { textContent: "Chưa tải được danh sách. Hãy tải lại trang." }));
     if (!words.length) return list.append(el("p", { className: "note", textContent: "Chưa có từ nào. Từ bạn thêm sẽ hiện ở đây và được nhắc lại như từ trong bài." }));
-    list.append(el("a", { className: "btn", href: practiceUrl, textContent: "Luyện viết ngay" }), el("ul", { className: "people my-words" }, ...words.map(w => {
-      const del = btn("Xóa", async () => {
-        if (!confirm(`Xóa ${w[0]} khỏi Từ của tôi?`)) return;
-        del.disabled = true;
-        if (await myWords.remove(w[0])) showList(); else { del.disabled = false; del.textContent = "Thử lại"; }
-      });
-      del.setAttribute("aria-label", `Xóa ${w[0]}`);
-      return el("li", {}, el("span", {}, el("span", { className: "hz", lang: "zh", textContent: w[0] }), ` ${w[1]} `, el("small", { textContent: w[3] })), playBtn(w[0], speak), del);
-    })));
+    const long = words.length > PAGE, rows = el("ul", { className: "people my-words" }), count = el("p", { className: "note" });
+    if (!long) find = "";
+    count.setAttribute("role", "status");
+    const more = btn("", () => { shown += PAGE; fill(); });
+    const search = el("input", { type: "search", value: find, placeholder: "Tìm theo nghĩa, pinyin hoặc chữ Hán", ariaLabel: "Tìm trong từ đã thêm", oninput: () => { find = search.value; shown = PAGE; fill(); } });
+    const fill = () => {
+      const key = plain(find), hits = [...words].reverse().filter(w => !key || w[0].includes(find.trim()) || plain(w[1]).includes(key) || plain(w[3]).includes(key));
+      rows.replaceChildren(...hits.slice(0, shown).map(row));
+      more.hidden = hits.length <= shown;
+      more.textContent = `Xem thêm ${Math.min(PAGE, hits.length - shown)} từ`;
+      count.textContent = !key ? "" : hits.length ? `Tìm thấy ${hits.length} từ.` : "Không có từ nào khớp.";
+    };
+    list.append(el("a", { className: "btn", href: practiceUrl, textContent: "Luyện viết ngay" }), ...(long ? [search] : []), count, rows, more);
+    fill();
+  }
+  function row(w) {
+    const del = btn("Xóa", async () => {
+      if (!confirm(`Xóa ${w[0]} khỏi Từ của tôi?`)) return;
+      del.disabled = true;
+      if (await myWords.remove(w[0])) showList(); else { del.disabled = false; del.textContent = "Thử lại"; }
+    });
+    del.setAttribute("aria-label", `Xóa ${w[0]}`);
+    return el("li", {}, el("span", {}, el("span", { className: "hz", lang: "zh", textContent: w[0] }), ` ${w[1]} `, el("small", { textContent: w[3] })), playBtn(w[0], speak), del);
   }
   showForm();
   showList();

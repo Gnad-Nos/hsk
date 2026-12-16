@@ -79,17 +79,28 @@ async function backFromGoogle(token) {
   const { error } = await (await client()).auth.signInWithIdToken({ provider: "google", token, nonce });
   if (error) throw error;
 }
+// Supabase trả tối đa 1000 dòng mỗi lần, nên đọc theo trang cho tới hết.
+async function readAll(table, columns, ...order) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const query = order.reduce((q, col) => q.order(col), sb.from(table).select(columns));
+    const { data, error } = await query.range(from, from + 999);
+    if (error) return { error };
+    rows.push(...data);
+    if (data.length < 1000) return { data: rows };
+  }
+}
 async function resume(render) {
   const { data: { session } } = await (await client()).auth.getSession();
   if (!session) return show();
   const [invited, own, profile, added] = await Promise.all([sb.rpc("is_invited"), sb.rpc("is_owner"), sb.from("profiles").select("avatar").maybeSingle(),
-    sb.from("my_words").select("hanzi,pinyin,meaning").order("created_at")]);
+    readAll("my_words", "hanzi,pinyin,meaning", "created_at", "hanzi")]);
   if (invited.error) return show("Chưa kết nối được tài khoản. Bạn vẫn học bình thường, điểm đang lưu trên máy này.");
   if (!invited.data) {
     await sb.auth.signOut({ scope: "local" });
     return show(`Tài khoản ${session.user.email} chưa được mời. Hãy nhờ chủ web thêm email này.`);
   }
-  const remote = await sb.from("progress").select("key,value");
+  const remote = await readAll("progress", "key,value", "key");
   if (remote.error) return show("Chưa tải được điểm từ tài khoản. Hãy tải lại trang.");
   const { toLocal, toRemote } = merge(localRows(), remote.data);
   for (const r of toLocal) if (KEY.test(r.key)) store.set(r.key, r.value);

@@ -4,6 +4,7 @@ import { LEVELS } from "./levels.js";
 import { merge } from "./account.js";
 import { recent } from "./chat.js";
 import { checkWriting, promptOf } from "./write.js";
+import { plain } from "./mywords.js";
 import { DAYS, buildSession, cardValue, daysLeft, dueCount, gradeCard, isDue, nextReview, parseCard, srKey } from "./srs.js";
 import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
@@ -147,4 +148,9 @@ test("chấm chữ viết", () => {
   assert.equal(checkWriting(w("手机"), "??", words).read, "");
   assert.deepEqual(checkWriting(w("手机"), "手", words).marks, [false, false]);
   assert.equal(checkWriting(w("星期日"), "星期天", words).word[0], "星期天"); // cùng nghĩa "chủ nhật"
+});
+
+test("tìm từ đã thêm không cần gõ dấu", () => {
+  assert.equal(plain("Quả Đào"), "qua dao");
+  assert.equal(plain("píngguǒ"), "pingguo");
 });
