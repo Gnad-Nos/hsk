@@ -1,5 +1,5 @@
 // Đăng nhập Google qua Supabase và đồng bộ tiến độ. Chưa điền config.js thì chỉ lưu trong trình duyệt.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_CLIENT_ID } from "./config.js";
 
 const KEY = /^hsk[a-z0-9:-]{1,40}$/;
 let sb = null, user = null; // user chỉ có giá trị khi đã đăng nhập VÀ được mời
@@ -38,7 +38,24 @@ async function client() {
     const s = Object.assign(document.createElement("script"), { src: "vendor/supabase.js", onload: ok, onerror: fail });
     document.head.append(s);
   });
-  return sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { flowType: "pkce" } });
+  return sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+// Đăng nhập bằng mã danh tính (OpenID) của Google nên không cần Client Secret.
+// nonce: Google ký kèm mã băm, Supabase đối chiếu với bản gốc, nên mã bị lấy trộm không dùng lại được.
+async function goToGoogle() {
+  const nonce = crypto.randomUUID() + crypto.randomUUID();
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(nonce)));
+  sessionStorage.setItem("nonce", nonce);
+  location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID, redirect_uri: location.origin + location.pathname, response_type: "id_token", scope: "openid email",
+    nonce: [...hash].map(b => b.toString(16).padStart(2, "0")).join(""), prompt: "select_account",
+  }));
+}
+async function backFromGoogle(token) {
+  const nonce = sessionStorage.getItem("nonce") ?? "";
+  sessionStorage.removeItem("nonce");
+  const { error } = await (await client()).auth.signInWithIdToken({ provider: "google", token, nonce });
+  if (error) throw error;
 }
 async function resume(render) {
   const { data: { session } } = await (await client()).auth.getSession();
@@ -76,17 +93,14 @@ export async function explain(body) {
 }
 
 export function initAccount(render) {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  if (!SUPABASE_URL || !SUPABASE_KEY || !GOOGLE_CLIENT_ID) return;
   const fail = () => show("Không kết nối được máy chủ đăng nhập. Hãy thử lại sau.");
   el("account").hidden = false;
   show();
-  el("account").addEventListener("click", async () => {
-    if (user) return logout();
-    try {
-      const { error } = await (await client()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
-      if (error) fail();
-    } catch { fail(); }
-  });
+  el("account").addEventListener("click", () => user ? logout() : goToGoogle().catch(fail));
+  const back = new URLSearchParams(location.hash.slice(1)), token = back.get("id_token");
+  if (token || back.has("error")) history.replaceState(null, "", location.pathname); // xóa mã khỏi thanh địa chỉ
+  if (token) return void backFromGoogle(token).then(() => resume(render)).catch(fail);
   const hasSession = Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k));
-  if (hasSession || new URLSearchParams(location.search).has("code")) resume(render).catch(fail);
+  if (hasSession) resume(render).catch(fail);
 }
