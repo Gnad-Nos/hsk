@@ -122,7 +122,7 @@ async function logout() {
   if (!saved && !confirm("Chưa lưu được điểm mới nhất lên tài khoản. Vẫn đăng xuất? Điểm sẽ được giữ trên máy này.")) return;
   await sb.auth.signOut({ scope: "local" });
   user = null;
-  if (saved) for (const r of localRows()) localStorage.removeItem(r.key);
+  if (saved) for (const r of localRows()) if (r.key !== "hsk:theme") localStorage.removeItem(r.key); // giao diện là của máy, giữ lại
   location.assign(location.pathname);
 }
 

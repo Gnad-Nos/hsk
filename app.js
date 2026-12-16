@@ -117,6 +117,7 @@ const reviewed = () => [...LEVELS.flatMap(v => v.lessons.map(L => ({ ...L, level
 const due = () => dueCount("", reviewed(), store.get, Date.now());
 // Thanh trên cùng: Ôn tập, Từ của tôi (chỉ user) và ô chọn bài trên điện thoại.
 function paintTop({ v, L, full, review, mine } = route()) {
+  paintTheme(); // đăng nhập xong thì theo lựa chọn đã lưu của tài khoản
   const n = me() ? due() : 0;
   $("due-badge").hidden = !n;
   $("due-badge").textContent = n;
@@ -205,8 +206,25 @@ document.addEventListener("change", e => {
   if (e.target.files[0]) changeAvatar(e.target.files[0]);
   e.target.value = "";
 });
+// Giao diện sáng (mặc định) hoặc tối; guest cũng đổi được, user thì đi theo tài khoản.
+const theme = () => store.get("hsk:theme") === "dark" ? "dark" : "light";
+function paintTheme() {
+  document.documentElement.dataset.theme = theme();
+  document.querySelector('meta[name="theme-color"]').content = theme() === "dark" ? "#291f19" : "#613b24";
+  document.querySelectorAll("[data-theme-pick]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themePick === theme()));
+}
+function onThemeClick(e) {
+  const pick = e.target.closest("[data-theme-pick]"), toggle = e.target.closest("[data-theme-toggle]");
+  if (!pick && !toggle) return;
+  store.set("hsk:theme", pick ? pick.dataset.themePick : theme() === "dark" ? "light" : "dark");
+  paintTheme();
+  dispatchEvent(new Event("themechange")); // ô viết vẽ lại nét theo màu mới
+}
 const speed = () => +store.get("hsk:speed") || 1;
-const settingsView = () => `<section class="card block"><h2 id="speed-name">Tốc độ đọc</h2>
+const settingsView = () => `<section class="card block"><h2 id="theme-name">Giao diện</h2>
+      <div class="choice" role="group" aria-labelledby="theme-name">${[["light", "Sáng"], ["dark", "Tối"]].map(([x, t]) =>
+        `<button data-theme-pick="${x}" aria-pressed="${theme() === x}">${t}</button>`).join("")}</div></section>
+    <section class="card block"><h2 id="speed-name">Tốc độ đọc</h2>
       <div class="choice" role="group" aria-labelledby="speed-name">${[[.75, "Chậm"], [1, "Bình thường"], [1.25, "Nhanh"]].map(([x, t]) =>
         `<button data-speed="${x}" aria-pressed="${speed() === x}">${t}</button>`).join("")}</div>
       <p class="note">Áp dụng cho mọi âm thanh trên web. Bấm vào để nghe thử.</p></section>`;
@@ -403,6 +421,7 @@ document.addEventListener("click", e => {
   onQuizClick(e);
   onPeopleClick(e);
   onSpeedClick(e);
+  onThemeClick(e);
   const pick = e.target.closest("[data-avatar]");
   if (pick) changeAvatar(pick.dataset.avatar || null);
   if (e.target.closest("[data-new-exam]")) render();

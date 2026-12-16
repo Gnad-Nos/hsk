@@ -77,7 +77,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Lưu thêm dữ liệu gì, hoặc gửi gì mới cho bên khác, thì sửa `quyen-rieng-tu.html`.
 
 ## Giao diện đã chốt với chủ dự án
-- Màu theo sở thích của chủ dự án: nâu cacao (chính), be (nền), vàng (điểm nhấn), ghi ấm (chữ phụ). **Không dùng đỏ làm màu chủ đạo**; đỏ gạch chỉ để báo sai và nút xóa. Bảng màu ở đầu `style.css`.
+- Màu theo sở thích của chủ dự án: nâu cacao (chính), be (nền), vàng (điểm nhấn), ghi ấm (chữ phụ). **Không dùng đỏ làm màu chủ đạo**; đỏ gạch chỉ để báo sai và nút xóa. Bảng màu ở đầu `style.css`. Có giao diện sáng (mặc định) và tối: thêm màu mới thì dùng biến và khai báo ở cả hai, không ghi mã màu thẳng.
 - Chữ Hán nằm trong ô tập viết 田字格. Bảng từ vựng có màu theo từ loại.
 - Trang bài học: phần học ở **giữa** màn hình, thanh bên **sát cạnh** phần học, logo thẳng hàng với thanh bên. Đã thử kéo ra hai mép và bị chê xấu.
 - Thanh bên chỉ có nội dung của một cấp HSK (các bài, Thi thử). Ôn tập và Từ của tôi dùng chung mọi cấp nên nằm ở thanh trên cùng và hai thẻ ở trang chủ; trên điện thoại thì ở trang chủ và ô chọn bài.

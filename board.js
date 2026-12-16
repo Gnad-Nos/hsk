@@ -15,9 +15,9 @@ export function createBoard(n, onRewrite = () => false) {
   let strokes = [], locked = false;
   const canvases = [], boxes = [], pads = el("div", { className: "pads" });
 
-  function segment({ canvas, points }, i, g = canvas.getContext("2d"), lineWidth = pen()) {
+  function segment({ canvas, points }, i, g = canvas.getContext("2d"), lineWidth = pen(), strokeStyle = getComputedStyle(canvas).color) {
     const [x, y] = points[i], [px, py] = points[i - 1] ?? points[i];
-    Object.assign(g, { lineWidth, lineCap: "round", lineJoin: "round", strokeStyle: "#2c1f18" });
+    Object.assign(g, { lineWidth, lineCap: "round", lineJoin: "round", strokeStyle });
     g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
   }
   function redraw() {
@@ -51,6 +51,9 @@ export function createBoard(n, onRewrite = () => false) {
     strokes = strokes.filter(s => s.canvas !== canvas);
   }
   for (let i = 0; i < n; i++) add();
+  addEventListener("themechange", function repaint() { // rời khỏi trang thì thôi nghe
+    if (pads.isConnected) redraw(); else removeEventListener("themechange", repaint);
+  });
   const undo = btn("Xóa nét cuối", () => { strokes.pop(); redraw(); });
   const clear = btn("Viết lại", () => { if (locked && !onRewrite()) return; strokes = []; redraw(); });
 
@@ -83,7 +86,7 @@ export function createBoard(n, onRewrite = () => false) {
         g.translate(gap + i * (SIZE + gap), gap);
         g.strokeRect(0, 0, SIZE, SIZE);
         g.beginPath(); g.rect(0, 0, SIZE, SIZE); g.clip(); // nét vẽ lố không lấn sang ô bên cạnh
-        for (const s of strokes) if (s.canvas === canvas) s.points.forEach((_, k) => segment(s, k, g, AI_INK));
+        for (const s of strokes) if (s.canvas === canvas) s.points.forEach((_, k) => segment(s, k, g, AI_INK, "#2c1f18"));
         g.restore();
       });
       return c.toDataURL("image/jpeg", .9);
