@@ -34,7 +34,8 @@ ul { list-style: none; }
 
 /* Thanh trên */
 .top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
-.top .wrap { max-width: none; display: flex; align-items: center; gap: 16px; height: var(--top); }
+.top .wrap { display: flex; align-items: center; gap: 16px; height: var(--top); }
+body:has(.side) .top .wrap { max-width: 1388px; } /* logo thẳng hàng với thanh bên */
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 18px; letter-spacing: -.01em; }
 .brand img { display: block; }
 .home { display: none; align-items: center; gap: 8px; flex: none; min-height: 44px; margin-left: auto; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -139,9 +140,9 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .policy ul { margin: 8px 0; padding-left: 22px; list-style: disc; }
 
 /* Trang bài học */
-/* hai cột bên bằng nhau nên phần học nằm đúng giữa màn hình; màn hẹp thì cột phải co lại trước */
-.lesson-page { display: grid; grid-template-columns: minmax(236px, 1fr) minmax(0, clamp(700px, 100vw - 600px, 860px)) minmax(0, 1fr); gap: 32px; max-width: none; padding-top: 32px; padding-bottom: 64px; }
-.side { width: 236px; position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+/* hai cột bên bằng nhau nên phần học nằm đúng giữa, thanh bên áp sát nó; màn hẹp thì cột phải co lại trước */
+.lesson-page { display: grid; grid-template-columns: minmax(224px, 1fr) minmax(0, clamp(680px, 100vw - 568px, 820px)) minmax(0, 1fr); gap: 36px; max-width: none; padding-top: 32px; padding-bottom: 64px; }
+.side { width: 224px; justify-self: end; position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .side p { font-weight: 700; font-size: 16px; padding: 0 12px 8px; }
 .side a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--ink); text-decoration: none; }
 .side b { display: block; font-weight: 650; line-height: 1.35; }
