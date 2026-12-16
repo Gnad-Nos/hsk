@@ -1,0 +1,79 @@
+# Học tiếng Trung HSK: ghi chú để làm tiếp
+
+Web học tiếng Trung cho người Việt: https://gnad-nos.github.io/hsk (repo `Gnad-Nos/hsk`). Cập nhật 16/12/2026.
+Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ngắn, không dùng từ chuyên môn khi không cần.
+
+**Repo này công khai.** Không ghi vào đây email của ai, khóa bí mật, hay nội dung chép nguyên văn từ sách.
+
+## Chạy, kiểm tra, deploy
+- Web tĩnh, ES modules, không có bước build, không cài thư viện.
+- Xem thử: `python3 -m http.server 8123`, rồi mở http://localhost:8123. Đăng nhập Google chỉ chạy trên địa chỉ thật.
+- Kiểm tra web: `node --test`. Kiểm tra hàm AI: `deno test --allow-env supabase/functions/explain/check.ts`.
+- **Đẩy lên `main` là deploy** (GitHub Pages, khoảng 1 phút). Sửa xong thì chủ dự án muốn deploy luôn.
+- Repo phải để công khai, vì GitHub Pages gói miễn phí tắt web khi repo riêng tư.
+- Cần có: quyền đẩy lên repo này, và connector Supabase (dự án tên `hsk`) khi sửa hàm AI hay luật dữ liệu.
+- Thêm file JS/CSS/HTML mới thì thêm tên vào `FILES` trong `sw.js`.
+- Đổi hàm AI thì phải đưa lên Supabase riêng: đẩy lên GitHub không cập nhật hàm đó. Đổi luật dữ liệu cũng vậy: chạy trên Supabase và sửa `supabase/schema.sql` cho khớp.
+
+## Hiện có
+HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang hiện "Sắp có".
+
+| Phần | File | Ghi chú |
+|---|---|---|
+| Giao diện, điều hướng, âm thanh | `app.js` | Địa chỉ `#hsk1/bai6/luyen-viet`; tab: từ vựng, luyện đọc, luyện viết, bài tập, luyện đề |
+| Chấm bài, trộn đề thi thử | `quiz.js` | Logic thuần, có kiểm tra |
+| Từ vựng, luyện đọc, bảng ngữ pháp | `hsk1/lessons.js` | |
+| Bài tập | `hsk1/exercises.js` | Cách viết câu ghi ở đầu file |
+| Luyện đề từng bài và câu chung | `hsk1/exams.js` | Cách viết câu ghi ở đầu file |
+| Danh sách cấp HSK | `levels.js` | Có hướng dẫn thêm HSK 2 |
+| Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase + Google |
+| Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện |
+| Luyện viết (vẽ chữ Hán) | `write.js` | Không chấm thứ tự nét |
+| Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
+| Trang quyền riêng tư | `quyen-rieng-tu.html` | |
+
+## Thêm một bài học mới
+Chủ dự án gửi file pptx của bài. Các file cũ nằm trong thư mục Downloads trên máy của họ: `HSK1 BÀI n.pptx`, sách bài tập PDF `HSK1 3.0  学练手册`, và thư mục `FILE NGHE SBT HSK1`.
+
+1. Đọc hết slide, kể cả slide chỉ có hình (đổi pptx sang PDF rồi xem ảnh). Slide hay ghi sai từ loại hoặc gõ nhầm: sửa cho đúng rồi báo lại.
+2. `hsk1/lessons.js`: thêm từ vựng, `grids` (luyện đọc), `tables` (ngữ pháp, từ mở rộng).
+3. `hsk1/exercises.js`: làm đủ các bài 练习 và 作业 trong slide, thêm phần phát âm theo sách bài tập.
+4. `hsk1/exams.js`: **bắt buộc** thêm luyện đề 20 câu, 8 phần theo thứ tự 3+2+3+2+3+3+2+2, theo dạng 模拟测练 của bài đó trong sách (sách có cho Bài 4 đến Bài 15).
+5. Không phải làm gì thêm cho Thi thử và Luyện viết: cả hai tự lấy từ và câu của bài mới.
+6. Chạy `node --test`: thiếu đề, trùng câu, thiếu đáp án đều báo lỗi. Xem ở khổ 320px và máy tính, rồi deploy.
+
+Lưu ý khi soạn:
+- Câu hỏi kiểu sách bài tập thì **tự viết câu mới**, không chép nguyên văn, không đăng hình hay file nghe của sách.
+- Điểm lưu theo số thứ tự bài tập, nên bài tập mới luôn thêm vào **cuối** danh sách của bài học.
+- Trong đáp án, dấu `/` nghĩa là "hoặc". Ngày tháng viết `20-8`.
+- Kho mp3 pinyin thiếu `xiang2` và `xiu1`. Với bài "nghe và chọn âm", kiểm tra file âm có tồn tại trước.
+
+## Đăng nhập và AI
+- Chỉ người trong danh sách mời mới lưu điểm và dùng AI. Chủ web thêm, xóa người ở avatar > Hồ sơ > Quản lý người học.
+- Ai có Gmail cũng qua được màn hình Google (ứng dụng "HSK web" đã In production), nhưng không có trong danh sách thì web đăng xuất ngay.
+- Quyền do Supabase kiểm tra (`supabase/schema.sql`), không dựa vào code trên trình duyệt.
+- AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm ba việc: giải thích câu sai, trò chuyện, đọc chữ viết tay.
+- Giới hạn chung: **60 lượt mỗi người, 300 lượt cả web mỗi ngày** (giờ Việt Nam), trong `take_ai_turn()`. Tốn tối đa khoảng 1 USD mỗi ngày. Đổi giới hạn thì hỏi chủ dự án trước.
+- Luyện viết không cho AI biết đáp án, vì biết trước thì nó dễ gật bừa. Web tự so chữ AI đọc được với đáp án.
+- Khóa DeepSeek nằm trong Supabase Secrets và do chủ dự án tự dán. Không bao giờ hỏi xin, đọc hay ghi khóa này ra.
+- Lưu thêm dữ liệu gì, hoặc gửi gì mới cho bên khác, thì sửa `quyen-rieng-tu.html`.
+
+## Giao diện đã chốt với chủ dự án
+- Chữ Hán nằm trong ô tập viết 田字格, màu chính là đỏ. Bảng từ vựng có màu theo từ loại.
+- Trang bài học: phần học ở **giữa** màn hình, thanh bên **sát cạnh** phần học, logo thẳng hàng với thanh bên. Đã thử kéo ra hai mép và bị chê xấu.
+- Trang chủ: khối đỏ căn giữa, không có ô trống tràn sang phải.
+- Avatar tròn mở menu Hồ sơ, Cài đặt, Đăng xuất. Trang Hồ sơ và Cài đặt không có thanh bên. Quản lý người học không để ở trang chủ.
+- Dòng hướng dẫn in đậm. Trên điện thoại, hàng tiêu đề bảng và nút ẩn cột phải ghim khi cuộn.
+
+## Lỗi từng gặp
+- Google Translate trả 404 nếu có Referer: giữ thẻ `<meta name="referrer" content="no-referrer">`.
+- CSP trong `index.html` chỉ cho chạy script của repo và chỉ gọi tới Supabase. Thêm dịch vụ mới thì phải sửa dòng đó.
+- Lệnh của Supabase (`.insert()`, `.delete()`) không có `.catch()`: dùng `await` rồi xem `error`.
+- `document` có sẵn một trình nghe `submit` cho ô mời người, chỉ nhận form `#invite`. Form mới thì tự xử lý riêng.
+- Đo tràn ngang ở điện thoại bằng `document.documentElement.clientWidth`, đừng dùng `innerWidth`.
+
+## Chưa làm, chưa chắc
+- Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
+- Chưa thử trên điện thoại thật: khung Hỏi AI và viết bằng ngón tay mới thử ở khổ giả lập.
+- Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt.
+- Ý tưởng đã nêu, chưa được yêu cầu: hiện từng ô lớn khi viết trên điện thoại; ảnh Google làm avatar (phải xin thêm quyền xem tên và ảnh).
