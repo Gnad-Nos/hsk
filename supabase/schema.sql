@@ -54,7 +54,7 @@ grant execute on function public.is_invited() to authenticated;
 revoke all on function public.is_owner() from public, anon;
 grant execute on function public.is_owner() to authenticated;
 
--- Lượt dùng AI: 20 lượt mỗi người mỗi ngày, 300 lượt mỗi ngày cho cả web (giờ Việt Nam).
+-- Lượt dùng AI: 60 lượt mỗi người mỗi ngày, 300 lượt mỗi ngày cho cả web (giờ Việt Nam).
 create table public.ai_usage (
   user_id uuid not null references auth.users (id) on delete cascade,
   day     date not null,
@@ -68,7 +68,7 @@ revoke all on public.ai_usage from anon, authenticated;
 create function public.take_ai_turn() returns int
 language plpgsql security definer set search_path = '' as $$
 declare
-  per_user constant int := 20;
+  per_user constant int := 60;
   per_site constant int := 300;
   today constant date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
   used int;
