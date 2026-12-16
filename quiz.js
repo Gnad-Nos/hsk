@@ -23,7 +23,7 @@ export function toneVariants(syl) {
 }
 export const stripTone = syl => syl.replace(/./gu, ch => TONES[ch]?.[0] ?? ch);
 
-function shuffle(a) {
+export function shuffle(a) {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;

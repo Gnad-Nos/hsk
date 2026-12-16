@@ -32,3 +32,14 @@ Deno.test("chat: gửi đúng ảnh và lịch sử, chặn đầu vào quá c�
     [u("x", "https://example.com/a.jpg")], [u("x", "data:image/svg+xml;base64,AAAA")], [u("x", pic + "A".repeat(2_000_000))], [u("x", pic), u("y", pic)], [null, u("x")]];
   for (const messages of bad) eq(await call({ messages }, new Response("19")), [400, { error: "input" }, 0]);
 });
+
+Deno.test("luyện viết: gửi ảnh mà không lộ đáp án, chặn đầu vào sai trước khi trừ lượt", async () => {
+  const drawing = "data:image/jpeg;base64,/9j/4AAQ";
+  eq(await call({ drawing, count: 2, answer: "手机" }, new Response("7")), [200, { text: "vì…", left: 7 }, 1]);
+  eq(sent.messages.length, 1);
+  eq(sent.messages[0].content[0].image_url.url, drawing);
+  eq(JSON.stringify(sent).includes("手机"), false);
+  eq(await call({ drawing, count: 2 }, new Response("null")), [429, { error: "quota" }, 0]);
+  for (const bad of [{ drawing, count: 0 }, { drawing, count: 7 }, { drawing, count: "2" }, { drawing }, { drawing: "https://x/a.jpg", count: 1 }, { drawing: null, count: 1 }])
+    eq(await call(bad, new Response("19")), [400, { error: "input" }, 0]);
+});

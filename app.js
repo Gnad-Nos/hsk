@@ -1,6 +1,7 @@
 import { LEVELS } from "./levels.js";
 import { store, initAccount, explain, people, me } from "./account.js";
 import { initChat } from "./chat.js";
+import { startWriting } from "./write.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -86,6 +87,7 @@ const cellHTML = c => {
 };
 const readView = L => `<p class="hint">Bấm vào từng ô để nghe, rồi đọc theo.</p>` + L.grids.map(g => `
     <section class="card block"><h2>${esc(g.title)}</h2>${g.rows.map(r => `<div class="cells">${r.map(cellHTML).join("")}</div>`).join("")}</section>`).join("");
+const writeView = `<p class="hint">Xem nghĩa tiếng Việt, viết chữ Hán vào ô bằng ngón tay hoặc chuột, rồi kiểm tra.<span class="guest-only"> Đăng nhập để AI chấm; chưa đăng nhập thì bấm Xem đáp án để tự so.</span></p><div id="write"></div>`;
 const quizView = key => `<div class="quizzes">${quizzes.map((q, i) => quizHTML(q, i, key)).join("")}</div>`;
 // Đề gồm phần nghe rồi phần đọc; làm xong hết thì hiện tổng điểm.
 const isListening = ex => !!ex.items[0].say;
@@ -113,7 +115,7 @@ const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
 function lessonView(r) {
   const { v, L, tab, key } = r;
   const base = `#${v.id}/${L.id}`, cur = on => on ? ' aria-current="page"' : "";
-  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "Luyện đọc"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "Luyện đề"]].filter(Boolean);
+  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "<span>Luyện </span>đọc"], ["luyen-viet", "<span>Luyện </span>viết"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "<span>Luyện </span>đề"]].filter(Boolean);
   const next = v.lessons[v.lessons.indexOf(L) + 1];
   const cta = tab === "bai-tap" && L.exam.length ? [`${base}/luyen-de`, "Luyện đề"] : tab !== "bai-tap" && tab !== "luyen-de" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
   return `<div class="wrap lesson-page">
@@ -122,7 +124,7 @@ function lessonView(r) {
       <div class="lesson-head"><p class="eyebrow">HSK ${v.n}, bài ${L.n}</p><h1 class="hz" lang="zh">${titleOf(L)}</h1>
         <p><span class="py">${esc(pyOf(L))}</span> ${esc(viOf(L))}</p></div>
       <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name]) => `<a href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
-      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : vocabView(L)}
+      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? writeView : vocabView(L)}
       <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
     </main></div>`;
 }
@@ -285,14 +287,14 @@ function onQuizClick(e) {
   (li.querySelector(`[data-opt="${d.opt}"]:not(:disabled)`) ?? li.querySelector(".opt:not(:disabled)") ?? li.querySelector(".blank")).focus({ preventScroll: true });
 }
 
-// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | bai-tap | luyen-de, #hsk1/thi-thu, #ho-so, #cai-dat ----
+// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | luyen-viet | bai-tap | luyen-de, #hsk1/thi-thu, #ho-so, #cai-dat ----
 function route() {
   const parts = location.hash.slice(1).split("/");
   if (parts[0].startsWith("bai")) parts.unshift("hsk1"); // link cũ dạng #bai3
   const v = LEVELS.find(x => x.id === parts[0] && x.lessons.length) ?? LEVELS[0];
   const L = v.lessons.find(x => x.id === parts[1]);
   const full = parts[1] === "thi-thu" && v.exam.length > 0;
-  const has = { "luyen-doc": L?.grids, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length };
+  const has = { "luyen-doc": L?.grids, "luyen-viet": L, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length };
   const tab = has[parts[2]] ? parts[2] : "";
   return { v, L, tab, full, page: PAGES.get(parts[0]), key: full ? `${v.id}:thi-thu` : `${v.id}:${L?.id}${tab === "luyen-de" ? ":de" : ""}` };
 }
@@ -304,6 +306,7 @@ function render() {
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = page ? accountView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
   if ($("invite")) loadPeople();
+  if ($("write")) startWriting($("write"), { lessons: v.lessons, lesson: L, speak });
   $("home").href = `#${v.id}`;
   $("jump").innerHTML = L || full ? `<span class="sr">Chọn bài</span><select>${LEVELS.filter(x => x.lessons.length).map(x =>
     `<optgroup label="HSK ${x.n}">${x.lessons.map(l => `<option value="${x.id}/${l.id}"${l === L ? " selected" : ""}>Bài ${l.n}: ${esc(viOf(l))}</option>`).join("")}${x.exam.length ? `<option value="${x.id}/thi-thu"${full && x === v ? " selected" : ""}>Thi thử HSK ${x.n}</option>` : ""}</optgroup>`).join("")}</select>${icon("down")}` : "";

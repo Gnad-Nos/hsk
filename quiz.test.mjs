@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { LEVELS } from "./levels.js";
 import { merge } from "./account.js";
 import { recent } from "./chat.js";
+import { checkWriting, promptOf, writingDeck } from "./write.js";
 import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
@@ -91,4 +92,22 @@ test("đề thi thử tự có câu của mọi bài, bài mới phải có luy�
       assert.equal(seen.size, sources.length, "có bài không xuất hiện trong đề");
     }
   }
+});
+
+test("luyện viết: câu hỏi không lộ chữ Hán, đủ từ của bài, chỉ ôn bài đã học", () => {
+  for (const v of LEVELS) for (const L of v.lessons) {
+    const deck = writingDeck(v.lessons, L);
+    assert.deepEqual(new Set(deck.slice(0, L.words.length).map(c => c.w[0])), new Set(L.words.map(w => w[0])));
+    assert.ok(deck.slice(L.words.length).every(c => c.from < L.n));
+    for (const { w } of deck) assert.ok(promptOf(w) && !/\p{Script=Han}/u.test(promptOf(w)), w[0]);
+  }
+});
+
+test("chấm chữ viết", () => {
+  const words = LEVELS[0].lessons.flatMap(L => L.words), w = hz => words.find(x => x[0] === hz);
+  assert.equal(checkWriting(w("手机"), " 手 机\n", words).ok, true);
+  assert.deepEqual(checkWriting(w("手机"), "毛机", words), { ok: false, word: w("手机"), marks: [false, true], read: "毛机" });
+  assert.equal(checkWriting(w("手机"), "??", words).read, "");
+  assert.deepEqual(checkWriting(w("手机"), "手", words).marks, [false, false]);
+  assert.equal(checkWriting(w("星期日"), "星期天", words).word[0], "星期天"); // cùng nghĩa "chủ nhật"
 });

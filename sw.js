@@ -1,6 +1,6 @@
 // Ưu tiên mạng để luôn có bản mới; mất mạng thì dùng bản đã lưu. Âm thanh vẫn cần mạng.
 const CACHE = "hsk1";
-const FILES = ["./", "quyen-rieng-tu.html", "style.css", "app.js", "account.js", "chat.js", "config.js", "levels.js", "quiz.js", "hsk1/lessons.js", "hsk1/exercises.js", "hsk1/exams.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+const FILES = ["./", "quyen-rieng-tu.html", "style.css", "app.js", "account.js", "chat.js", "write.js", "config.js", "levels.js", "quiz.js", "hsk1/lessons.js", "hsk1/exercises.js", "hsk1/exams.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 self.addEventListener("install", e => {
   self.skipWaiting(); // dùng ngay bản sw.js mới, không đợi đóng hết các tab
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
