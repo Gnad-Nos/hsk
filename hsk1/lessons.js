@@ -323,6 +323,9 @@ export const LESSONS = [
         ["哪儿 = 哪里: ở đâu","我的书在哪儿？ Wǒ de shū zài nǎr?","Sách của tôi ở đâu?"],
         ["怎么 + động từ: làm thế nào","这个汉字怎么读？ Zhège Hànzì zěnme dú?","Chữ Hán này đọc thế nào?"],
         ["非常 + tính từ: vô cùng","包子非常好吃。 Bāozi fēicháng hǎochī.","Bánh bao vô cùng ngon."] ] },
+      { title: "Thêm 儿 thì nghĩa thay đổi", head: ["Từ gốc","Thêm 儿"], rows: [
+        ["这 zhè: này","这儿 zhèr: ở đây"],["那 nà: kia","那儿 nàr: ở kia"],["哪 nǎ: nào","哪儿 nǎr: ở đâu"],
+        ["画 huà: vẽ","画儿 huàr: bức tranh"],["盖 gài: đậy","盖儿 gàir: cái nắp"] ] },
       { title: "Từ mở rộng", head: ["Từ","Nghĩa"], rows: [
         ["打电话 dǎ diànhuà","gọi điện thoại"],["接电话 jiē diànhuà","nghe điện thoại"],["早饭 zǎofàn","bữa sáng"],["午饭 wǔfàn","bữa trưa"],
         ["馒头 mántou","màn thầu"],["好喝 hǎohē","ngon (đồ uống)"],["买菜 mǎi cài","mua thức ăn, đi chợ"],["一杯牛奶 yì bēi niúnǎi","một cốc sữa"],

@@ -316,7 +316,9 @@ export const EXERCISES = {
       { say: "哪儿", text: "Bạn nghe được: {nǎr}", opts: ["nǎ","nǎr"], note: "哪儿 nǎr · ở đâu. 哪 nǎ · nào" },
       { say: "这", text: "Bạn nghe được: {zhè}", opts: ["zhè","zhèr"], note: "这 zhè · này. 这儿 zhèr · ở đây" },
       { say: "那儿", text: "Bạn nghe được: {nàr}", opts: ["nàr","nà"], note: "那儿 nàr · ở kia. 那 nà · kia" },
-      { say: "面条儿", text: "Bạn nghe được: {miàntiáor}", opts: ["miàntiáo","miàntiáor"], note: "面条儿 miàntiáor · mì sợi" } ] },
+      { say: "面条儿", text: "Bạn nghe được: {miàntiáor}", opts: ["miàntiáo","miàntiáor"], note: "面条儿 miàntiáor · mì sợi" },
+      { say: "画", text: "Bạn nghe được: {huà}", opts: ["huàr","huà"], note: "画 huà · vẽ. 画儿 huàr · bức tranh" },
+      { say: "歌儿", text: "Bạn nghe được: {gēr}", opts: ["gē","gēr"], note: "歌儿 gēr và 歌 gē đều là bài hát, nói thường hay uốn lưỡi." } ] },
     { title: "Dấu cách âm (')", hint: "Âm tiết bắt đầu bằng a, o, e đứng sau âm tiết khác thì thêm dấu ' ở giữa.", items: [
       { say: "西安", text: "西安 viết là {Xī'ān}", opts: ["Xīān","Xī'ān","Xiān"], note: "安 ān bắt đầu bằng a. · Tây An" },
       { say: "十二", text: "十二 viết là {shí'èr}", opts: ["shí'èr","shíèr","shí-èr"], note: "二 èr bắt đầu bằng e. · 12" },
