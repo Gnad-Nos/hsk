@@ -11,7 +11,7 @@ export function createBoard(n, ghost = []) {
 
   function segment({ canvas, points }, i) {
     const g = canvas.getContext("2d"), [x, y] = points[i], [px, py] = points[i - 1] ?? points[i];
-    Object.assign(g, { lineWidth: INK, lineCap: "round", lineJoin: "round", strokeStyle: "#17201d" });
+    Object.assign(g, { lineWidth: INK, lineCap: "round", lineJoin: "round", strokeStyle: "#2c1f18" });
     g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
   }
   function redraw() {
