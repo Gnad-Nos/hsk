@@ -134,6 +134,9 @@ test("lượt học: từ đến hạn trước, rồi 5 từ mới của bài, 
   assert.deepEqual(nextReview(v.id, [L], get, now), { days: 2, count: 1 });
   assert.deepEqual(open({ lesson: null }).map(x => x.w[0]), ["好", "你"]);
   assert.equal(open({ all: true }).length, L.words.length);
+  const two = [{ level: "hsk1", words: [["水", "shuǐ", "", "nước"]] }, { level: "hsk2", words: [["水", "shuǐ", "", "nước"]] }];
+  put("水", 1, 1);
+  assert.equal(dueCount("", two, get, now), 1); // từ học ở HSK 1 vẫn được nhắc dù HSK 2 cũng có từ đó
   for (const x of LEVELS) for (const y of x.lessons) for (const w of y.words) assert.match(srKey(x.id, w[0]), /^hsk[a-z0-9:-]{1,40}$/);
 });
 

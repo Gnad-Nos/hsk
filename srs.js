@@ -25,8 +25,13 @@ export const daysLeft = (c, now) => dueDay(c) - dayOf(now);
 // Từ của các bài, mỗi từ một lần; từ có ở hai bài thì lấy theo bài sau. Bài có level riêng (Từ của tôi) thì lưu lịch theo level đó.
 function pool(level, lessons, get) {
   const all = new Map();
-  for (const L of lessons) for (const w of L.words) { all.delete(w[0]); all.set(w[0], { w, from: L, level: L.level ?? level }); } // xóa rồi thêm để giữ đúng thứ tự của bài
-  return [...all.values()].map(x => ({ ...x, card: parseCard(get(srKey(x.level, x.w[0]))) }));
+  for (const L of lessons) for (const w of L.words) {
+    const card = parseCard(get(srKey(L.level ?? level, w[0])));
+    if (!card && all.get(w[0])?.card) continue; // đã học ở cấp khác thì giữ lịch cũ, kẻo mất lượt ôn
+    all.delete(w[0]); // xóa rồi thêm để giữ đúng thứ tự của bài
+    all.set(w[0], { w, from: L, level: L.level ?? level, card });
+  }
+  return [...all.values()];
 }
 export const dueCount = (level, lessons, get, now) => pool(level, lessons, get).filter(x => x.card && isDue(x.card, now)).length;
 // Một lượt học: từ đến hạn (quá hạn lâu nhất trước) rồi vài từ mới của bài. all = ôn trước cả bài dù chưa đến hạn.
