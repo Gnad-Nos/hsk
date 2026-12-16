@@ -31,8 +31,8 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
     if (!item) return finish();
     const { w, from, isNew } = item, n = chars(w[0]).length, key = srKey(item.level, w[0]);
     const before = parseCard(get(key)); // lịch trước lần này, để sửa lại khi AI đọc nhầm
-    const board = createBoard(n);
-    let busy = false;
+    const board = createBoard(n, rewrite);
+    let busy = false, graded = false, remembered = false; // chỉ lần chấm đầu quyết định lịch ôn; viết lại sau đó là để luyện tay
     const note = el("p", { className: "write-note" }), result = el("div", { className: "write-result", hidden: true }), foot = el("div", { className: "write-foot" });
     note.setAttribute("role", "status");
     const next = btn("Từ tiếp theo", card, "btn");
@@ -42,18 +42,25 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
     function grade(ok) {
       const c = gradeCard(before, ok, Date.now());
       store.set(key, cardValue(c));
+      graded = true;
+      remembered = ok;
       if (ok) { done.add(w[0]); queue = queue.filter(x => x.w[0] !== w[0]); }
       else { done.delete(w[0]); if (!retried) again(item); retried = true; }
       return whenText(daysLeft(c, Date.now()));
     }
     function answer(word, text, cls = "") {
       board.lock();
+      next.className = "btn";
       result.replaceChildren(el("p", { className: `verdict ${cls}`, textContent: text }), modelRow(word[0], word[1], speak));
       result.hidden = false;
     }
     function verdict(r, left) {
       board.boxes.forEach((b, i) => b.classList.add(r.marks[i] ? "ok" : "bad"));
       answer(r.word, r.ok ? "Đúng rồi!" : r.read ? `Chưa đúng. AI đọc ra: ${r.read}` : "AI không đọc được chữ này. Hãy so với chữ mẫu.", r.ok ? "good" : "wrong");
+      if (graded) {
+        note.textContent = `${r.ok && !remembered ? "Viết đúng rồi. Lát nữa web vẫn hỏi lại để chắc bạn nhớ. " : ""}Còn ${left} lượt AI hôm nay.`;
+        return foot.replaceChildren(next);
+      }
       note.textContent = `${grade(r.ok)} Còn ${left} lượt AI hôm nay.`;
       const mistaken = btn("AI đọc nhầm, tôi viết đúng", () => { note.textContent = grade(true); mistaken.remove(); });
       foot.replaceChildren(next, ...(r.ok ? [] : [mistaken]));
@@ -77,8 +84,20 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       if (busy) return;
       answer(w, "Bạn có nhớ chữ này không?");
       note.textContent = "";
+      if (graded) return foot.replaceChildren(next);
       foot.replaceChildren(btn("Chưa nhớ", () => self(false)), btn("Nhớ rồi", () => self(true)));
     });
+    function rewrite() {
+      if (busy) return false;
+      if (!graded) grade(false); // đã xem đáp án rồi mới viết: tính là chưa nhớ
+      board.unlock();
+      board.boxes.forEach(b => b.classList.remove("ok", "bad"));
+      result.hidden = true;
+      note.textContent = "";
+      foot.replaceChildren(check, reveal, next);
+      next.className = "soft";
+      return true;
+    }
     const skip = btn("Bỏ qua", () => { if (!busy) card(); });
     const hint = btn("Gợi ý pinyin", () => hint.replaceWith(el("span", { className: "py", textContent: w[1] })));
     foot.append(check, reveal, skip);

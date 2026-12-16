@@ -5,7 +5,8 @@ export const el = (tag, props = {}, ...kids) => { const e = Object.assign(docume
 export const btn = (text, onclick, className = "soft") => el("button", { type: "button", className, textContent: text, onclick });
 
 // n ô trống. Không in mờ chữ mẫu: người học phải tự nhớ chứ không tô theo.
-export function createBoard(n) {
+// onRewrite: gọi khi bấm Viết lại lúc ô đang khóa; trả về true thì xóa nét và cho viết tiếp.
+export function createBoard(n, onRewrite = () => false) {
   let strokes = [], locked = false;
   const canvases = [], boxes = [], pads = el("div", { className: "pads" });
 
@@ -45,14 +46,14 @@ export function createBoard(n) {
     strokes = strokes.filter(s => s.canvas !== canvas);
   }
   for (let i = 0; i < n; i++) add();
+  const undo = btn("Xóa nét cuối", () => { strokes.pop(); redraw(); });
+  const clear = btn("Viết lại", () => { if (locked && !onRewrite()) return; strokes = []; redraw(); });
 
   return {
     boxes, pads, add, drop,
-    tools: el("div", { className: "write-tools" },
-      btn("Xóa nét cuối", () => { if (!locked) { strokes.pop(); redraw(); } }),
-      btn("Viết lại", () => { if (!locked) { strokes = []; redraw(); } })),
-    lock() { locked = true; },
-    unlock() { locked = false; },
+    tools: el("div", { className: "write-tools" }, undo, clear),
+    lock() { locked = undo.disabled = true; },
+    unlock() { locked = undo.disabled = false; },
     missing: () => canvases.some(c => !strokes.some(s => s.canvas === c)), // còn ô chưa viết
     // Ghép các ô thành một ảnh, không có đường kẻ chéo để AI không nhầm thành nét chữ.
     picture() {
