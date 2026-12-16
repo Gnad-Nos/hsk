@@ -1,18 +1,12 @@
-// Luyện viết: xem nghĩa tiếng Việt, vẽ chữ Hán vào ô, AI đọc chữ rồi web tự so với đáp án.
+// Luyện viết: xem nghĩa tiếng Việt, vẽ chữ Hán vào ô, AI đọc chữ rồi web tự so với đáp án. Lịch nhắc lại nằm ở srs.js.
 import { callAI } from "./account.js";
-import { shuffle } from "./quiz.js";
+import { buildSession, cardValue, daysLeft, gradeCard, nextReview, parseCard, srKey, whenText } from "./srs.js";
 
 const SIZE = 320, INK = 15; // cạnh ô và độ dày nét, tính theo điểm ảnh của canvas
 const chars = s => s.match(/\p{Script=Han}/gu) ?? [];
 
 // Nghĩa để hỏi: bỏ phần trong ngoặc có chữ Hán vì phần đó lộ đáp án.
 export const promptOf = w => w[3].replace(/\s*\([^)]*\p{Script=Han}[^)]*\)/gu, "");
-// Từ của bài này trước, rồi ôn vài từ của các bài đã học.
-export function writingDeck(lessons, L, review = 5) {
-  const own = new Set(L.words.map(w => w[0])), old = new Map();
-  for (const x of lessons.slice(0, lessons.indexOf(L))) for (const w of x.words) if (!own.has(w[0])) old.set(w[0], { w, from: x.n });
-  return [...shuffle(L.words).map(w => ({ w, from: L.n })), ...shuffle([...old.values()]).slice(0, review)];
-}
 // So chữ AI đọc được với đáp án; từ khác có cùng nghĩa (星期日 và 星期天) cũng tính là đúng.
 export function checkWriting(w, read, words) {
   const got = [...read.replace(/\s/g, "")].join("");
@@ -21,11 +15,13 @@ export function checkWriting(w, read, words) {
   return { ok: hit[0] === got, word: hit, marks: want.map((c, i) => seen.length === want.length && seen[i] === c), read: chars(got).length ? got : "" };
 }
 
-export function startWriting(root, { lessons, lesson, speak }) {
-  const words = lessons.flatMap(x => x.words);
-  let cards, at, right, strokes, pads, busy;
+// lessons: các bài được ôn; lesson: bài đang học (null = trang Ôn tập, chỉ có từ đến hạn); store: nơi lưu lịch.
+export function startWriting(root, { level, lessons, lesson, store, speak }) {
+  const words = lessons.flatMap(x => x.words), get = k => store.get(k);
+  let queue, done, strokes, pads, busy;
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const btn = (text, onclick, className = "soft") => el("button", { type: "button", className, textContent: text, onclick });
+  const save = (w, card) => store.set(srKey(level, w[0]), cardValue(card));
 
   function redraw() {
     for (const p of pads) p.getContext("2d").clearRect(0, 0, SIZE, SIZE);
@@ -37,7 +33,7 @@ export function startWriting(root, { lessons, lesson, speak }) {
     g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
   }
   function makePad(i) {
-    const pad = el("canvas", { width: SIZE, height: SIZE, className: "pad" });
+    const pad = el("canvas", { width: SIZE, height: SIZE });
     pad.setAttribute("role", "img");
     pad.setAttribute("aria-label", `Ô viết chữ thứ ${i + 1}`);
     let now = null;
@@ -64,56 +60,94 @@ export function startWriting(root, { lessons, lesson, speak }) {
     pads.forEach((p, i) => { const x = gap + i * (SIZE + gap); g.strokeRect(x, gap, SIZE, SIZE); g.drawImage(p, x, gap); });
     return c.toDataURL("image/jpeg", .9);
   }
+  function playBtn(hz) {
+    return el("button", { type: "button", className: "play", ariaLabel: `Nghe ${hz}`, innerHTML: '<svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg>', onclick: () => speak(hz) });
+  }
+  // Hỏi lại từ này sau vài từ nữa.
+  const again = item => queue.splice(Math.min(3, queue.length), 0, { w: item.w, from: item.from, retry: true });
 
   function card() {
-    if (at >= cards.length) return finish();
-    const { w, from } = cards[at], n = chars(w[0]).length;
-    strokes = []; pads = chars(w[0]).map((_, i) => makePad(i)); busy = false;
-    let scored = false;
-    const note = el("p", { className: "write-note" }), result = el("div", { className: "write-result", hidden: true });
+    const item = queue.shift();
+    if (!item) return finish();
+    const { w, from, copy } = item, hz = chars(w[0]), n = hz.length;
+    const before = parseCard(get(srKey(level, w[0]))); // lịch trước lần này, để sửa lại khi AI đọc nhầm
+    strokes = []; pads = hz.map((_, i) => makePad(i)); busy = false;
+    const boxes = pads.map((p, i) => el("div", { className: "pad" }, ...(copy ? [el("span", { className: "ghost", lang: "zh", textContent: hz[i], ariaHidden: "true" })] : []), p));
+    const note = el("p", { className: "write-note" }), result = el("div", { className: "write-result", hidden: true }), foot = el("div", { className: "write-foot" });
     note.setAttribute("role", "status");
-    const check = btn("Kiểm tra", submit, "btn ai-only"), next = btn("Bỏ qua", () => { at++; card(); });
-    const hint = btn("Gợi ý pinyin", () => { hint.replaceWith(el("span", { className: "py", textContent: w[1] })); });
-    const reset = () => { strokes = []; redraw(); pads.forEach(p => { delete p.dataset.done; p.classList.remove("ok", "bad"); }); result.hidden = true; note.textContent = ""; check.disabled = check.hidden = false; next.className = "soft"; };
+    const next = btn("Từ tiếp theo", card, "btn");
+    const undo = btn("Xóa nét cuối", () => { if (!busy && !pads[0].dataset.done) { strokes.pop(); redraw(); } });
+    const clear = btn("Viết lại", () => { if (!busy && !pads[0].dataset.done) { strokes = []; redraw(); } });
 
+    // Ghi lịch mới rồi báo khi nào gặp lại. retried: từ này đã được xếp hỏi lại trong lượt này chưa.
+    let retried = false;
+    function grade(ok) {
+      const c = gradeCard(before, ok, Date.now());
+      save(w, c);
+      if (ok) { done.add(w[0]); queue = queue.filter(x => x.w[0] !== w[0]); }
+      else { done.delete(w[0]); if (!retried) again(item); retried = true; }
+      return whenText(daysLeft(c, Date.now()));
+    }
     function answer(word, text, cls = "") {
-      const play = el("button", { type: "button", className: "play", ariaLabel: `Nghe ${word[0]}`, innerHTML: '<svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg>', onclick: () => speak(word[0]) });
+      pads.forEach(p => { p.dataset.done = 1; });
       result.replaceChildren(el("p", { className: `verdict ${cls}`, textContent: text }),
-        el("div", { className: "model" }, el("div", { className: "hanzi", lang: "zh" }, ...chars(word[0]).map(c => el("span", { className: "tile", textContent: c }))), el("span", { className: "py", textContent: word[1] }), play));
+        el("div", { className: "model" }, el("div", { className: "hanzi", lang: "zh" }, ...chars(word[0]).map(c => el("span", { className: "tile", textContent: c }))), el("span", { className: "py", textContent: word[1] }), playBtn(word[0])));
       result.hidden = false;
-      next.textContent = "Từ tiếp theo";
-      next.className = "btn";
+    }
+    function verdict(r, left) {
+      boxes.forEach((b, i) => b.classList.add(r.marks[i] ? "ok" : "bad"));
+      answer(r.word, r.ok ? "Đúng rồi!" : r.read ? `Chưa đúng. AI đọc ra: ${r.read}` : "AI không đọc được chữ này. Hãy so với chữ mẫu.", r.ok ? "good" : "wrong");
+      note.textContent = `${grade(r.ok)} Còn ${left} lượt AI hôm nay.`;
+      const mistaken = btn("AI đọc nhầm, tôi viết đúng", () => { note.textContent = grade(true); mistaken.remove(); });
+      foot.replaceChildren(next, ...(r.ok ? [] : [mistaken]));
     }
     async function submit() {
       if (busy) return;
       if (pads.some(p => !strokes.some(s => s.pad === p))) { note.textContent = n > 1 ? `Từ này có ${n} chữ, hãy viết đủ các ô.` : "Bạn chưa viết chữ nào."; return; }
       busy = check.disabled = true;
       note.textContent = "AI đang đọc chữ của bạn…";
-      const mine = cards[at], res = await callAI({ drawing: picture(), count: n });
-      if (cards[at] !== mine || !root.isConnected) return; // đã sang từ khác trong lúc chờ
-      busy = false;
-      if (res.error) { check.disabled = false; note.textContent = `${res.error} Bạn vẫn có thể bấm Xem đáp án để tự so.`; return; }
-      const r = checkWriting(w, res.text, words);
-      check.hidden = true;
-      pads.forEach((p, i) => { p.dataset.done = 1; p.classList.add(r.marks[i] ? "ok" : "bad"); });
-      if (r.ok && !scored) right++;
-      scored = true; // đã thấy đáp án rồi thì viết lại không cộng điểm
-      answer(r.word, r.ok ? "Đúng rồi!" : r.read ? `Chưa đúng. AI đọc ra: ${r.read}` : "AI không đọc được chữ này. Hãy so với chữ mẫu.", r.ok ? "good" : "wrong");
-      note.textContent = `Còn ${res.left} lượt AI hôm nay. AI có thể đọc nhầm.`;
+      const res = await callAI({ drawing: picture(), count: n });
+      if (!foot.isConnected) return; // đã sang từ khác trong lúc chờ
+      busy = check.disabled = false;
+      if (res.error) note.textContent = `${res.error} Bạn vẫn có thể bấm Xem đáp án để tự chấm.`;
+      else verdict(checkWriting(w, res.text, words), res.left);
     }
+    const self = ok => { note.textContent = grade(ok); foot.replaceChildren(next); };
+    const check = btn("Kiểm tra", submit, "btn ai-only");
+    const reveal = btn("Xem đáp án", () => {
+      if (busy) return;
+      answer(w, "Bạn có nhớ chữ này không?");
+      note.textContent = "";
+      foot.replaceChildren(btn("Chưa nhớ", () => self(false)), btn("Nhớ rồi", () => self(true)));
+    });
+    const skip = btn("Bỏ qua", () => { if (!busy) card(); });
+    const hint = btn("Gợi ý pinyin", () => hint.replaceWith(el("span", { className: "py", textContent: w[1] })));
+    if (copy) foot.append(btn("Tiếp", () => { again(item); card(); }, "btn"));
+    else foot.append(check, reveal, skip);
 
     root.replaceChildren(el("section", { className: "card write" },
-      el("div", { className: "write-top" }, el("span", { textContent: `Từ ${at + 1}/${cards.length}` }), el("span", { textContent: `${from === lesson.n ? "" : `Ôn bài ${from} · `}Đúng ${right}` })),
+      el("div", { className: "write-top" }, el("span", { textContent: `${copy ? "Từ mới" : item.retry ? "Viết lại từ trí nhớ" : "Ôn lại"}${from === lesson?.n ? "" : ` · Bài ${from}`}` }), el("span", { textContent: `Còn ${new Set([w[0], ...queue.map(x => x.w[0])]).size} từ` })),
       el("h2", { textContent: promptOf(w) }),
-      el("div", { className: "write-hint" }, el("span", { textContent: `${n} chữ` }), hint),
-      el("div", { className: "pads" }, ...pads),
-      el("div", { className: "write-tools" }, btn("Xóa nét cuối", () => { if (!busy && !pads[0].dataset.done) { strokes.pop(); redraw(); } }), btn("Viết lại", () => { if (!busy) reset(); })),
-      note, result,
-      el("div", { className: "write-foot" }, check, btn("Xem đáp án", () => { if (!busy) { scored = true; answer(w, "Đáp án"); } }), next)));
+      el("div", { className: "write-hint" }, ...(copy ? [el("span", { className: "py", textContent: w[1] }), playBtn(w[0]), el("span", { textContent: "Viết theo chữ mờ, lát nữa web sẽ hỏi lại." })] : [el("span", { textContent: `${n} chữ` }), hint])),
+      el("div", { className: "pads" }, ...boxes),
+      el("div", { className: "write-tools" }, undo, clear), note, result, foot));
   }
+
   function finish() {
-    root.replaceChildren(el("section", { className: "card write" }, el("h2", { textContent: "Xong rồi!" }), el("p", { textContent: `AI chấm đúng ${right}/${cards.length} từ.` }), el("div", { className: "write-foot" }, btn("Luyện lại", begin, "btn"))));
+    const now = Date.now(), own = lesson ? buildSession({ level, lessons, lesson, get, now }) : [], fresh = own.filter(x => x.copy).length, due = buildSession({ level, lessons, lesson: null, get, now }).length;
+    const plan = nextReview(level, lessons, get, now);
+    const when = !plan ? "Chưa có từ nào trong lịch ôn. Học từ mới ở tab Luyện viết của mỗi bài trước đã."
+      : plan.days ? `Lần ôn tới: ${plan.days === 1 ? "ngày mai" : `${plan.days} ngày nữa`}, ${plan.count} từ.` : "";
+    root.replaceChildren(el("section", { className: "card write" },
+      el("h2", { textContent: done.size ? `Đã nhớ ${done.size} từ` : due || fresh ? "Tạm dừng ở đây" : "Chưa có từ nào đến hạn" }), el("p", { textContent: due ? `Còn ${due} từ đến hạn hôm nay.` : when }),
+      el("div", { className: "write-foot" },
+        ...(due ? [btn("Ôn tiếp", () => begin(), "btn")] : fresh ? [btn(`Học ${fresh} từ mới`, () => begin(), "btn")] : []),
+        ...(lesson && !fresh ? [btn("Ôn trước cả bài", () => begin(true))] : []))));
   }
-  function begin() { cards = writingDeck(lessons, lesson); at = right = 0; card(); }
+  function begin(all = false) {
+    queue = buildSession({ level, lessons, lesson, get, now: Date.now(), all });
+    done = new Set();
+    card();
+  }
   begin();
 }

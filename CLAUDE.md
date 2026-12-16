@@ -28,7 +28,8 @@ HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang 
 | Danh sách cấp HSK | `levels.js` | Có hướng dẫn thêm HSK 2 |
 | Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase + Google |
 | Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện |
-| Luyện viết (vẽ chữ Hán) | `write.js` | Không chấm thứ tự nét |
+| Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
+| Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
 | Thu nhỏ ảnh (chat, ảnh đại diện) | `image.js` | |
 | Trang quyền riêng tư | `quyen-rieng-tu.html` | |
@@ -72,6 +73,9 @@ Lưu ý khi soạn:
 - Lệnh của Supabase (`.insert()`, `.delete()`) không có `.catch()`: dùng `await` rồi xem `error`.
 - `document` có sẵn một trình nghe `submit` cho ô mời người, chỉ nhận form `#invite`. Form mới thì tự xử lý riêng.
 - Đo tràn ngang ở điện thoại bằng `document.documentElement.clientWidth`, đừng dùng `innerWidth`.
+
+## Giới hạn cần nhớ
+- Mỗi từ đã học viết tốn một dòng trong bảng `progress`. Supabase trả tối đa 1000 dòng mỗi lần đọc, nên khi tổng từ và bài tập gần 1000 (thêm HSK 2, 3) thì `resume()` phải đọc theo trang.
 
 ## Chưa làm, chưa chắc
 - Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { LEVELS } from "./levels.js";
 import { merge } from "./account.js";
 import { recent } from "./chat.js";
-import { checkWriting, promptOf, writingDeck } from "./write.js";
+import { checkWriting, promptOf } from "./write.js";
+import { DAYS, buildSession, cardValue, daysLeft, dueCount, gradeCard, isDue, nextReview, parseCard, srKey } from "./srs.js";
 import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
@@ -58,6 +59,8 @@ test("gộp điểm máy này với tài khoản: không bao giờ làm mất đ
   assert.deepEqual(toLocal, [row("hsk1:bai1:0", "10"), row("hsk:last", "hsk1/bai4"), row("hsk1:bai1:2", "4")]);
   assert.deepEqual(toRemote, [row("hsk1:bai1:1", "2")]);
   assert.deepEqual(merge([row("hsk:speed", "1.25")], [row("hsk:speed", "0.75")]), { toLocal: [row("hsk:speed", "0.75")], toRemote: [] }); // cài đặt không lấy số lớn hơn
+  assert.deepEqual(merge([row("hsk1:sr:624b", "300:1")], [row("hsk1:sr:624b", "200:5")]).toRemote, [row("hsk1:sr:624b", "300:1")]); // lần ôn mới hơn thắng, dù bậc thấp hơn
+  assert.deepEqual(merge([row("hsk1:sr:624b", "200:5")], [row("hsk1:sr:624b", "300:0")]).toLocal, [row("hsk1:sr:624b", "300:0")]);
 });
 
 test("chat: chỉ gửi phần cuối và ảnh mới nhất, câu hỏi hiện tại luôn còn", () => {
@@ -94,13 +97,44 @@ test("đề thi thử tự có câu của mọi bài, bài mới phải có luy�
   }
 });
 
-test("luyện viết: câu hỏi không lộ chữ Hán, đủ từ của bài, chỉ ôn bài đã học", () => {
-  for (const v of LEVELS) for (const L of v.lessons) {
-    const deck = writingDeck(v.lessons, L);
-    assert.deepEqual(new Set(deck.slice(0, L.words.length).map(c => c.w[0])), new Set(L.words.map(w => w[0])));
-    assert.ok(deck.slice(L.words.length).every(c => c.from < L.n));
-    for (const { w } of deck) assert.ok(promptOf(w) && !/\p{Script=Han}/u.test(promptOf(w)), w[0]);
+test("luyện viết: câu hỏi không lộ chữ Hán", () => {
+  for (const v of LEVELS) for (const L of v.lessons) for (const w of L.words) assert.ok(promptOf(w) && !/\p{Script=Han}/u.test(promptOf(w)), w[0]);
+});
+
+test("lịch ôn: nhớ thì giãn dần, quên thì về đầu, ôn sớm không đổi lịch", () => {
+  const at = (d, h = 20) => new Date(2026, 11, 16 + d, h).getTime();
+  let c = null, d = 0;
+  for (const gap of DAYS.slice(1)) {
+    c = gradeCard(c, true, at(d));
+    assert.equal(daysLeft(c, at(d)), gap);
+    assert.equal(isDue(c, at(d + gap - 1)), false);
+    assert.equal(isDue(c, at(d + gap, 7)), true); // tối học, sáng ngày đến hạn đã ôn được
+    assert.deepEqual(gradeCard(c, true, at(d + gap - 1)), c);
+    d += gap;
   }
+  assert.equal(gradeCard(c, true, at(d)).box, DAYS.length - 1);
+  const lost = gradeCard(c, false, at(d));
+  assert.equal(lost.box, 0);
+  assert.ok(isDue(lost, at(d)));
+  assert.equal(daysLeft(gradeCard(lost, true, at(d)), at(d)), 1);
+  assert.equal(isDue(gradeCard(null, true, at(0, 23)), at(1, 2)), false); // 2 giờ sáng vẫn là đêm hôm trước
+  assert.deepEqual(parseCard(cardValue(c)), c);
+  for (const bad of [null, "", "x", "5", "1:9", "9"]) assert.equal(parseCard(bad), null);
+});
+
+test("lượt học: từ đến hạn trước, rồi 5 từ mới của bài, không trùng từ, khóa lưu được", () => {
+  const v = LEVELS[0], L = v.lessons[5], now = new Date(2026, 11, 20, 12).getTime(), db = new Map(), get = k => db.get(k) ?? null;
+  const put = (hz, days, box) => db.set(srKey(v.id, hz), cardValue({ last: now - days * 864e5, box }));
+  const open = o => buildSession({ level: v.id, lessons: v.lessons, lesson: L, get, now, ...o });
+  assert.deepEqual(open().map(x => [x.w[0], x.copy]), L.words.slice(0, 5).map(w => [w[0], true]));
+  put("你", 1, 1); put("好", 9, 2); put("手机", 1, 2);
+  const s = open();
+  assert.deepEqual(s.map(x => x.w[0]), ["好", "你", ...L.words.slice(1, 6).map(w => w[0])]);
+  assert.equal(dueCount(v.id, v.lessons, get, now), 2);
+  assert.deepEqual(nextReview(v.id, [L], get, now), { days: 2, count: 1 });
+  assert.deepEqual(open({ lesson: null }).map(x => x.w[0]), ["好", "你"]);
+  assert.equal(open({ all: true }).length, L.words.length);
+  for (const x of LEVELS) for (const y of x.lessons) for (const w of y.words) assert.match(srKey(x.id, w[0]), /^hsk[a-z0-9:-]{1,40}$/);
 });
 
 test("chấm chữ viết", () => {

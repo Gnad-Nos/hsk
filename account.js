@@ -20,10 +20,10 @@ const localRows = () => {
 };
 const push = async rows => !rows.length || !(await sb.from("progress").upsert(rows)).error;
 
-// Gộp hai bên: điểm lấy số cao hơn; bài đang học dở và cài đặt (hsk:…) lấy theo tài khoản.
+// Gộp hai bên: điểm lấy số cao hơn; bài đang học dở và cài đặt (hsk:…) lấy theo tài khoản; lịch ôn chữ (:sr:) lấy lần ôn mới hơn.
 export function merge(local, remote) {
   const L = new Map(local.map(r => [r.key, r.value])), R = new Map(remote.map(r => [r.key, r.value]));
-  const pick = k => !L.has(k) ? R.get(k) : !R.has(k) ? L.get(k) : k.startsWith("hsk:") ? R.get(k) : +L.get(k) > +R.get(k) ? L.get(k) : R.get(k);
+  const pick = k => !L.has(k) ? R.get(k) : !R.has(k) ? L.get(k) : k.startsWith("hsk:") ? R.get(k) : k.includes(":sr:") ? (parseInt(L.get(k)) > parseInt(R.get(k)) ? L.get(k) : R.get(k)) : +L.get(k) > +R.get(k) ? L.get(k) : R.get(k);
   const all = [...new Set([...L.keys(), ...R.keys()])].map(key => ({ key, value: pick(key) }));
   return { toLocal: all.filter(r => L.get(r.key) !== r.value), toRemote: all.filter(r => R.get(r.key) !== r.value) };
 }
