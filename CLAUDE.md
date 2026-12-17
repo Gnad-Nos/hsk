@@ -1,6 +1,6 @@
 # Học tiếng Trung HSK: ghi chú để làm tiếp
 
-Web học tiếng Trung cho người Việt: https://gnad-nos.github.io/hsk (repo `Gnad-Nos/hsk`). Cập nhật 16/12/2026.
+Web học tiếng Trung cho người Việt: https://gnad-nos.github.io/hsk (repo `Gnad-Nos/hsk`). Cập nhật 17/12/2026.
 Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ngắn, không dùng từ chuyên môn khi không cần.
 
 **Repo này công khai.** Không ghi vào đây email của ai, khóa bí mật, hay nội dung chép nguyên văn từ sách.
@@ -128,6 +128,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 
 ## Chưa làm, chưa chắc
 - **Để sau, chủ dự án đã hoãn ngày 16/12/2026:** chuyển `supabase/` và file này sang repo riêng tư, rồi viết lại lịch sử repo công khai và xóa nhánh `dang-nhap`. Làm khi họ yêu cầu; sao lưu đầy đủ trước.
+- **Để sau, chủ dự án đã hoãn ngày 17/12/2026:** Luyện viết chưa bắt được chữ chỉ thiếu một nét nhỏ (我 thiếu dấu chấm vẫn được chấm đúng). Cách đã đề xuất: so số nét đã vẽ với số nét chuẩn, chỉ nhắc chứ không chấm sai, vì có người viết liền hai nét.
 - Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
 - Chưa tự thử được trên điện thoại thật: khung Hỏi AI, viết bằng ngón tay, tải ảnh đại diện mới thử ở khổ giả lập. Đã có một góp ý từ người dùng điện thoại (nét to quá), đã thêm cỡ nét.
 - Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt.
