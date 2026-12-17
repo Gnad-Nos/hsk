@@ -3,7 +3,7 @@ import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvat
 import { startMyWords } from "./mywords.js";
 import { toJpeg } from "./image.js";
 import { initChat } from "./chat.js";
-import { startWriting } from "./write.js";
+import { startWriting, paintCheck } from "./write.js";
 import { dueCount } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
@@ -118,6 +118,7 @@ const due = () => dueCount("", reviewed(), store.get, Date.now());
 // Thanh trên cùng: Ôn tập, Từ của tôi (chỉ user) và ô chọn bài trên điện thoại.
 function paintTop({ v, L, full, review, mine } = route()) {
   paintTheme(); // đăng nhập xong thì theo lựa chọn đã lưu của tài khoản
+  paintCheck();
   const n = me() ? due() : 0;
   $("due-badge").hidden = !n;
   $("due-badge").textContent = n;

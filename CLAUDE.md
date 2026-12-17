@@ -79,7 +79,7 @@ Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người 
 |---|---|---|
 | Từ vựng, luyện đọc, bài tập, luyện đề, thi thử | Có, điểm lưu trên máy | Có, điểm lưu theo tài khoản |
 | Đổi giao diện sáng, tối | Có | Có, đi theo tài khoản |
-| Luyện viết trong bài | Có, tự chấm, lịch ôn lưu trên máy; nút Kiểm tra thì mời đăng nhập | Có, AI chấm |
+| Luyện viết trong bài | Có, tự chấm, lịch ôn lưu trên máy; nút Kiểm tra bị khóa, có tooltip báo cần đăng nhập | Có, AI chấm |
 | Ôn tập, Từ của tôi | **Không** | Có |
 | AI giải thích, Hỏi AI | Không | Có |
 | Hồ sơ, Cài đặt | Không | Có |

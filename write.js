@@ -1,5 +1,5 @@
 // Luyện viết: xem nghĩa tiếng Việt, vẽ chữ Hán vào ô, AI đọc chữ rồi web tự so với đáp án. Lịch nhắc lại nằm ở srs.js.
-import { callAI, me } from "./account.js";
+import { callAI, me, checkingLogin } from "./account.js";
 import { btn, createBoard, el } from "./board.js";
 import { buildSession, cardValue, daysLeft, gradeCard, nextReview, parseCard, srKey, whenText } from "./srs.js";
 
@@ -17,6 +17,13 @@ export function checkWriting(w, read, words) {
 
 export const playBtn = (hz, speak) => el("button", { type: "button", className: "play", ariaLabel: `Nghe ${hz}`, innerHTML: '<svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg>', onclick: () => speak(hz) });
 export const modelRow = (hz, py, speak) => el("div", { className: "model" }, el("div", { className: "hanzi", lang: "zh" }, ...chars(hz).map(c => el("span", { className: "tile", textContent: c }))), el("span", { className: "py", textContent: py }), playBtn(hz, speak));
+
+// Nút Kiểm tra chỉ user bấm được. app.js gọi lại khi biết là guest hay user, nên nét đang vẽ không mất.
+export function paintCheck(b = document.querySelector("[data-tip]")) {
+  if (!b) return;
+  b.setAttribute("aria-disabled", !me()); // không dùng disabled: nút disabled không nhận focus nên bàn phím không xem được tooltip
+  b.dataset.tip = checkingLogin() ? "Đang tải…" : "Chức năng này cần đăng nhập";
+}
 
 // lessons: các bài được ôn; lesson: bài đang học (null = trang Ôn tập, chỉ có từ đến hạn); store: nơi lưu lịch.
 export function startWriting(root, { level, lessons, lesson, store, speak }) {
@@ -66,8 +73,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       foot.replaceChildren(next, ...(r.ok ? [] : [mistaken]));
     }
     async function submit() {
-      if (busy) return;
-      if (!me()) return note.replaceChildren("Đăng nhập để AI chấm chữ. Chưa đăng nhập thì bấm Xem đáp án để tự chấm. ", loginBtn());
+      if (busy || !me()) return;
       if (board.missing()) { note.textContent = n > 1 ? `Từ này có ${n} chữ, hãy viết đủ các ô.` : "Bạn chưa viết chữ nào."; return; }
       busy = check.disabled = true;
       board.lock();
@@ -79,9 +85,9 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       board.unlock();
       note.textContent = `${res.error} Bạn vẫn có thể bấm Xem đáp án để tự chấm.`;
     }
-    const loginBtn = () => { const b = btn("Đăng nhập", null); b.dataset.login = ""; return b; }; // app.js xử lý data-login
     const self = ok => { note.textContent = grade(ok); foot.replaceChildren(next); };
     const check = btn("Kiểm tra", submit, "btn");
+    paintCheck(check);
     const reveal = btn("Xem đáp án", () => {
       if (busy) return;
       answer(w, graded ? "Đáp án" : "Bạn có nhớ chữ này không?");
@@ -97,6 +103,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       board.boxes.forEach(b => b.classList.remove("ok", "bad"));
       result.hidden = true;
       note.textContent = "";
+      paintCheck(check);
       foot.replaceChildren(check, reveal, next);
       next.className = "soft";
       return true;

@@ -230,7 +230,9 @@ body:not(.signed-in) .user-only { display: none; }
 .soft { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 600; }
 .write-foot .soft { min-height: 48px; }
 .write-note { color: var(--muted); }
-.write-note .soft { display: block; margin-top: 8px; }
+[data-tip][aria-disabled="true"] { position: relative; background: var(--off); color: var(--muted); cursor: not-allowed; }
+[data-tip][aria-disabled="true"]:is(:hover, :focus-visible)::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5;
+  padding: 8px 12px; border-radius: 10px; background: var(--ink); color: var(--card); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; }
 .write-note:not(:empty) { margin-top: 10px; }
 .lesson-head h1.plain { font-size: 36px; font-weight: 750; letter-spacing: -.015em; }
 .write label, .field-name { display: block; margin: 14px 0 8px; font-weight: 650; }
