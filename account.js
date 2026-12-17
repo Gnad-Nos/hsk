@@ -142,9 +142,10 @@ export const myWords = {
 
 // Danh sách người được đăng nhập. Không phải chủ web thì máy chủ trả về rỗng hoặc từ chối.
 export const people = {
-  list: () => sb.from("invited").select("email,owner").order("owner", { ascending: false }).order("email"),
+  list: () => sb.from("invited").select("email,owner,ai_limit").order("owner", { ascending: false }).order("email"),
   add: email => sb.from("invited").insert({ email }),
   remove: email => sb.from("invited").delete().eq("email", email),
+  setLimit: (email, ai_limit) => sb.from("invited").update({ ai_limit }).eq("email", email).select("email").single(), // single: không có dòng nào được sửa thì báo lỗi
 };
 
 // Gọi AI: trả về { text, left } hoặc { error: câu báo lỗi cho người học }.

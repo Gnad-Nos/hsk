@@ -135,6 +135,12 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .people { border-top: 1px solid var(--line); }
 .people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 0; overflow-wrap: anywhere; }
 .people li + li { border-top: 1px solid var(--line); }
+#people li { flex-wrap: wrap; gap: 8px 12px; } /* chỉ danh sách người học, không đụng Từ của tôi */
+#people li > span:first-child { flex: 1 1 220px; min-width: 0; }
+.limit { display: flex; align-items: center; gap: 8px; }
+.limit label { color: var(--muted); font-size: 14px; }
+.limit input { width: 76px; min-height: 44px; margin-left: 6px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+.people .limit button { color: var(--ink); }
 .people .tag { flex: none; }
 .people button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--bad); font-weight: 600; }
 
@@ -400,6 +406,11 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .write { padding: 16px 14px; }
   .pads:has(.pad:nth-child(2)) .pad { flex: 0 0 calc(50% - 5px); min-width: 0; }
   .pens { flex: 1 1 100%; }
+  #people li > span:first-child { flex-basis: 0; }
+  #people .limit { order: 1; flex: 1 1 100%; }
+  .limit label { flex: 1; white-space: nowrap; }
+  .limit input { width: 64px; }
+  .people .limit button { padding: 0 12px; }
   .pens button { flex: 1; }
   .write-foot .btn { width: 100%; }
   .write-foot .soft, .write-tools .soft { flex: 1 1 40%; padding: 0 8px; }

@@ -51,7 +51,7 @@ Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp l�
 | `progress`, khóa `hsk:last`, `hsk:speed`, `hsk:pen`, `hsk:theme` | Bài đang học, tốc độ đọc, cỡ nét, giao diện | Lấy theo tài khoản |
 | `my_words` | Từ user tự thêm | |
 | `profiles` | Ảnh đại diện | |
-| `invited` | Ai được mời, ai là chủ web (`owner`) | |
+| `invited` | Ai được mời, ai là chủ web (`owner`), số lượt AI mỗi ngày (`ai_limit`) | |
 | `ai_usage` | Số lượt AI mỗi ngày | |
 
 Đăng xuất thì xóa dữ liệu trên máy sau khi đã lưu lên tài khoản, trừ `hsk:theme`. Khóa mới phải bắt đầu bằng `hsk`, giá trị tối đa 40 ký tự (luật trong `supabase/schema.sql`).
@@ -100,7 +100,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Ai có Gmail cũng qua được màn hình Google (ứng dụng "HSK web" đã In production), nhưng không có trong danh sách thì web đăng xuất ngay.
 - Quyền do Supabase kiểm tra (`supabase/schema.sql`), không dựa vào code trên trình duyệt.
 - AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm bốn việc: giải thích câu sai, trò chuyện, đọc chữ viết tay, tra từ tự thêm (đọc chữ trước, rồi mới so với nghĩa; gọi AI hai lần nhưng tính một lượt).
-- Giới hạn chung: **60 lượt mỗi người, 300 lượt cả web mỗi ngày** (giờ Việt Nam), trong `take_ai_turn()`. Tốn tối đa khoảng 1 USD mỗi ngày. Đổi giới hạn thì hỏi chủ dự án trước.
+- Giới hạn: mỗi người theo `invited.ai_limit` (mặc định 60, chủ web sửa từng người trong Quản lý người học, 0 là tắt AI), **cả web 300 lượt mỗi ngày** (giờ Việt Nam) trong `take_ai_turn()`. Tốn tối đa khoảng 1 USD mỗi ngày. Đổi trần cả web thì hỏi chủ dự án trước.
 - Luyện viết không cho AI biết đáp án, vì biết trước thì nó dễ gật bừa. Web tự so chữ AI đọc được với đáp án.
 - Phần user nhìn thấy (giao diện, trang quyền riêng tư, câu trả lời của AI) không nêu tên nhà cung cấp AI; chỉ nói là dịch vụ AI của bên thứ ba.
 - Khóa DeepSeek nằm trong Supabase Secrets và do chủ dự án tự dán. Không bao giờ hỏi xin, đọc hay ghi khóa này ra.

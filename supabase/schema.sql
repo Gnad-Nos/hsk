@@ -4,7 +4,8 @@
 
 create table public.invited (
   email text primary key check (email = lower(trim(email))),
-  owner boolean not null default false
+  owner boolean not null default false,
+  ai_limit int not null default 60 check (ai_limit between 0 and 300) -- số lượt AI mỗi ngày của người này
 );
 
 create table public.progress (
@@ -32,13 +33,14 @@ language sql stable security definer set search_path = '' as $$
   );
 $$;
 
--- Danh sách mời: chỉ chủ web xem, thêm và xóa được từ web. Cột owner chỉ sửa được trong trang Supabase,
+-- Danh sách mời: chỉ chủ web xem, thêm, xóa và sửa số lượt AI được từ web. Cột owner chỉ sửa được trong trang Supabase,
 -- nên không ai tự phong mình hay người khác làm chủ web, và chủ web không lỡ tay tự xóa mình.
 alter table public.invited enable row level security;
 revoke all on public.invited from anon, authenticated;
-grant select, insert (email), delete on public.invited to authenticated;
+grant select, insert (email), update (ai_limit), delete on public.invited to authenticated;
 create policy "chu web xem"  on public.invited for select to authenticated using ((select public.is_owner()));
 create policy "chu web them" on public.invited for insert to authenticated with check ((select public.is_owner()) and not owner);
+create policy "chu web sua luot" on public.invited for update to authenticated using ((select public.is_owner())) with check ((select public.is_owner()));
 create policy "chu web xoa"  on public.invited for delete to authenticated using ((select public.is_owner()) and not owner);
 
 -- Tiến độ: chỉ người được mời, và chỉ dòng của chính mình.
@@ -54,7 +56,7 @@ grant execute on function public.is_invited() to authenticated;
 revoke all on function public.is_owner() from public, anon;
 grant execute on function public.is_owner() to authenticated;
 
--- Lượt dùng AI: 60 lượt mỗi người mỗi ngày, 300 lượt mỗi ngày cho cả web (giờ Việt Nam).
+-- Lượt dùng AI: mỗi người theo invited.ai_limit (mặc định 60), cả web 300 lượt mỗi ngày (giờ Việt Nam).
 create table public.ai_usage (
   user_id uuid not null references auth.users (id) on delete cascade,
   day     date not null,
@@ -68,12 +70,14 @@ revoke all on public.ai_usage from anon, authenticated;
 create function public.take_ai_turn() returns int
 language plpgsql security definer set search_path = '' as $$
 declare
-  per_user constant int := 60;
+  per_user constant int := ( -- null khi không được mời
+    select i.ai_limit from auth.users u join public.invited i on i.email = lower(u.email)
+    where u.id = auth.uid() and u.email_confirmed_at is not null);
   per_site constant int := 300;
   today constant date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
   used int;
 begin
-  if not public.is_invited() then return null; end if;
+  if coalesce(per_user, 0) = 0 then return null; end if;
   perform pg_advisory_xact_lock(20261216); -- bấm dồn dập cũng không vượt được trần
   if (select coalesce(sum(turns), 0) from public.ai_usage where day = today) >= per_site then return null; end if;
   insert into public.ai_usage as u (user_id, day, turns) values (auth.uid(), today, 1)
