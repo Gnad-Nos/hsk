@@ -90,7 +90,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Mỗi lượt: từ đến hạn trước, rồi 5 từ mới của bài. Web chỉ đưa nghĩa tiếng Việt, số chữ và nút gợi ý pinyin.
 - **Không hiện chữ mẫu mờ** trong ô: người học phải tự nhớ. Chưa biết thì bấm Xem đáp án, chọn Chưa nhớ, web hỏi lại trong lượt đó.
 - Nhớ thì lên một bậc (1, 3, 7, 16, 35, 90 ngày), quên thì về đầu. Ngày mới tính từ 4 giờ sáng.
-- **Chỉ lần chấm đầu tiên quyết định lịch.** Bấm Viết lại sau khi đã chấm hoặc đã xem đáp án chỉ để luyện tay.
+- **Chỉ lần chấm đầu tiên quyết định lịch.** Bấm Viết lại, hoặc Ẩn đáp án để viết tiếp nét đang vẽ, sau khi đã chấm hay đã xem đáp án chỉ để luyện tay.
 - AI đọc nhầm thì có nút "AI đọc nhầm, tôi viết đúng" ở lần chấm đầu. Chữ 苹 hay bị đọc thành 草.
 - Ôn tập gộp mọi cấp HSK và Từ của tôi. Web chỉ nhắc khi người học mở web, chưa gửi thông báo.
 - Từ của tôi: tối đa 5 chữ; từ đã có trong bài học thì không cho thêm trùng; danh sách hiện từng 20 từ, có ô tìm không cần gõ dấu.

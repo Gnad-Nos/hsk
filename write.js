@@ -82,12 +82,13 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
     const check = btn("Kiểm tra", submit, "btn");
     const reveal = btn("Xem đáp án", () => {
       if (busy) return;
-      answer(w, "Bạn có nhớ chữ này không?");
+      answer(w, graded ? "Đáp án" : "Bạn có nhớ chữ này không?");
+      result.lastChild.append(btn("Ẩn đáp án", rewrite)); // nét đang vẽ giữ nguyên để viết tiếp
       note.textContent = "";
       if (graded) return foot.replaceChildren(next);
       foot.replaceChildren(btn("Chưa nhớ", () => self(false)), btn("Nhớ rồi", () => self(true)));
     });
-    function rewrite() {
+    function rewrite() { // che đáp án và mở ô; nút Viết lại thì board xóa nét thêm nữa
       if (busy) return false;
       if (!graded) grade(false); // đã xem đáp án rồi mới viết: tính là chưa nhớ
       board.unlock();
