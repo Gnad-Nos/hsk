@@ -151,7 +151,7 @@ const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
 function lessonView(r) {
   const { v, L, tab, key } = r;
   const base = `#${v.id}/${L.id}`, cur = on => on ? ' aria-current="page"' : "";
-  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "<span>Luyện </span>đọc"], ["luyen-viet", "<span>Luyện </span>viết", "user-only"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "<span>Luyện </span>đề"]].filter(Boolean);
+  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "<span>Luyện </span>đọc"], ["luyen-viet", "<span>Luyện </span>viết"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "<span>Luyện </span>đề"]].filter(Boolean);
   const next = v.lessons[v.lessons.indexOf(L) + 1];
   const cta = tab === "bai-tap" && L.exam.length ? [`${base}/luyen-de`, "Luyện đề"] : tab !== "bai-tap" && tab !== "luyen-de" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
   return `<div class="wrap lesson-page">
@@ -159,8 +159,8 @@ function lessonView(r) {
     <main>
       <div class="lesson-head"><p class="eyebrow">HSK ${v.n}, bài ${L.n}</p><h1 class="hz" lang="zh">${titleOf(L)}</h1>
         <p><span class="py">${esc(pyOf(L))}</span> ${esc(viOf(L))}</p></div>
-      <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name, cls]) => `<a href="${base}${t && "/" + t}"${cls ? ` class="${cls}"` : ""}${cur(t === tab)}>${name}</a>`).join("")}</nav>
-      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? `<div data-account>${forUser(() => writeView)}</div>` : vocabView(L)}
+      <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name]) => `<a href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
+      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? writeView : vocabView(L)}
       <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
     </main></div>`;
 }

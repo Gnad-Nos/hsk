@@ -1,5 +1,5 @@
 // Luyện viết: xem nghĩa tiếng Việt, vẽ chữ Hán vào ô, AI đọc chữ rồi web tự so với đáp án. Lịch nhắc lại nằm ở srs.js.
-import { callAI } from "./account.js";
+import { callAI, me } from "./account.js";
 import { btn, createBoard, el } from "./board.js";
 import { buildSession, cardValue, daysLeft, gradeCard, nextReview, parseCard, srKey, whenText } from "./srs.js";
 
@@ -67,6 +67,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
     }
     async function submit() {
       if (busy) return;
+      if (!me()) return note.replaceChildren("Đăng nhập để AI chấm chữ. Chưa đăng nhập thì bấm Xem đáp án để tự chấm. ", loginBtn());
       if (board.missing()) { note.textContent = n > 1 ? `Từ này có ${n} chữ, hãy viết đủ các ô.` : "Bạn chưa viết chữ nào."; return; }
       busy = check.disabled = true;
       board.lock();
@@ -78,6 +79,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       board.unlock();
       note.textContent = `${res.error} Bạn vẫn có thể bấm Xem đáp án để tự chấm.`;
     }
+    const loginBtn = () => { const b = btn("Đăng nhập", null); b.dataset.login = ""; return b; }; // app.js xử lý data-login
     const self = ok => { note.textContent = grade(ok); foot.replaceChildren(next); };
     const check = btn("Kiểm tra", submit, "btn");
     const reveal = btn("Xem đáp án", () => {
@@ -113,7 +115,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
   function finish() {
     const now = Date.now(), own = lesson ? buildSession({ level, lessons, lesson, get, now }) : [], fresh = own.filter(x => x.isNew).length, due = buildSession({ level, lessons, lesson: null, get, now }).length;
     const plan = nextReview(level, lessons, get, now);
-    const when = !plan ? "Chưa có từ nào trong lịch ôn. Học từ mới ở tab Luyện viết của mỗi bài, hoặc thêm ở Từ của tôi."
+    const when = !plan ? "Chưa có từ nào trong lịch ôn."
       : plan.days ? `Lần ôn tới: ${plan.days === 1 ? "ngày mai" : `${plan.days} ngày nữa`}, ${plan.count} từ.` : "";
     root.replaceChildren(el("section", { className: "card write" },
       el("h2", { textContent: done.size ? `Đã nhớ ${done.size} từ` : due || fresh ? "Tạm dừng ở đây" : "Chưa có từ nào đến hạn" }), el("p", { textContent: due ? `Còn ${due} từ đến hạn hôm nay.` : when }),
