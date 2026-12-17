@@ -76,17 +76,21 @@ export function createBoard(n, onRewrite = () => false) {
     lock() { locked = undo.disabled = true; },
     unlock() { locked = undo.disabled = false; },
     missing: () => canvases.some(c => !strokes.some(s => s.canvas === c)), // còn ô chưa viết
-    // Ghép các ô thành một ảnh, không có đường kẻ chéo để AI không nhầm thành nét chữ.
-    picture() {
-      const gap = 24, c = el("canvas", { width: canvases.length * (SIZE + gap) + gap, height: SIZE + gap * 2 }), g = c.getContext("2d");
+    // Ghép các ô thành một ảnh, không có đường kẻ chéo để AI không nhầm thành nét chữ. list: các ô cần lấy; đưa model vào thì vẽ chữ mẫu thay cho nét đã viết.
+    async picture(list = [...canvases.keys()], model) {
+      const font = `260px ${getComputedStyle(document.documentElement).getPropertyValue("--hz")}`;
+      if (model) await document.fonts.load(font, model).catch(() => {}); // không tải được thì vẽ bằng phông có sẵn
+      const gap = 24, c = el("canvas", { width: list.length * (SIZE + gap) + gap, height: SIZE + gap * 2 }), g = c.getContext("2d");
       g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
       g.strokeStyle = "#c9c9c9"; g.lineWidth = 2;
-      canvases.forEach((canvas, i) => {
+      list.forEach((i, k) => {
+        const canvas = canvases[i];
         g.save();
-        g.translate(gap + i * (SIZE + gap), gap);
+        g.translate(gap + k * (SIZE + gap), gap);
         g.strokeRect(0, 0, SIZE, SIZE);
         g.beginPath(); g.rect(0, 0, SIZE, SIZE); g.clip(); // nét vẽ lố không lấn sang ô bên cạnh
-        for (const s of strokes) if (s.canvas === canvas) s.points.forEach((_, k) => segment(s, k, g, AI_INK, "#2c1f18"));
+        if (model) { Object.assign(g, { font, textAlign: "center", textBaseline: "middle", fillStyle: "#2c1f18" }); g.fillText(model[i], SIZE / 2, SIZE / 2); }
+        else for (const s of strokes) if (s.canvas === canvas) s.points.forEach((_, k) => segment(s, k, g, AI_INK, "#2c1f18"));
         g.restore();
       });
       return c.toDataURL("image/jpeg", .9);

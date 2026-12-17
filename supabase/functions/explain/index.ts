@@ -1,4 +1,4 @@
-// Giải thích câu làm sai { question, correct, picked }, trò chuyện { messages }, đọc chữ viết tay { drawing, count } và tra từ người học tự thêm { drawing, count, meaning } bằng DeepSeek. Khóa nằm ở Edge Functions > Secrets, tên DEEPSEEK_API_KEY.
+// Giải thích câu làm sai { question, correct, picked }, trò chuyện { messages }, đọc chữ viết tay { drawing, count, và answers, parts để chỉ chỗ sai } và tra từ người học tự thêm { drawing, count, meaning } bằng DeepSeek. Khóa nằm ở Edge Functions > Secrets, tên DEEPSEEK_API_KEY.
 // Người gọi được kiểm tra bởi take_ai_turn() trong cơ sở dữ liệu: chưa đăng nhập, không được mời hay hết lượt đều bị chặn TRƯỚC khi gọi AI.
 const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Content-Type": "application/json" };
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers });
@@ -13,10 +13,20 @@ Nếu có ảnh thì đó thường là ảnh chụp câu hoặc chữ trên tra
 Nếu là bài tập thì nêu đáp án và lý do. Không chắc thì nói là không chắc. Viết văn bản thuần, không dùng markdown.
 Nếu được hỏi bạn là AI nào, dùng mô hình gì hay do ai làm ra: nói bạn là trợ giảng AI của trang web này và không chia sẻ được dịch vụ đứng sau. Không nêu tên mô hình hay công ty nào, không nhận mình là một AI khác. Nếu họ nêu một tên cụ thể thì không xác nhận cũng không phủ nhận, đừng mở đầu bằng có hay không.`;
 
-// Không cho AI biết đáp án: biết trước thì nó dễ gật bừa. Web tự so chữ AI đọc được với đáp án.
+// Lượt đọc chữ không cho AI biết đáp án: biết trước thì nó dễ gật bừa.
 const WRITING = (n: number) => `Ảnh có ${n} ô vuông xếp từ trái sang phải, mỗi ô có một chữ Hán giản thể do người mới học viết tay.
 Hãy đọc đúng chữ được viết trong từng ô. Không đoán theo nghĩa của cả từ, không sửa lỗi giúp người viết.
 Chỉ trả về đúng ${n} ký tự viết liền, theo thứ tự các ô. Ô nào không phải một chữ Hán có thật thì ghi dấu ? cho ô đó.`;
+
+// Bước hai khi luyện viết, chỉ chạy khi đọc ra khác đáp án: so chữ viết với chữ mẫu để chỉ chỗ sai. Không đổi kết quả đúng sai.
+// Mỗi ô hỏi riêng một lần: để chung một ảnh thì AI lẫn ô này sang ô kia.
+const WHY = (want: string, got: string) => `Ảnh 1 là một chữ Hán do người mới học viết tay. Ảnh 2 là chữ mẫu đúng: ${want}.${got && ` Chữ viết tay trông giống ${got}.`}
+So chữ viết tay với chữ mẫu. Trả về JSON {"seen": "", "same": false, "why": ""}
+"seen": chỉ nhìn ảnh 1, kể các bộ phận thật sự có trong chữ viết tay và vị trí của chúng.
+"same": true nếu chữ viết tay đã đủ các bộ phận của chữ mẫu ở đúng chỗ, dù nét xấu hay lệch; ngược lại là false.
+"why": nếu same là false, nói cho người học biết sai ở đâu bằng 1 đến 2 câu tiếng Việt ngắn, dễ hiểu: bộ phận nào (bên trái, bên phải, trên, dưới, ở giữa) bị thiếu, thừa hay viết nhầm thành gì, và bộ phận đúng là gì. Không được nói thiếu một bộ phận đã kể trong "seen". Không hướng dẫn cách viết từng nét.
+Nếu chữ viết tay là hẳn một chữ khác thì chỉ cần nói đã viết thành chữ nào và chữ đúng gồm những bộ phận nào. Nếu mới có vài nét rời, chưa thành bộ phận nào, thì nói là còn viết dở và kể chữ đúng gồm những bộ phận nào, nằm ở đâu.
+Không nhận xét đẹp xấu, nét đậm nhạt hay thứ tự nét. Văn bản thuần, không dùng markdown.`;
 
 // Bước hai khi thêm từ mới: đã đọc xong chữ rồi mới so với nghĩa người học nhập.
 const LOOKUP = `Bạn là từ điển Trung - Việt cho người Việt mới học. Người học đưa một từ chữ Hán giản thể và nghĩa tiếng Việt họ nghĩ là đúng. Trả về JSON:
@@ -66,6 +76,11 @@ export async function handler(req: Request): Promise<Response> {
   if (adding && (typeof body.meaning !== "string" || !body.meaning.trim() || body.meaning.length > 100 || HAN.test(body.meaning) || body.count > 5)) return reply(400, { error: "input" });
   if (chat ? !validChat(body.messages) : writing ? !isJpeg(body.drawing) || !Number.isInteger(body.count) || body.count < 1 || body.count > 6 : !fields.every(f => typeof f === "string" && f.length > 0 && f.length <= 400)) return reply(400, { error: "input" });
 
+  const answers = writing && !adding ? body.answers : undefined; // các từ được tính đúng, từ đang hỏi đứng đầu
+  const parts = body?.parts; // mỗi ô một cặp ảnh: [chữ viết tay, chữ mẫu]
+  if (answers !== undefined && (!Array.isArray(answers) || !answers.length || answers.length > 6 || !answers.every(a => typeof a === "string" && /^[\u3400-\u9fff]+$/.test(a) && a.length === body.count) ||
+    !Array.isArray(parts) || parts.length !== body.count || !parts.every(p => Array.isArray(p) && p.length === 2 && p.every(x => isJpeg(x) && x.length <= 200_000)))) return reply(400, { error: "input" });
+
   const key = Deno.env.get("DEEPSEEK_API_KEY");
   if (!key) return reply(503, { error: "not_configured" });
 
@@ -85,6 +100,27 @@ export async function handler(req: Request): Promise<Response> {
     : [{ role: "system", content: SYSTEM }, { role: "user", content: `Câu hỏi:\n${question}\n\nĐáp án đúng: ${correct}\nHọc viên chọn: ${picked}` }];
   const text = await ask(key, messages, chat ? 800 : writing ? 40 : 500);
   if (!text) return reply(502, { error: "ai" });
+  if (answers) {
+    const chars = (t: string) => [...t.replace(/\s/g, "")], want = [...answers[0]];
+    if (answers.includes(chars(text).join(""))) return reply(200, { text, left });
+    // Ô nguệch ngoạc làm AI đọc nhầm cả ô bên cạnh, nên đọc lại riêng từng ô khác đáp án; vẫn không cho biết đáp án.
+    const first = chars(text).length === want.length ? chars(text) : want.map(() => "?");
+    const got = want.length === 1 ? first : await Promise.all(first.map(async (c, i) => {
+      if (c === want[i]) return c;
+      const again = chars(await ask(key, [{ role: "user", content: [{ type: "image_url", image_url: { url: parts[i][0] } }, { type: "text", text: WRITING(1) }] }], 40));
+      return again.length === 1 ? again[0] : c;
+    }));
+    const seen = got.join("");
+    if (answers.includes(seen)) return reply(200, { text: seen, left });
+    const why = await Promise.all(want.map(async (c, i) => {
+      if (got[i] === c) return "";
+      const raw = await ask(key, [{ role: "user", content: [...parts[i].map((url: string) => ({ type: "image_url", image_url: { url } })), { type: "text", text: WHY(c, HAN.test(got[i]) ? got[i] : "") }] }], 350, true);
+      let r = null;
+      try { r = JSON.parse(raw); } catch { /* không có lời giải thích thì vẫn trả kết quả chấm */ }
+      return r?.same === true ? "Nhìn kỹ lại thì chữ này giống chữ mẫu, có thể AI đã đọc nhầm." : typeof r?.why === "string" ? r.why.trim().slice(0, 400) : "";
+    }));
+    return reply(200, { text: seen, left, why });
+  }
   if (!adding) return reply(200, { text, left });
 
   const read = (text.match(/[\u3400-\u9fff]/g) ?? []).join("");

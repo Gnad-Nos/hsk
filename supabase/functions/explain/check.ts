@@ -70,3 +70,28 @@ Deno.test("thêm từ: đọc chữ trước khi biết nghĩa, lọc kết qu�
   for (const meaning of ["", " ", 5, "a".repeat(101), "táo 苹"]) eq((await add([], { ...ask, meaning })).status, 400);
   eq((await add([], { ...ask, count: 6 })).status, 400);
 });
+
+Deno.test("luyện viết sai: lượt đọc không biết đáp án, rồi mỗi ô sai hỏi riêng một lần", async () => {
+  const jpg = (x: string) => `data:image/jpeg;base64,/9j/${x}`, drawing = jpg("4AAQ"), ask = { drawing, count: 2, answers: ["请问"], parts: [[jpg("1a"), jpg("1b")], [jpg("2a"), jpg("2b")]] };
+  async function write(replies: string[], body: unknown = ask) {
+    const seen: string[] = [];
+    globalThis.fetch = ((u: string, init: RequestInit) => Promise.resolve(u.includes("deepseek")
+      ? (seen.push(init.body as string), new Response(JSON.stringify({ choices: [{ message: { content: replies[seen.length - 1] } }] }))) : new Response("7"))) as typeof fetch;
+    const res = await handler(new Request("http://x", { method: "POST", body: JSON.stringify(body), headers: { Authorization: "Bearer t" } }));
+    return { status: res.status, data: await res.json(), seen };
+  }
+  const why = (x: string, same = false) => JSON.stringify({ seen: "…", same, why: x });
+  const wrong = await write(["清问", "清", why("Bên trái sai bộ.")]);
+  eq(wrong.data, { text: "清问", left: 7, why: ["Bên trái sai bộ.", ""] }); // ô đúng thì không giải thích
+  eq(["请", "/1a", "/1b"].map(x => wrong.seen.map(s => s.includes(x))), [[false, false, true], [false, true, true], [false, false, true]]);
+  eq(wrong.seen.slice(1).some(s => s.includes("/2a")), false);
+  eq((await write(["?问", "请"])).data, { text: "请问", left: 7 }); // đọc lại riêng ô đó thì ra đúng
+  eq((await write(["清"], { ...ask, count: 1, answers: ["请"], parts: [ask.parts[0]] })).seen.length, 2); // một chữ thì không đọc lại
+  eq((await write(["请问"])).seen.length, 1);
+  eq((await write(["星期天"], { ...ask, count: 3, answers: ["星期日", "星期天"], parts: Array(3).fill(ask.parts[0]) })).data, { text: "星期天", left: 7 });
+  const unread = await write(["??", "?", "间", why("Thiếu 青."), why("", true)]);
+  eq([unread.data.why[0], unread.data.why[1].includes("đọc nhầm")], ["Thiếu 青.", true]);
+  eq((await write(["清问", "清", "không phải JSON"])).data, { text: "清问", left: 7, why: ["", ""] });
+  for (const bad of [{ answers: [] }, { answers: ["请"] }, { answers: ["ab"] }, { answers: "请问" }, { answers: Array(7).fill("请问") }, { parts: undefined }, { parts: [ask.parts[0]] }, { parts: [[drawing], [drawing]] }, { parts: [ask.parts[0], ["https://x/a.jpg", drawing]] }, { parts: [ask.parts[0], [jpg("A".repeat(200_000)), drawing]] }])
+    eq((await write([], { ...ask, ...bad })).status, 400);
+});

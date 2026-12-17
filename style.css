@@ -253,6 +253,8 @@ body:not(.signed-in) .user-only { display: none; }
 .verdict { margin: 14px 0 8px; font-size: 18px; font-weight: 700; }
 .verdict.good { color: var(--ok); }
 .verdict.wrong { color: var(--bad); }
+.why { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.why li { display: flex; gap: 12px; align-items: flex-start; }
 .model { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
 .model .hanzi { --t: 64px; }
 .hint { font-weight: 700; margin-bottom: 14px; }

@@ -7,11 +7,12 @@ const chars = s => s.match(/\p{Script=Han}/gu) ?? [];
 
 // Nghĩa để hỏi: bỏ phần trong ngoặc có chữ Hán vì phần đó lộ đáp án.
 export const promptOf = w => w[3].replace(/\s*\([^)]*\p{Script=Han}[^)]*\)/gu, "");
+// Các từ cùng nghĩa, cùng số chữ: viết từ nào cũng tính là đúng.
+const sameAs = (w, words) => words.filter(x => promptOf(x) === promptOf(w) && chars(x[0]).length === chars(w[0]).length);
 // So chữ AI đọc được với đáp án; từ khác có cùng nghĩa (星期日 và 星期天) cũng tính là đúng.
 export function checkWriting(w, read, words) {
   const got = [...read.replace(/\s/g, "")].join("");
-  const same = words.filter(x => promptOf(x) === promptOf(w) && chars(x[0]).length === chars(w[0]).length);
-  const hit = same.find(x => x[0] === got) ?? w, want = chars(hit[0]), seen = [...got];
+  const hit = sameAs(w, words).find(x => x[0] === got) ?? w, want = chars(hit[0]), seen = [...got];
   return { ok: hit[0] === got, word: hit, marks: want.map((c, i) => seen.length === want.length && seen[i] === c), read: chars(got).length ? got : "" };
 }
 
@@ -61,9 +62,11 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       result.replaceChildren(el("p", { className: `verdict ${cls}`, textContent: text }), modelRow(word[0], word[1], speak));
       result.hidden = false;
     }
-    function verdict(r, left) {
+    function verdict(r, left, why = []) {
       board.boxes.forEach((b, i) => b.classList.add(r.marks[i] ? "ok" : "bad"));
       answer(r.word, r.ok ? "Đúng rồi!" : r.read ? `Chưa đúng. AI đọc ra: ${r.read}` : "AI không đọc được chữ này. Hãy so với chữ mẫu.", r.ok ? "good" : "wrong");
+      const wrong = chars(r.word[0]).map((c, i) => why[i] && el("li", {}, el("span", { className: "tile", lang: "zh", textContent: c }), el("span", { textContent: why[i] }))).filter(Boolean);
+      if (wrong.length) result.firstChild.after(el("ul", { className: "why" }, ...wrong));
       if (graded) {
         note.textContent = `${r.ok && !remembered ? "Viết đúng rồi. Lát nữa web vẫn hỏi lại để chắc bạn nhớ. " : ""}Còn ${left} lượt AI hôm nay.`;
         return foot.replaceChildren(next);
@@ -78,10 +81,12 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       busy = check.disabled = true;
       board.lock();
       note.textContent = "AI đang đọc chữ của bạn…";
-      const res = await callAI({ drawing: board.picture(), count: n });
+      const res = await callAI({ drawing: await board.picture(), count: n,
+        parts: await Promise.all(chars(w[0]).map((_, i, all) => Promise.all([board.picture([i]), board.picture([i], all)]))), // viết sai thì AI so từng ô với chữ mẫu
+        answers: [...new Set([w, ...sameAs(w, words)].map(x => chars(x[0]).join("")))].slice(0, 6) });
       if (!foot.isConnected) return; // đã sang từ khác trong lúc chờ
       busy = check.disabled = false;
-      if (!res.error) return verdict(checkWriting(w, res.text, words), res.left);
+      if (!res.error) return verdict(checkWriting(w, res.text, words), res.left, res.why);
       board.unlock();
       note.textContent = `${res.error} Bạn vẫn có thể bấm Xem đáp án để tự chấm.`;
     }

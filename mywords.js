@@ -35,7 +35,7 @@ export function startMyWords(root, { speak, lessonOf, practiceUrl }) {
       board.lock();
       result.replaceChildren();
       note.textContent = "AI đang đọc chữ và tra nghĩa…";
-      const res = await callAI({ drawing: board.picture(), count: board.boxes.length, meaning: text });
+      const res = await callAI({ drawing: await board.picture(), count: board.boxes.length, meaning: text });
       if (!form.isConnected) return; // đã sang trang khác trong lúc chờ
       busy = check.disabled = false;
       board.unlock();
