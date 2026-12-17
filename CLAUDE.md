@@ -101,7 +101,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Ai có Gmail cũng qua được màn hình Google (ứng dụng "HSK web" đã In production), nhưng không có trong danh sách thì web đăng xuất ngay.
 - Quyền do Supabase kiểm tra (`supabase/schema.sql`), không dựa vào code trên trình duyệt.
 - AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm bốn việc: giải thích câu sai, trò chuyện, đọc chữ viết tay, tra từ tự thêm (đọc chữ trước, rồi mới so với nghĩa; gọi AI hai lần nhưng tính một lượt).
-- Giới hạn: mỗi người theo `invited.ai_limit` (mặc định 60, chủ web sửa từng người trong Quản lý người học, 0 là tắt AI), **cả web 300 lượt mỗi ngày** (giờ Việt Nam) trong `take_ai_turn()`. Tốn tối đa khoảng 1 USD mỗi ngày. Đổi trần cả web thì hỏi chủ dự án trước.
+- Giới hạn: mỗi người theo `invited.ai_limit` (mặc định 60, chủ web sửa từng người trong Quản lý người học, 0 là tắt AI), **cả web 2000 lượt mỗi ngày** (giờ Việt Nam) trong `take_ai_turn()`. Ước tính tốn tối đa khoảng 7 USD mỗi ngày nếu dùng hết trần. Đổi trần cả web thì hỏi chủ dự án trước.
 - Luyện viết: lượt đọc chữ không cho AI biết đáp án, vì biết trước thì nó dễ gật bừa. Web tự so chữ AI đọc được với đáp án. Đọc ra khác đáp án thì hàm đọc lại riêng ô đó (vẫn không biết đáp án), còn khác thì mới so ô đó với chữ mẫu để chỉ rõ sai ở đâu (cả chuỗi tính một lượt). Mỗi ô hỏi riêng: để chung một ảnh thì AI lẫn các ô với nhau.
 - Phần user nhìn thấy (giao diện, trang quyền riêng tư, câu trả lời của AI) không nêu tên nhà cung cấp AI; chỉ nói là dịch vụ AI của bên thứ ba.
 - Khóa DeepSeek nằm trong Supabase Secrets và do chủ dự án tự dán. Không bao giờ hỏi xin, đọc hay ghi khóa này ra.

@@ -247,7 +247,7 @@ async function loadPeople() {
   const { data, error } = await people.list();
   if (!$("invite")) return; // đã chuyển sang trang khác trong lúc chờ
   $("people").innerHTML = error ? "<li>Chưa tải được danh sách. Hãy tải lại trang.</li>" : data.map(p =>
-    `<li><span>${esc(p.email)}</span><form class="limit" data-limit="${esc(p.email)}"><label>Lượt AI mỗi ngày <input type="number" min="0" max="300" required value="${p.ai_limit}"></label><button>Lưu</button></form>${p.owner ? '<span class="tag">Chủ web</span>' : `<button data-remove="${esc(p.email)}" aria-label="Xóa ${esc(p.email)}">Xóa</button>`}</li>`).join("");
+    `<li><span>${esc(p.email)}</span><form class="limit" data-limit="${esc(p.email)}"><label>Lượt AI mỗi ngày <input type="number" min="0" max="2000" required value="${p.ai_limit}"></label><button>Lưu</button></form>${p.owner ? '<span class="tag">Chủ web</span>' : `<button data-remove="${esc(p.email)}" aria-label="Xóa ${esc(p.email)}">Xóa</button>`}</li>`).join("");
 }
 async function changePeople(btn, action, done) {
   btn.disabled = true;

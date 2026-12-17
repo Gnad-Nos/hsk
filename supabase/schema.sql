@@ -5,7 +5,7 @@
 create table public.invited (
   email text primary key check (email = lower(trim(email))),
   owner boolean not null default false,
-  ai_limit int not null default 60 check (ai_limit between 0 and 300) -- số lượt AI mỗi ngày của người này
+  ai_limit int not null default 60 check (ai_limit between 0 and 2000) -- số lượt AI mỗi ngày của người này
 );
 
 create table public.progress (
@@ -56,7 +56,7 @@ grant execute on function public.is_invited() to authenticated;
 revoke all on function public.is_owner() from public, anon;
 grant execute on function public.is_owner() to authenticated;
 
--- Lượt dùng AI: mỗi người theo invited.ai_limit (mặc định 60), cả web 300 lượt mỗi ngày (giờ Việt Nam).
+-- Lượt dùng AI: mỗi người theo invited.ai_limit (mặc định 60), cả web 2000 lượt mỗi ngày (giờ Việt Nam).
 create table public.ai_usage (
   user_id uuid not null references auth.users (id) on delete cascade,
   day     date not null,
@@ -73,7 +73,7 @@ declare
   per_user constant int := ( -- null khi không được mời
     select i.ai_limit from auth.users u join public.invited i on i.email = lower(u.email)
     where u.id = auth.uid() and u.email_confirmed_at is not null);
-  per_site constant int := 300;
+  per_site constant int := 2000;
   today constant date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
   used int;
 begin
