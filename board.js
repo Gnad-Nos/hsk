@@ -12,8 +12,22 @@ export const btn = (text, onclick, className = "soft") => el("button", { type: "
 // n ô trống. Không in mờ chữ mẫu: người học phải tự nhớ chứ không tô theo.
 // onRewrite: gọi khi bấm Viết lại lúc ô đang khóa; trả về true thì xóa nét và cho viết tiếp.
 export function createBoard(n, onRewrite = () => false) {
-  let strokes = [], locked = false;
+  let strokes = [], locked = false, cur = 0;
   const canvases = [], boxes = [], pads = el("div", { className: "pads" });
+  // Điện thoại mà từ có nhiều chữ: hiện từng ô lớn, chuyển ô bằng nút. Khóa ô (đã chấm, đang xem đáp án) thì hiện lại cả từ để so.
+  const narrow = matchMedia("(max-width: 640px)"), one = () => narrow.matches && boxes.length > 1 && !locked;
+  const prev = btn("‹ Chữ trước", () => show(cur - 1)), next = btn("Chữ sau ›", () => show(cur + 1)), where = el("span");
+  const nav = el("div", { className: "pad-nav" }, prev, where, next);
+  pads.append(nav);
+  function show(i) {
+    cur = Math.max(0, Math.min(i, boxes.length - 1));
+    pads.classList.toggle("one", one());
+    nav.hidden = !one();
+    boxes.forEach((b, k) => b.classList.toggle("on", k === cur));
+    where.textContent = `Chữ ${cur + 1}/${boxes.length}`;
+    prev.disabled = cur === 0;
+    next.disabled = cur === boxes.length - 1;
+  }
 
   function segment({ canvas, points }, i, g = canvas.getContext("2d"), lineWidth = pen(), strokeStyle = getComputedStyle(canvas).color) {
     const [x, y] = points[i], [px, py] = points[i - 1] ?? points[i];
@@ -43,19 +57,31 @@ export function createBoard(n, onRewrite = () => false) {
     });
     for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => { now = null; });
     const box = el("div", { className: "pad" }, canvas);
-    canvases.push(canvas); boxes.push(box); pads.append(box);
+    canvases.push(canvas); boxes.push(box); pads.insertBefore(box, nav);
+    show(i);
   }
   function drop() {
     const canvas = canvases.pop();
     boxes.pop().remove();
     strokes = strokes.filter(s => s.canvas !== canvas);
+    show(cur);
   }
   for (let i = 0; i < n; i++) add();
+  show(0);
   addEventListener("themechange", function repaint() { // rời khỏi trang thì thôi nghe
     if (pads.isConnected) redraw(); else removeEventListener("themechange", repaint);
   });
-  const undo = btn("Xóa nét cuối", () => { strokes.pop(); redraw(); });
-  const clear = btn("Viết lại", () => { if (locked && !onRewrite()) return; strokes = []; redraw(); });
+  narrow.addEventListener("change", function resize() { if (pads.isConnected) show(cur); else narrow.removeEventListener("change", resize); });
+  // Đang hiện từng ô thì Xóa nét cuối và Viết lại chỉ tác động ô đang thấy, không xóa nhầm ô bị ẩn.
+  const here = s => !one() || s.canvas === canvases[cur];
+  const undo = btn("Xóa nét cuối", () => { const i = strokes.findLastIndex(here); if (i >= 0) strokes.splice(i, 1); redraw(); });
+  const clear = btn("Viết lại", () => {
+    const again = locked; // sau khi chấm hay xem đáp án: viết lại cả từ từ chữ đầu
+    if (again && !onRewrite()) return;
+    strokes = again ? [] : strokes.filter(s => !here(s));
+    if (again) show(0);
+    redraw();
+  });
 
   const sizes = el("div", { className: "pens" }, ...PENS.map(([w, name]) => {
     const b = el("button", { type: "button", ariaLabel: name, title: name, onclick() {
@@ -73,9 +99,13 @@ export function createBoard(n, onRewrite = () => false) {
   return {
     boxes, pads, add, drop,
     tools: el("div", { className: "write-tools" }, undo, clear, sizes),
-    lock() { locked = undo.disabled = true; },
-    unlock() { locked = undo.disabled = false; },
-    missing: () => canvases.some(c => !strokes.some(s => s.canvas === c)), // còn ô chưa viết
+    lock() { locked = undo.disabled = true; show(cur); },
+    unlock() { locked = undo.disabled = false; show(cur); },
+    missing() { // còn ô chưa viết thì chuyển tới ô đó
+      const i = canvases.findIndex(c => !strokes.some(s => s.canvas === c));
+      if (i >= 0) show(i);
+      return i >= 0;
+    },
     // Ghép các ô thành một ảnh, không có đường kẻ chéo để AI không nhầm thành nét chữ. list: các ô cần lấy; đưa model vào thì vẽ chữ mẫu thay cho nét đã viết.
     async picture(list = [...canvases.keys()], model) {
       const font = `260px ${getComputedStyle(document.documentElement).getPropertyValue("--hz")}`;
