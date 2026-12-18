@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LEVELS } from "./levels.js";
+import { TRACKS } from "./them/index.js";
 import { merge } from "./account.js";
 import { recent } from "./chat.js";
 import { checkWriting, promptOf } from "./write.js";
@@ -27,6 +28,29 @@ test("mọi câu đều giải được, không có lựa chọn trùng", () => 
         assert.equal([...alt].sort().join(""), [...it.opts ?? it.blanks[0].opts].join("").split("").sort().join(""), where);
     }
   }
+});
+
+test("luyện thêm: câu nào cũng giải được, mã không trùng, khóa lưu điểm hợp lệ", () => {
+  for (const t of TRACKS) for (const u of t.units) for (const [i, ex] of u.exercises.entries()) {
+    assert.match(`hskx:${t.id}:${u.id}:${i}`, /^hsk[a-z0-9:-]{1,40}$/);
+    for (const raw of ex.items) {
+      const it = buildItem(raw, ex), where = `${t.id} / ${u.id} / ${ex.title} / ${raw.text ?? raw.zh}`;
+      for (const b of it.blanks) {
+        assert.ok(b.opts.includes(b.ans[0]), where + " thiếu " + b.ans[0]);
+        if (!it.once) assert.equal(new Set(b.opts).size, b.opts.length, where + " trùng lựa chọn");
+      }
+      fill(it, it.blanks.map(b => b.ans[0]));
+      assert.ok(gradeItem(it).every(Boolean), where);
+      if (raw.zh) {
+        assert.ok(raw.vi && raw.note, where + " thiếu nghĩa hoặc pinyin");
+        for (const alt of raw.alts ?? []) assert.equal([...alt].sort().join(""), [...raw.zh.replace(/[^\p{Script=Han}]/gu, "")].sort().join(""), where + " cách sắp khác sai chữ");
+      }
+    }
+  }
+  const ids = TRACKS.flatMap(t => [t.id, ...t.units.map(u => `${t.id}/${u.id}`)]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const u of TRACKS.find(t => t.id === "chu-han").units) for (const r of u.radicals) assert.ok(r.chars.length >= 3 && r.chars.every(c => c.hz && c.hv && c.vi), r.radical);
+  for (const u of TRACKS.find(t => t.id === "luyen-noi").units) assert.ok(u.lines.every(l => l.length === 4), u.id);
 });
 
 test("mã cấp và mã bài không trùng", () => {

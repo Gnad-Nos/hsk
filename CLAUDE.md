@@ -1,6 +1,6 @@
 # Học tiếng Trung HSK: ghi chú để làm tiếp
 
-Web học tiếng Trung cho người Việt: https://gnad-nos.github.io/hsk (repo `Gnad-Nos/hsk`). Cập nhật 17/12/2026.
+Web học tiếng Trung cho người Việt: https://gnad-nos.github.io/hsk (repo `Gnad-Nos/hsk`). Cập nhật 18/12/2026.
 Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ngắn, không dùng từ chuyên môn khi không cần.
 
 **Repo này công khai.** Không ghi vào đây email của ai, khóa bí mật, hay nội dung chép nguyên văn từ sách.
@@ -19,6 +19,7 @@ Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ng�
 
 ## Hiện có
 HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang hiện "Sắp có".
+Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu HSK 1 đến 6 (120 câu), Ngữ pháp HSK 1 đến 3 (30 điểm), Chữ Hán qua bộ thủ (30 bộ), Luyện nói (8 hội thoại).
 
 | Phần | File | Ghi chú |
 |---|---|---|
@@ -28,6 +29,7 @@ HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang 
 | Bài tập | `hsk1/exercises.js` | Cách viết câu ghi ở đầu file |
 | Luyện đề từng bài và câu chung | `hsk1/exams.js` | Cách viết câu ghi ở đầu file |
 | Danh sách cấp HSK | `levels.js` | Có hướng dẫn thêm HSK 2 |
+| Luyện thêm | `them/index.js` và `sapxep.js`, `nguphap.js`, `chuhan.js`, `noi.js` | Địa chỉ `#luyen-them/<mục>/<bài>`; cách viết dữ liệu ghi ở đầu mỗi file |
 | Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase; Google hoặc email và mật khẩu |
 | Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện |
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
@@ -46,7 +48,7 @@ Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp l�
 
 | Nơi lưu | Nội dung | Khi hai bên khác nhau |
 |---|---|---|
-| `progress`, khóa `hsk1:bai6:0` | Điểm cao nhất của từng bài tập | Lấy điểm cao hơn |
+| `progress`, khóa `hsk1:bai6:0`, `hskx:sap-xep:hsk1:0` | Điểm cao nhất của từng bài tập (bài học, Luyện thêm) | Lấy điểm cao hơn |
 | `progress`, khóa `hsk1:sr:…`, `hskmy:sr:…` | Lịch ôn từng chữ: `phút ôn cuối:bậc` | Lấy lần ôn mới hơn |
 | `progress`, khóa `hsk:last`, `hsk:speed`, `hsk:pen`, `hsk:theme` | Bài đang học, tốc độ đọc, cỡ nét, giao diện | Lấy theo tài khoản |
 | `my_words` | Từ user tự thêm | |
@@ -72,12 +74,18 @@ Lưu ý khi soạn:
 - Trong đáp án, dấu `/` nghĩa là "hoặc". Ngày tháng viết `20-8`.
 - Kho mp3 pinyin thiếu `xiang2` và `xiu1`. Với bài "nghe và chọn âm", kiểm tra file âm có tồn tại trước.
 
+## Luyện thêm
+- Làm theo các file chủ dự án gửi ngày 18/12/2026 trong Downloads: Excel "3000 bài tập sắp xếp câu hsk1-6", sách "Hack não 3000 chữ Hán", "HANZII DICT ngữ pháp", "Luyện nói tiếng Trung cấp tốc" tập 1 và 2 (汉语口语速成). Đây là sách có bản quyền: **chỉ lấy kiểu bài, chủ đề và cấp độ; câu, giải thích, mẹo nhớ và hội thoại đều tự viết**.
+- Lối vào: link Luyện thêm trên thanh trên cùng, khối Luyện thêm ở cuối trang chủ, ô chọn bài trên điện thoại. Thanh bên của mục chỉ liệt kê các bài của mục đó.
+- Thêm bài: thêm vào mảng của file tương ứng; `node --test` báo câu thiếu đáp án, lựa chọn trùng, cách sắp khác sai chữ. Câu sắp xếp có thể đúng theo nhiều thứ tự thì phải ghi các cách khác (thường là trạng ngữ thời gian đứng trước hay sau chủ ngữ).
+- Bài tập sắp xếp và luyện nói có nút nghe lại cả câu sau khi chấm (trường `hear`).
+
 ## Guest và user
 Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người không đăng nhập, **user** là người đã đăng nhập (và được mời).
 
 | Chức năng | Guest | User |
 |---|---|---|
-| Từ vựng, luyện đọc, bài tập, luyện đề, thi thử | Có, điểm lưu trên máy | Có, điểm lưu theo tài khoản |
+| Từ vựng, luyện đọc, bài tập, luyện đề, thi thử, Luyện thêm | Có, điểm lưu trên máy | Có, điểm lưu theo tài khoản |
 | Đổi giao diện sáng, tối | Có | Có, đi theo tài khoản |
 | Luyện viết trong bài | Có, tự chấm, lịch ôn lưu trên máy; nút Kiểm tra bị khóa, có tooltip báo cần đăng nhập | Có, AI chấm |
 | Ôn tập, Từ của tôi | **Không** | Có |
@@ -135,5 +143,5 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - **Để sau, chủ dự án đã hoãn ngày 17/12/2026:** Luyện viết chưa bắt được chữ chỉ thiếu một nét nhỏ (我 thiếu dấu chấm vẫn được chấm đúng). Cách đã đề xuất: so số nét đã vẽ với số nét chuẩn, chỉ nhắc chứ không chấm sai, vì có người viết liền hai nét.
 - Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
 - Chưa tự thử được trên điện thoại thật: khung Hỏi AI, viết bằng ngón tay, tải ảnh đại diện mới thử ở khổ giả lập. Đã có một góp ý từ người dùng điện thoại (nét to quá), đã thêm cỡ nét.
-- Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt.
+- Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt, kể cả pinyin và mẹo nhớ trong Luyện thêm.
 - Ý tưởng đã nêu, chưa được yêu cầu: hiện từng ô lớn khi viết trên điện thoại; nhắc ôn bằng thông báo.

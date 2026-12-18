@@ -46,6 +46,39 @@ ul { list-style: none; }
 .btn.light { background: var(--gold); color: var(--on-gold); }
 .btn:disabled { background: var(--off); color: var(--muted); cursor: default; }
 
+/* Luyện thêm */
+.extra-home { padding-bottom: 64px; }
+.extra-home h2 { font-size: 24px; font-weight: 750; }
+.extra-home > p { margin: 4px 0 16px; color: var(--muted); }
+.lesson-page .extra-cards { margin-top: 20px; }
+.extra-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.extra-cards a { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; color: var(--muted); text-decoration: none; }
+.extra-cards strong { color: var(--ink); font-size: 18px; }
+.extra-cards small { margin-top: auto; padding-top: 6px; font-size: 14px; }
+.gram .form { display: inline-block; margin-bottom: 10px; padding: 6px 12px; border-radius: 10px; background: var(--main-soft); color: var(--main-deep); font-weight: 650; }
+.ex-list { display: grid; gap: 8px; margin-top: 12px; padding: 0; list-style: none; }
+.ex-list li { display: flex; align-items: center; gap: 8px; }
+.ex-list .hz { display: block; font-size: 20px; }
+.ex-list .py { display: block; font-weight: 600; }
+.ex-list .vi { display: block; color: var(--muted); }
+.rad h2 { display: flex; align-items: center; gap: 14px; }
+.rad h2 .tile { --t: 56px; }
+.rad h2 small { display: block; color: var(--muted); font-size: 15px; font-weight: 500; }
+.rad-chars { display: flex; flex-wrap: wrap; gap: 10px; }
+.rad-chars button { display: grid; justify-items: center; gap: 4px; min-width: 96px; padding: 10px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); }
+.rad-chars button:hover { border-color: var(--main); }
+.rad-chars .tile { --t: 52px; }
+.rad-chars small { color: var(--muted); font-size: 13px; text-align: center; max-width: 120px; }
+.tips { margin-top: 14px; padding-left: 20px; color: var(--muted); }
+.tips li + li { margin-top: 4px; }
+.dialog td { vertical-align: top; }
+.dialog .num { font-weight: 700; color: var(--main); }
+.dialog .line-zh { font-family: var(--hz); font-size: 22px; line-height: 1.4; }
+.dialog .py, .dialog .mean { display: block; }
+.dialog .mean { color: var(--muted); }
+body.hide-hz .word .line-zh:not(.shown) { color: transparent; background: var(--mask); border-radius: 6px; }
+.explain .play { display: inline-grid; vertical-align: middle; width: 36px; height: 36px; margin-right: 4px; }
+
 /* Thanh trên */
 .top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 16px; height: var(--top); }
