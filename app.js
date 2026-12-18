@@ -1,6 +1,6 @@
 import { LEVELS } from "./levels.js";
 import { TRACKS } from "./them/index.js";
-import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvatar, myWords, checkingLogin, setPassword } from "./account.js";
+import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvatar, myWords, checkingLogin, setPassword, reminder } from "./account.js";
 import { startMyWords } from "./mywords.js";
 import { toJpeg } from "./image.js";
 import { initChat } from "./chat.js";
@@ -267,6 +267,9 @@ const settingsView = () => `<section class="card block"><h2 id="theme-name">Giao
       <div class="choice" role="group" aria-labelledby="speed-name">${[[.75, "Chậm"], [1, "Bình thường"], [1.25, "Nhanh"]].map(([x, t]) =>
         `<button data-speed="${x}" aria-pressed="${speed() === x}">${t}</button>`).join("")}</div>
       <p class="note">Áp dụng cho mọi âm thanh trên web. Bấm vào để nghe thử.</p></section>
+    <section class="card block"><h2>Nhắc ôn</h2>
+      <p>Khi có chữ đến hạn viết lại, web gửi thông báo tới thiết bị này, mỗi ngày nhiều nhất một lần, vào giờ bạn chọn.</p>
+      <div class="remind" id="remind"><p class="note">Đang kiểm tra…</p></div></section>
     <section class="card block"><h2>Mật khẩu</h2>
       <p>Đặt mật khẩu để lần sau đăng nhập bằng <strong>${esc(me().email)}</strong> và mật khẩu, không cần Google. Vẫn là tài khoản này, giữ nguyên điểm và lịch ôn.</p>
       <form class="password" id="password-form">
@@ -279,6 +282,33 @@ const settingsView = () => `<section class="card block"><h2 id="theme-name">Giao
         <p class="people-msg" id="password-msg" role="status"></p>
       </form>
       <p class="note">Ít nhất 8 ký tự. Quên mật khẩu thì đăng nhập bằng Google rồi đặt lại ở đây.</p></section>`;
+// Mục Nhắc ôn trong Cài đặt. Bật ở thiết bị nào thì nhắc ở thiết bị đó.
+async function paintRemind(msg = "") {
+  const box = $("remind"), apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+  if (!reminder.supported()) return void (box.innerHTML = `<p class="note">${apple
+    ? "Trên iPhone, iPad: bấm nút Chia sẻ, chọn Thêm vào Màn hình chính, rồi mở web từ biểu tượng đó để bật nhắc."
+    : "Trình duyệt này không nhận được thông báo của web. Hãy thử Chrome, Edge, Firefox hoặc Safari bản mới."}</p>`);
+  const hour = await reminder.hour().catch(() => null);
+  if (!$("remind")) return; // đã sang trang khác
+  const pick = hour ?? 20;
+  box.innerHTML = `<p><strong>${hour === null ? "Đang tắt trên thiết bị này." : `Đang bật, nhắc lúc ${hour} giờ.`}</strong></p>
+    <div class="remind-row"><label>Giờ nhắc <select id="remind-hour">${Array.from({ length: 18 }, (_, i) => i + 6).map(h =>
+      `<option value="${h}"${h === pick ? " selected" : ""}>${h} giờ</option>`).join("")}</select></label>
+      <button class="btn" data-remind="on">${hour === null ? "Bật nhắc" : "Lưu giờ"}</button>
+      ${hour === null ? "" : `<button class="soft" data-remind="test">Gửi thử</button><button class="soft" data-remind="off">Tắt nhắc</button>`}</div>
+    <p class="people-msg" id="remind-msg" role="status">${esc(msg)}</p>
+    ${Notification.permission === "denied" ? `<p class="note">Bạn đang chặn thông báo của web này. Hãy mở lại quyền thông báo trong cài đặt trình duyệt.</p>` : ""}`;
+}
+async function onRemindClick(e) {
+  const btn = e.target.closest("[data-remind]");
+  if (!btn) return;
+  const act = btn.dataset.remind;
+  document.querySelectorAll("[data-remind]").forEach(b => { b.disabled = true; });
+  $("remind-msg").textContent = act === "test" ? "Đang gửi thử…" : "Đang lưu…";
+  const problem = act === "on" ? await reminder.on(+$("remind-hour").value) : act === "test" ? await reminder.test() : (await reminder.off(), "");
+  if (!$("remind")) return;
+  await paintRemind(problem || (act === "on" ? "Đã lưu. Web sẽ nhắc khi có chữ đến hạn." : act === "test" ? "Đã gửi thử, thông báo sẽ hiện trong giây lát." : "Đã tắt nhắc trên thiết bị này."));
+}
 function onSpeedClick(e) {
   const btn = e.target.closest("[data-speed]");
   if (!btn) return;
@@ -464,6 +494,7 @@ function render() {
   $("app").innerHTML = extra ? extraView(r) : page ? accountView(r) : review ? reviewView(r) : mine ? myWordsView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
   if ($("invite")) loadPeople();
   if ($("my-avatar")) paintProfile();
+  if ($("remind")) paintRemind();
   if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak,
     store: { get: store.get, set(k, x) { store.set(k, x); paintTop(r); } } }); // ôn xong từ nào thì số trên thanh giảm ngay
   if ($("my-words")) startMyWords($("my-words"), { speak, practiceUrl: "#tu-cua-toi/luyen-viet", lessonOf: hz => {
@@ -494,6 +525,7 @@ document.addEventListener("click", e => {
   onQuizClick(e);
   onPeopleClick(e);
   onSpeedClick(e);
+  onRemindClick(e);
   onThemeClick(e);
   const pick = e.target.closest("[data-avatar]");
   if (pick) changeAvatar(pick.dataset.avatar || null);

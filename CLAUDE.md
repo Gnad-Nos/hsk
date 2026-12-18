@@ -35,7 +35,8 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
-| Ô vẽ chữ dùng chung | `board.js` | Ba cỡ nét; ảnh gửi AI luôn dùng một độ dày cố định |
+| Ô vẽ chữ dùng chung | `board.js` | Ba cỡ nét; ảnh gửi AI luôn dùng một độ dày cố định; điện thoại (≤640px) hiện từng ô lớn, có nút chuyển chữ |
+| Nhắc ôn bằng thông báo | `account.js` (`reminder`), `sw.js`, `supabase/functions/remind` | Bật trong Cài đặt, riêng từng thiết bị |
 | Từ của tôi (người học tự thêm từ) | `mywords.js` | Bảng `my_words`; lịch ôn dùng mã `hskmy`, chung mọi cấp HSK |
 | Thu nhỏ ảnh (chat, ảnh đại diện) | `image.js` | |
 | Màu và bố cục, giao diện sáng và tối | `style.css`, `theme.js` | `theme.js` chạy trước khi trang hiện để không bị nháy |
@@ -55,6 +56,8 @@ Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp l�
 | `profiles` | Ảnh đại diện | |
 | `invited` | Ai được mời, ai là chủ web (`owner`), số lượt AI mỗi ngày (`ai_limit`) | |
 | `ai_usage` | Số lượt AI mỗi ngày | |
+| `push_subs` | Thiết bị bật nhắc ôn: địa chỉ nhận thông báo, giờ nhắc, ngày đã nhắc | |
+| `push_keys` | Cặp khóa ký thông báo, hàm `remind` tự tạo; chỉ máy chủ đọc được | |
 
 Đăng xuất thì xóa dữ liệu trên máy sau khi đã lưu lên tài khoản, trừ `hsk:theme`. Khóa mới phải bắt đầu bằng `hsk`, giá trị tối đa 40 ký tự (luật trong `supabase/schema.sql`).
 
@@ -104,6 +107,15 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Ôn tập gộp mọi cấp HSK và Từ của tôi. Web chỉ nhắc khi người học mở web, chưa gửi thông báo.
 - Từ của tôi: tối đa 5 chữ; từ đã có trong bài học thì không cho thêm trùng; danh sách hiện từng 20 từ, có ô tìm không cần gõ dấu.
 
+## Nhắc ôn bằng thông báo
+- User bật ở Cài đặt > Nhắc ôn, chọn giờ (6 đến 23 giờ, giờ Việt Nam). Mỗi thiết bị bật riêng, tối đa 5 thiết bị mỗi người. Có nút Gửi thử.
+- Supabase `pg_cron` (lịch `nhac-on-moi-gio`) gọi hàm `remind` mỗi đầu giờ. Hàm hỏi `due_reminders()`: ai đúng giờ, hôm nay chưa nhắc, còn được mời và có chữ đến hạn (cách tính hạn giống `srs.js`, ngày mới từ 4 giờ sáng). Mỗi thiết bị nhiều nhất một lần mỗi ngày.
+- Thông báo không kèm nội dung; câu nhắc viết sẵn trong `sw.js`, bấm vào mở `#on-tap`. Gửi thử cũng hiện đúng câu đó.
+- Hàm `remind` tắt Verify JWT vì lịch chạy gọi không kèm khóa; giới hạn gửi do cơ sở dữ liệu kiểm tra. Khóa ký thông báo do hàm tự tạo và cất ở `push_keys`, không ai phải dán khóa.
+- iPhone, iPad chỉ nhận được khi web đã được Thêm vào Màn hình chính và mở từ biểu tượng đó (iOS 16.4 trở lên).
+- Đăng xuất thì tắt nhắc trên thiết bị đó. Địa chỉ báo hết hạn (404, 410) thì tự xóa.
+- Kiểm tra hàm: `deno test --allow-env supabase/functions/remind/check.ts`.
+
 ## Đăng nhập và AI
 - Chỉ người trong danh sách mời mới lưu điểm và dùng AI. Chủ web thêm, xóa người ở avatar > Hồ sơ > Quản lý người học.
 - Hai cách đăng nhập, cùng một tài khoản (Supabase gộp theo email): Google, hoặc email và mật khẩu. Bấm Đăng nhập mở hộp `#login` trong `index.html`.
@@ -145,4 +157,4 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
 - Chưa tự thử được trên điện thoại thật: khung Hỏi AI, viết bằng ngón tay, tải ảnh đại diện mới thử ở khổ giả lập. Đã có một góp ý từ người dùng điện thoại (nét to quá), đã thêm cỡ nét.
 - Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt, kể cả pinyin và mẹo nhớ trong Luyện thêm.
-- Ý tưởng đã nêu, chưa được yêu cầu: hiện từng ô lớn khi viết trên điện thoại; nhắc ôn bằng thông báo.
+- Nhắc ôn và ô viết lớn trên điện thoại mới thử ở bản thử và giả lập; chưa thử thông báo thật trên điện thoại.

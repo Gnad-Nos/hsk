@@ -120,6 +120,7 @@ async function logout() {
   // Máy dùng chung: chỉ xóa điểm trên máy khi chắc chắn đã lưu lên tài khoản.
   const saved = await push(localRows());
   if (!saved && !confirm("Chưa lưu được điểm mới nhất lên tài khoản. Vẫn đăng xuất? Điểm sẽ được giữ trên máy này.")) return;
+  await reminder.off().catch(() => {}); // máy dùng chung: người sau không nhận nhắc của người trước
   await sb.auth.signOut({ scope: "local" });
   user = null;
   if (saved) for (const r of localRows()) if (r.key !== "hsk:theme") localStorage.removeItem(r.key); // giao diện là của máy, giữ lại
@@ -134,6 +135,39 @@ export async function setPassword(password) {
     : error.code === "reauthentication_needed" ? "Để an toàn, hãy đăng xuất, đăng nhập lại rồi đặt mật khẩu ngay."
     : "Chưa lưu được mật khẩu. Hãy kiểm tra mạng rồi thử lại.";
 }
+// Nhắc ôn bằng thông báo đẩy, bật riêng cho từng thiết bị. Máy chủ (hàm remind) gửi mỗi ngày nhiều nhất một lần, vào giờ đã chọn, khi có chữ đến hạn.
+const rawKey = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), c => c.charCodeAt(0));
+const pushSub = async () => (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription() ?? null;
+export const reminder = {
+  supported: () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
+  async hour() { // null: thiết bị này chưa bật
+    const sub = await pushSub();
+    if (!sub) return null;
+    const { data } = await sb.from("push_subs").select("hour").eq("endpoint", sub.endpoint).maybeSingle();
+    return data?.hour ?? null;
+  },
+  async on(hour) { // trả về câu báo lỗi, hoặc "" khi xong
+    if (await Notification.requestPermission() !== "granted") return "Web chưa được phép gửi thông báo. Hãy bấm Cho phép khi trình duyệt hỏi, hoặc mở quyền thông báo cho web này trong cài đặt trình duyệt.";
+    const { data, error } = await sb.functions.invoke("remind", { method: "GET" });
+    if (error || !data?.publicKey) return "Chưa bật được. Hãy kiểm tra mạng rồi thử lại.";
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    try { sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: rawKey(data.publicKey) }); }
+    catch { return "Trình duyệt chưa cho đăng ký nhận thông báo. Hãy thử lại sau."; }
+    const { error: saved } = await sb.from("push_subs").upsert({ endpoint: sub.endpoint, hour }, { onConflict: "endpoint" });
+    return !saved ? "" : /too many/.test(saved.message) ? "Bạn đã bật nhắc trên 5 thiết bị. Hãy tắt ở một thiết bị cũ trước." : "Chưa lưu được. Hãy kiểm tra mạng rồi thử lại.";
+  },
+  async test() {
+    const { data, error } = await sb.functions.invoke("remind", { body: { test: true } });
+    return error ? "Chưa gửi được. Hãy kiểm tra mạng rồi thử lại." : data.sent ? "" : data.failed ? "Dịch vụ thông báo của trình duyệt chưa nhận. Hãy thử lại sau." : "Vừa gửi thử rồi. Đợi một phút rồi thử lại.";
+  },
+  async off() {
+    const sub = await pushSub();
+    if (!sub) return;
+    await sb.from("push_subs").delete().eq("endpoint", sub.endpoint);
+    await sub.unsubscribe().catch(() => {});
+  },
+};
 const LOGIN_ERRORS = { invalid_credentials: "Email hoặc mật khẩu không đúng. Chưa đặt mật khẩu thì hãy đăng nhập bằng Google.",
   email_not_confirmed: "Email hoặc mật khẩu không đúng. Chưa đặt mật khẩu thì hãy đăng nhập bằng Google.",
   over_request_rate_limit: "Bạn thử nhiều lần quá. Hãy đợi vài phút rồi thử lại.", email_provider_disabled: "Đăng nhập bằng mật khẩu chưa được bật. Hãy đăng nhập bằng Google." };

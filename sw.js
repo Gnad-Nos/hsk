@@ -5,6 +5,17 @@ self.addEventListener("install", e => {
   self.skipWaiting(); // dùng ngay bản sw.js mới, không đợi đóng hết các tab
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
 });
+// Nhắc ôn: máy chủ gửi thông báo không kèm nội dung, câu nhắc viết sẵn ở đây. Bấm vào thì mở trang Ôn tập.
+self.addEventListener("push", e => e.waitUntil(self.registration.showNotification("Đến giờ ôn chữ", {
+  body: "Có chữ đến hạn viết lại hôm nay. Bấm để ôn.", icon: "icon-192.png", badge: "icon-192.png", tag: "on-tap" })));
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL("./#on-tap", self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: "window" }).then(tabs => {
+    const tab = tabs.find(t => t.url.startsWith(self.registration.scope));
+    return tab ? tab.navigate(url).then(t => t?.focus()) : clients.openWindow(url);
+  }));
+});
 self.addEventListener("fetch", e => {
   const { request: req } = e, font = req.destination === "font";
   if (req.method !== "GET") return;

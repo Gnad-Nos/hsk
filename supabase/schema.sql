@@ -116,3 +116,88 @@ grant select, insert (hanzi, pinyin, meaning), delete on public.my_words to auth
 create policy "chi tu cua minh" on public.my_words for all to authenticated
   using      (user_id = (select auth.uid()) and (select public.is_invited()))
   with check (user_id = (select auth.uid()) and (select public.is_invited()));
+
+-- Nhắc ôn bằng thông báo đẩy (hàm remind). Mỗi trình duyệt bật nhắc là một dòng; chỉ nhận địa chỉ của dịch vụ đẩy của hãng trình duyệt.
+create table public.push_subs (
+  endpoint  text primary key check (char_length(endpoint) <= 1000 and endpoint ~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/[^\s]+$'),
+  user_id   uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  hour      int  not null default 20 check (hour between 0 and 23), -- giờ Việt Nam
+  last_sent date,        -- ngày đã nhắc, mỗi ngày nhiều nhất một lần
+  last_test timestamptz  -- lần gửi thử gần nhất, cách nhau ít nhất một phút
+);
+alter table public.push_subs enable row level security;
+revoke all on public.push_subs from anon, authenticated;
+grant select (endpoint, hour), insert (endpoint, hour), update (endpoint, hour), delete on public.push_subs to authenticated;
+create policy "chi dang ky cua minh" on public.push_subs for all to authenticated
+  using      (user_id = (select auth.uid()) and (select public.is_invited()))
+  with check (user_id = (select auth.uid()) and (select public.is_invited()));
+
+-- Mỗi người tối đa 5 thiết bị nhận nhắc.
+create function public.push_subs_limit() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.push_subs where user_id = new.user_id) >= 5 then raise exception 'too many devices'; end if;
+  return new;
+end;
+$$;
+create trigger push_subs_limit before insert on public.push_subs for each row execute function public.push_subs_limit();
+revoke all on function public.push_subs_limit() from public, anon, authenticated;
+
+-- Cặp khóa VAPID do hàm remind tự tạo lần đầu. Chỉ service role đọc được.
+create table public.push_keys (
+  id int primary key default 1 check (id = 1),
+  public_key  text  not null,
+  private_jwk jsonb not null
+);
+alter table public.push_keys enable row level security;
+revoke all on public.push_keys from anon, authenticated;
+
+-- Ai cần nhắc lúc này: đúng giờ đã chọn, hôm nay chưa nhắc, còn được mời và có ít nhất một chữ đến hạn.
+-- Cách tính hạn giống srs.js: ngày mới bắt đầu lúc 4 giờ sáng giờ Việt Nam (UTC+7-4 = +3 giờ).
+-- test_user: gửi thử ngay cho người đó, bỏ qua giờ và số chữ đến hạn.
+-- shortcut: đếm mọi khóa :sr: trên máy chủ, kể cả chữ đã xóa khỏi Từ của tôi; nếu bị nhắc thừa thì lọc thêm theo bảng my_words.
+create function public.due_reminders(test_user uuid default null)
+returns table (endpoint text, due bigint)
+language sql stable security definer set search_path = '' as $$
+  with cards as (
+    select p.user_id, split_part(p.value, ':', 1)::bigint as mins, split_part(p.value, ':', 2)::int as box
+    from public.progress p where p.key like 'hsk%:sr:%' and p.value ~ '^\d+:[0-6]$'
+  ), due as (
+    select c.user_id, count(*) as n from cards c
+    where floor((c.mins * 60 + 3 * 3600) / 86400.0) + (array[0, 1, 3, 7, 16, 35, 90])[c.box + 1]
+          <= floor((extract(epoch from now()) + 3 * 3600) / 86400.0)
+    group by c.user_id
+  )
+  select s.endpoint, coalesce(d.n, 0)
+  from public.push_subs s
+  join auth.users u on u.id = s.user_id and u.email_confirmed_at is not null
+  join public.invited i on i.email = lower(u.email)
+  left join due d on d.user_id = s.user_id
+  where case when test_user is not null
+    then s.user_id = test_user and (s.last_test is null or s.last_test < now() - interval '1 minute')
+    else s.hour = extract(hour from now() at time zone 'Asia/Ho_Chi_Minh')::int
+      and (s.last_sent is null or s.last_sent < (now() at time zone 'Asia/Ho_Chi_Minh')::date)
+      and d.n > 0
+  end;
+$$;
+-- Ghi lại kết quả gửi: gửi được thì đánh dấu, địa chỉ đã hết hạn (404, 410) thì xóa.
+create function public.reminded(sent text[], gone text[], test boolean)
+returns void language sql security definer set search_path = '' as $$
+  update public.push_subs set
+    last_sent = case when test then last_sent else (now() at time zone 'Asia/Ho_Chi_Minh')::date end,
+    last_test = case when test then now() else last_test end
+  where endpoint = any(sent);
+  delete from public.push_subs where endpoint = any(gone);
+$$;
+revoke all on function public.due_reminders(uuid) from public, anon, authenticated;
+revoke all on function public.reminded(text[], text[], boolean) from public, anon, authenticated;
+grant execute on function public.due_reminders(uuid) to service_role;
+grant execute on function public.reminded(text[], text[], boolean) to service_role;
+
+-- Mỗi đầu giờ gọi hàm remind; hàm tự lọc ai đến giờ và có chữ đến hạn. Hàm không cần khóa nên lịch không chứa bí mật nào.
+create extension if not exists pg_cron;
+create extension if not exists pg_net with schema extensions;
+select cron.schedule('nhac-on-moi-gio', '0 * * * *', $cron$
+  select net.http_post(url := 'https://kjeloblyvtsvjegdurak.supabase.co/functions/v1/remind',
+    headers := '{"Content-Type": "application/json"}'::jsonb, body := '{}'::jsonb, timeout_milliseconds := 60000);
+$cron$);
