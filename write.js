@@ -114,13 +114,12 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       return true;
     }
     const skip = btn("Bỏ qua", () => { if (!busy) card(); });
-    const hint = btn("Gợi ý pinyin", () => hint.replaceWith(el("span", { className: "py", textContent: w[1] })));
     foot.append(check, reveal, skip);
 
     root.replaceChildren(el("section", { className: "card write" },
       el("div", { className: "write-top" }, el("span", { textContent: `${isNew ? "Từ mới" : item.retry ? "Viết lại" : "Ôn lại"}${from === lesson ? "" : ` · ${from.label ?? `Bài ${from.n}`}`}` }), el("span", { textContent: `Còn ${new Set([w[0], ...queue.map(x => x.w[0])]).size} từ` })),
       el("h2", { textContent: promptOf(w) }),
-      el("div", { className: "write-hint" }, el("span", { textContent: `${n} chữ` }), hint, ...(isNew ? [el("span", { textContent: "Chưa biết chữ này thì bấm Xem đáp án, lát nữa web hỏi lại." })] : [])),
+      el("div", { className: "write-hint" }, el("span", { textContent: `${n} chữ` }), el("span", { className: "py-say" }, el("span", { className: "py", textContent: w[1] }), playBtn(w[0], speak)), ...(isNew ? [el("span", { textContent: "Chưa biết chữ này thì bấm Xem đáp án, lát nữa web hỏi lại." })] : [])),
       board.pads, board.tools, note, result, foot));
   }
 

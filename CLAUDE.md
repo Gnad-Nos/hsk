@@ -96,7 +96,7 @@ Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người 
 Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc bằng `forUser()` trong `app.js`; link hoặc tab chỉ cho user thì thêm class `user-only`. Chức năng mới chưa rõ cho ai thì hỏi.
 
 ## Luyện viết hoạt động thế nào
-- Mỗi lượt: từ đến hạn trước, rồi 5 từ mới của bài. Web chỉ đưa nghĩa tiếng Việt, số chữ và nút gợi ý pinyin.
+- Mỗi lượt: từ đến hạn trước, rồi 5 từ mới của bài. Web đưa nghĩa tiếng Việt, số chữ, pinyin và nút loa để nghe đọc.
 - **Không hiện chữ mẫu mờ** trong ô: người học phải tự nhớ. Chưa biết thì bấm Xem đáp án, chọn Chưa nhớ, web hỏi lại trong lượt đó.
 - Nhớ thì lên một bậc (1, 3, 7, 16, 35, 90 ngày), quên thì về đầu. Ngày mới tính từ 4 giờ sáng.
 - **Chỉ lần chấm đầu tiên quyết định lịch.** Bấm Viết lại, hoặc Ẩn đáp án để viết tiếp nét đang vẽ, sau khi đã chấm hay đã xem đáp án chỉ để luyện tay.
