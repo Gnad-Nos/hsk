@@ -289,7 +289,7 @@ function onSpeedClick(e) {
 // Phần Quản lý người học trong Hồ sơ của chủ web
 const peopleCard = `<section class="card block"><h2>Quản lý người học</h2>
       <form class="invite" id="invite"><label for="email">Gmail của người mới</label>
-        <div><input id="email" type="email" required maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ten@gmail.com"><button class="btn">Thêm</button></div></form>
+        <div><input id="email" type="email" required maxlength="254" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mail@gmail.com"><button class="btn">Thêm</button></div></form>
       <p class="people-msg" id="people-msg" role="status"></p>
       <ul class="people" id="people"><li>Đang tải danh sách…</li></ul></section>`;
 const PAGES = new Map([["ho-so", ["Hồ sơ", profileView]], ["cai-dat", ["Cài đặt", settingsView]], ["quan-ly", ["Hồ sơ", profileView]]]); // quan-ly: link cũ
