@@ -1,5 +1,5 @@
 import { LEVELS } from "./levels.js";
-import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvatar, myWords, checkingLogin } from "./account.js";
+import { store, initAccount, explain, people, me, AVATARS, paintAvatar, saveAvatar, myWords, checkingLogin, setPassword } from "./account.js";
 import { startMyWords } from "./mywords.js";
 import { toJpeg } from "./image.js";
 import { initChat } from "./chat.js";
@@ -228,7 +228,19 @@ const settingsView = () => `<section class="card block"><h2 id="theme-name">Giao
     <section class="card block"><h2 id="speed-name">Tốc độ đọc</h2>
       <div class="choice" role="group" aria-labelledby="speed-name">${[[.75, "Chậm"], [1, "Bình thường"], [1.25, "Nhanh"]].map(([x, t]) =>
         `<button data-speed="${x}" aria-pressed="${speed() === x}">${t}</button>`).join("")}</div>
-      <p class="note">Áp dụng cho mọi âm thanh trên web. Bấm vào để nghe thử.</p></section>`;
+      <p class="note">Áp dụng cho mọi âm thanh trên web. Bấm vào để nghe thử.</p></section>
+    <section class="card block"><h2>Mật khẩu</h2>
+      <p>Đặt mật khẩu để lần sau đăng nhập bằng <strong>${esc(me().email)}</strong> và mật khẩu, không cần Google. Vẫn là tài khoản này, giữ nguyên điểm và lịch ôn.</p>
+      <form class="password" id="password-form">
+        <input type="email" value="${esc(me().email)}" autocomplete="username" hidden readonly>
+        <label for="new-password">Mật khẩu mới</label>
+        <input id="new-password" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+        <label for="new-password-2">Nhập lại mật khẩu mới</label>
+        <input id="new-password-2" type="password" required minlength="8" maxlength="72" autocomplete="new-password">
+        <button class="btn">Lưu mật khẩu</button>
+        <p class="people-msg" id="password-msg" role="status"></p>
+      </form>
+      <p class="note">Ít nhất 8 ký tự. Quên mật khẩu thì đăng nhập bằng Google rồi đặt lại ở đây.</p></section>`;
 function onSpeedClick(e) {
   const btn = e.target.closest("[data-speed]");
   if (!btn) return;
@@ -264,6 +276,18 @@ document.addEventListener("submit", async e => {
     e.preventDefault();
     const n = e.target.querySelector("input").valueAsNumber;
     return changePeople(e.target.querySelector("button"), people.setLimit(who, n), `${who}: ${n} lượt AI mỗi ngày.`);
+  }
+  if (e.target.id === "password-form") {
+    e.preventDefault();
+    const [a, b] = [$("new-password"), $("new-password-2")], btn = e.submitter ?? e.target.querySelector("button");
+    if (a.value !== b.value) return void ($("password-msg").textContent = "Hai lần nhập mật khẩu chưa giống nhau.");
+    btn.disabled = true;
+    const problem = await setPassword(a.value);
+    btn.disabled = false;
+    if (!$("password-msg")) return;
+    $("password-msg").textContent = problem || "Đã lưu. Lần sau bạn đăng nhập bằng email và mật khẩu này được.";
+    if (!problem) a.value = b.value = "";
+    return;
   }
   if (e.target.id !== "invite") return;
   e.preventDefault();

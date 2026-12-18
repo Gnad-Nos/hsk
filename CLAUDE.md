@@ -28,7 +28,7 @@ HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang 
 | Bài tập | `hsk1/exercises.js` | Cách viết câu ghi ở đầu file |
 | Luyện đề từng bài và câu chung | `hsk1/exams.js` | Cách viết câu ghi ở đầu file |
 | Danh sách cấp HSK | `levels.js` | Có hướng dẫn thêm HSK 2 |
-| Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase + Google |
+| Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase; Google hoặc email và mật khẩu |
 | Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện |
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
@@ -98,6 +98,10 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 
 ## Đăng nhập và AI
 - Chỉ người trong danh sách mời mới lưu điểm và dùng AI. Chủ web thêm, xóa người ở avatar > Hồ sơ > Quản lý người học.
+- Hai cách đăng nhập, cùng một tài khoản (Supabase gộp theo email): Google, hoặc email và mật khẩu. Bấm Đăng nhập mở hộp `#login` trong `index.html`.
+- Mật khẩu chỉ đặt được khi đã đăng nhập: vào Cài đặt > Mật khẩu (`setPassword()` trong `account.js`). Người mới phải đăng nhập Google một lần để chứng minh là chủ email. Quên mật khẩu thì đăng nhập Google rồi đặt lại.
+- **Web chưa gửi được email:** dịch vụ email có sẵn của Supabase chỉ gửi cho thành viên dự án. Vì vậy không có tự đăng ký bằng mật khẩu, không có link đặt lại mật khẩu. Muốn có thì chủ dự án phải đăng ký dịch vụ gửi email (SMTP) và tự dán khóa vào Supabase.
+- Supabase phải để **Confirm email** bật: tắt thì người lạ tự đăng ký được bằng email của người được mời.
 - Ai có Gmail cũng qua được màn hình Google (ứng dụng "HSK web" đã In production), nhưng không có trong danh sách thì web đăng xuất ngay.
 - Quyền do Supabase kiểm tra (`supabase/schema.sql`), không dựa vào code trên trình duyệt.
 - AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm bốn việc: giải thích câu sai, trò chuyện, đọc chữ viết tay, tra từ tự thêm (đọc chữ trước, rồi mới so với nghĩa; gọi AI hai lần nhưng tính một lượt).

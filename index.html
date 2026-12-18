@@ -49,6 +49,21 @@
     </div>
   </div>
 </header>
+<dialog class="login card" id="login" aria-labelledby="login-title">
+  <button class="close" id="login-close" aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  <h2 id="login-title">Đăng nhập</h2>
+  <form id="login-form">
+    <label for="login-email">Email</label>
+    <input id="login-email" type="email" autofocus required maxlength="254" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ten@gmail.com">
+    <label for="login-password">Mật khẩu</label>
+    <input id="login-password" type="password" required maxlength="72" autocomplete="current-password">
+    <p class="login-msg" id="login-msg" role="alert"></p>
+    <button class="btn">Đăng nhập</button>
+  </form>
+  <p class="or">hoặc</p>
+  <button class="soft" id="login-google">Đăng nhập bằng Google</button>
+  <p class="note">Chưa có mật khẩu? Đăng nhập bằng Google một lần, rồi vào Cài đặt để đặt mật khẩu.</p>
+</dialog>
 <p class="notice" id="notice" role="status"></p>
 <div id="app"></div>
 <footer class="site-foot wrap"><button class="theme-btn" data-theme-toggle><span class="moon"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>Giao diện tối</span><span class="sun"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>Giao diện sáng</span></button><a href="quyen-rieng-tu.html">Quyền riêng tư</a></footer>

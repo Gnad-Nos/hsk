@@ -1,4 +1,4 @@
-// Đăng nhập Google qua Supabase và đồng bộ tiến độ. Chưa điền config.js thì chỉ lưu trong trình duyệt.
+// Đăng nhập (Google, hoặc email và mật khẩu đã đặt trong Cài đặt) qua Supabase và đồng bộ tiến độ. Chưa điền config.js thì chỉ lưu trong trình duyệt.
 import { SUPABASE_URL, SUPABASE_KEY, GOOGLE_CLIENT_ID } from "./config.js";
 
 const KEY = /^hsk[a-z0-9:-]{1,40}$/;
@@ -126,6 +126,18 @@ async function logout() {
   location.assign(location.pathname);
 }
 
+// Đặt hoặc đổi mật khẩu cho tài khoản đang đăng nhập. Cùng email nên vẫn là một tài khoản với đăng nhập Google.
+export async function setPassword(password) {
+  const { error } = await sb.auth.updateUser({ password });
+  return !error ? "" : error.code === "same_password" ? "Mật khẩu mới phải khác mật khẩu đang dùng."
+    : error.code === "weak_password" ? "Mật khẩu quá yếu. Hãy dùng ít nhất 8 ký tự, có cả chữ và số."
+    : error.code === "reauthentication_needed" ? "Để an toàn, hãy đăng xuất, đăng nhập lại rồi đặt mật khẩu ngay."
+    : "Chưa lưu được mật khẩu. Hãy kiểm tra mạng rồi thử lại.";
+}
+const LOGIN_ERRORS = { invalid_credentials: "Email hoặc mật khẩu không đúng. Chưa đặt mật khẩu thì hãy đăng nhập bằng Google.",
+  email_not_confirmed: "Email hoặc mật khẩu không đúng. Chưa đặt mật khẩu thì hãy đăng nhập bằng Google.",
+  over_request_rate_limit: "Bạn thử nhiều lần quá. Hãy đợi vài phút rồi thử lại.", email_provider_disabled: "Đăng nhập bằng mật khẩu chưa được bật. Hãy đăng nhập bằng Google." };
+
 export const myWords = {
   list: () => mine,
   async add({ hanzi, pinyin, meaning }) {
@@ -176,7 +188,23 @@ function initMenu() {
 export function initAccount(render, paintTop) {
   if (!SUPABASE_URL || !SUPABASE_KEY || !GOOGLE_CLIENT_ID) return;
   const fail = () => show("Không kết nối được máy chủ đăng nhập. Hãy thử lại sau.");
-  el("account").addEventListener("click", () => goToGoogle().catch(fail));
+  const dialog = el("login"), msg = el("login-msg"), pass = el("login-password");
+  el("account").addEventListener("click", () => { msg.textContent = ""; dialog.showModal(); });
+  el("login-close").addEventListener("click", () => dialog.close());
+  el("login-google").addEventListener("click", () => goToGoogle().catch(fail));
+  el("login-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = e.submitter ?? e.target.querySelector("button");
+    btn.disabled = true;
+    msg.textContent = "";
+    const { error } = await (await client()).auth.signInWithPassword({ email: el("login-email").value.trim(), password: pass.value }).catch(error => ({ error }));
+    btn.disabled = false;
+    if (error) { msg.textContent = LOGIN_ERRORS[error.code] ?? (error.status === 429 ? LOGIN_ERRORS.over_request_rate_limit : "Không kết nối được máy chủ đăng nhập. Hãy thử lại sau."); return; }
+    pass.value = "";
+    dialog.close();
+    checking = true;
+    resume().catch(fail).then(() => settle(true)); // không được mời thì resume tự đăng xuất và báo
+  });
   el("logout").addEventListener("click", logout);
   initMenu();
   const back = new URLSearchParams(location.hash.slice(1)), token = back.get("id_token");

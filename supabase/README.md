@@ -9,7 +9,7 @@ Ai là chủ web chỉ đổi được trong Supabase > **SQL Editor**: `update 
 
 ## Dựng lại từ đầu
 1. **Supabase:** tạo dự án, chạy `schema.sql` trong SQL Editor rồi thêm email chủ web (lệnh ở đầu file), đưa hàm `functions/explain` lên.
-   Ở **Authentication > Sign In / Providers**: tắt **Email**; bật **Google** và điền mã ứng dụng vào **Client IDs**. Không cần Client Secret.
+   Ở **Authentication > Sign In / Providers**: bật **Email** và để **Confirm email** bật (tắt thì người lạ tự đăng ký được bằng email của người được mời), mật khẩu tối thiểu 8 ký tự; bật **Google** và điền mã ứng dụng vào **Client IDs**. Không cần Client Secret.
 2. **Google Cloud:** tạo màn hình đăng nhập kiểu **External**, bấm **Publish app** để chuyển sang **In production**. Ở chế độ Testing, Google chỉ cho người có trong Test users đăng nhập.
    Người lạ qua được màn hình Google nhưng bị chặn ở danh sách mời.
    Tạo **OAuth client ID > Web application**, ở **Authorized redirect URIs** điền `https://gnad-nos.github.io/hsk/`.
