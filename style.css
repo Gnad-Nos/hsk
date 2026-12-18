@@ -202,6 +202,8 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .chat-head button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; }
 .chat-log { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .chat-hello { color: var(--muted); }
+.chat.dragging::after { content: "Thả ảnh vào đây"; position: absolute; inset: 0; display: grid; place-items: center; border: 3px dashed var(--gold); border-radius: inherit;
+  background: var(--main-soft); color: var(--main-deep); font-size: 18px; font-weight: 700; pointer-events: none; }
 .msg { max-width: 88%; padding: 10px 14px; border-radius: 14px; overflow-wrap: anywhere; white-space: pre-line; }
 .msg img { display: block; max-width: 100%; max-height: 200px; margin-bottom: 8px; border-radius: 8px; }
 .msg.mine { align-self: end; background: var(--ink); color: var(--card); }

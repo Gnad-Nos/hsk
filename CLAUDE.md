@@ -31,7 +31,7 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 | Danh sách cấp HSK | `levels.js` | Có hướng dẫn thêm HSK 2 |
 | Luyện thêm | `them/index.js` và `sapxep.js`, `nguphap.js`, `chuhan.js`, `noi.js` | Địa chỉ `#luyen-them/<mục>/<bài>`; cách viết dữ liệu ghi ở đầu mỗi file |
 | Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase; Google hoặc email và mật khẩu |
-| Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện |
+| Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện; ảnh: chọn, dán hoặc kéo thả vào khung |
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |

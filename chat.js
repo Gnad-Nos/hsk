@@ -80,6 +80,24 @@ export function initChat() {
     // đang gõ dấu tiếng Việt hay pinyin thì Enter là để chọn chữ; trên điện thoại Enter xuống dòng
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); ask(); }
   });
+  // Kéo thả ảnh vào khung. Thả trượt ra ngoài khung thì chặn lại, để trình duyệt không mở ảnh đè lên trang web.
+  const hasFile = e => e.dataTransfer?.types.includes("Files");
+  document.addEventListener("dragover", e => {
+    if (!hasFile(e)) return;
+    e.preventDefault();
+    const inside = !panel.hidden && panel.contains(e.target);
+    e.dataTransfer.dropEffect = inside ? "copy" : "none";
+    panel.classList.toggle("dragging", inside);
+  });
+  document.addEventListener("dragleave", e => { if (!e.relatedTarget || !panel.contains(e.relatedTarget)) panel.classList.remove("dragging"); });
+  document.addEventListener("drop", e => {
+    if (!hasFile(e)) return;
+    e.preventDefault();
+    panel.classList.remove("dragging");
+    if (panel.hidden || !panel.contains(e.target)) return;
+    const file = [...e.dataTransfer.files].find(f => f.type.startsWith("image/"));
+    if (file) attach(file); else note.textContent = "Chỉ thả được ảnh, ví dụ PNG hoặc JPG.";
+  });
   panel.addEventListener("paste", e => {
     const file = [...e.clipboardData.files].find(f => f.type.startsWith("image/"));
     if (file) { e.preventDefault(); attach(file); }
