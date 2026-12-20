@@ -111,7 +111,24 @@ async function resume() { // trả về true khi dữ liệu trên máy vừa đ
   mine = added.data?.map(w => [w.hanzi, w.pinyin, "", w.meaning]) ?? null;
   const saved = await push(toRemote);
   show(saved ? "" : "Chưa lưu được điểm lên tài khoản. Hãy tải lại trang.");
+  markUser();
   return toLocal.length > 0;
+}
+// Ai đang dùng web, chủ web xem ở Quản lý người học. Không lưu IP: user ghi lần cuối mở web và loại máy, guest chỉ đếm mỗi trình duyệt một lượt mỗi ngày.
+const ua = navigator.userAgent, DEVICE = /Mobi/.test(ua) ? "phone" : /iPad|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "tablet" : "computer";
+const ONLINE = 12e4; // user đang mở web thì 2 phút ghi một lần
+function markUser() {
+  const mark = () => { if (user && document.visibilityState === "visible") sb.rpc("mark_seen", { device: DEVICE }).then(() => {}, () => {}); };
+  mark();
+  setInterval(mark, ONLINE);
+  document.addEventListener("visibilitychange", mark);
+}
+async function countGuest() {
+  const today = new Date().toLocaleDateString("sv", { timeZone: "Asia/Ho_Chi_Minh" }), K = "visit-day"; // không bắt đầu bằng hsk nên không đồng bộ lên tài khoản
+  try { if (localStorage.getItem(K) === today) return; } catch { return; }
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/mark_seen`, { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ device: DEVICE }) }).catch(() => null);
+  if (res?.ok) try { localStorage.setItem(K, today); } catch { /* bỏ qua */ }
 }
 const hasSession = () => { try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch { return false; } };
 let checking = hasSession() || /[#&]id_token=/.test(globalThis.location?.hash ?? "");
@@ -191,6 +208,8 @@ export const people = {
   list: () => sb.from("invited").select("email,owner,ai_limit").order("owner", { ascending: false }).order("email"),
   add: email => sb.from("invited").insert({ email }),
   remove: email => sb.from("invited").delete().eq("email", email),
+  seen: () => sb.from("seen").select("email,last_seen,device"),
+  guests: since => sb.from("guest_days").select("day,visits").gte("day", since),
   setLimit: (email, ai_limit) => sb.from("invited").update({ ai_limit }).eq("email", email).select("email").single(), // single: không có dòng nào được sửa thì báo lỗi
 };
 
@@ -248,5 +267,5 @@ export function initAccount(render, paintTop) {
     if (changed === true || document.querySelector("[data-account]")) render(); else paintTop();
   };
   if (token) return void backFromGoogle(token).then(resume).catch(fail).then(settle);
-  if (hasSession()) resume().catch(fail).then(settle); else { checking = false; show(); }
+  if (hasSession()) resume().catch(fail).then(settle); else { checking = false; show(); countGuest(); }
 }

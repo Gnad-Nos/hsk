@@ -201,3 +201,40 @@ select cron.schedule('nhac-on-moi-gio', '0 * * * *', $cron$
   select net.http_post(url := 'https://kjeloblyvtsvjegdurak.supabase.co/functions/v1/remind',
     headers := '{"Content-Type": "application/json"}'::jsonb, body := '{}'::jsonb, timeout_milliseconds := 60000);
 $cron$);
+
+-- Ai đang dùng web, chủ web xem ở Quản lý người học. Không lưu IP.
+-- User: lần cuối mở web và loại máy. Guest: chỉ đếm số trình duyệt mở web mỗi ngày, không biết là ai.
+create table public.seen (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  email text not null,
+  last_seen timestamptz not null default now(),
+  device text not null check (device in ('phone', 'tablet', 'computer'))
+);
+create table public.guest_days (
+  day date primary key,
+  visits int not null default 0
+);
+alter table public.seen enable row level security;
+alter table public.guest_days enable row level security;
+revoke all on public.seen, public.guest_days from anon, authenticated;
+grant select on public.seen, public.guest_days to authenticated;
+create policy "chu web xem lan vao" on public.seen for select to authenticated using ((select public.is_owner()));
+create policy "chu web xem khach" on public.guest_days for select to authenticated using ((select public.is_owner()));
+
+-- Web gọi khi mở trang: user được mời thì ghi lần vào, chưa đăng nhập thì cộng một lượt guest của hôm nay (giờ Việt Nam).
+-- shortcut: ai cũng gọi được nên số guest có thể bị gọi khống cho cao lên; cần chính xác thì phải chặn theo máy ở phía máy chủ.
+create function public.mark_seen(device text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if device not in ('phone', 'tablet', 'computer') then device := 'computer'; end if;
+  if (select public.is_invited()) then
+    insert into public.seen (user_id, email, device)
+      select u.id, lower(u.email), device from auth.users u where u.id = (select auth.uid())
+    on conflict (user_id) do update set last_seen = now(), device = excluded.device, email = excluded.email;
+  elsif (select auth.uid()) is null then
+    insert into public.guest_days (day, visits) values ((now() at time zone 'Asia/Ho_Chi_Minh')::date, 1)
+    on conflict (day) do update set visits = public.guest_days.visits + 1;
+  end if;
+end $$;
+revoke all on function public.mark_seen(text) from public;
+grant execute on function public.mark_seen(text) to anon, authenticated;

@@ -58,6 +58,8 @@ Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp l�
 | `ai_usage` | Số lượt AI mỗi ngày | |
 | `push_subs` | Thiết bị bật nhắc ôn: địa chỉ nhận thông báo, giờ nhắc, ngày đã nhắc | |
 | `push_keys` | Cặp khóa ký thông báo, hàm `remind` tự tạo; chỉ máy chủ đọc được | |
+| `seen` | User: lần cuối mở web, loại máy; web ghi 2 phút một lần khi đang mở | |
+| `guest_days` | Số trình duyệt guest mở web mỗi ngày (giờ Việt Nam), chỉ là con số | |
 
 Đăng xuất thì xóa dữ liệu trên máy sau khi đã lưu lên tài khoản, trừ `hsk:theme`. Khóa mới phải bắt đầu bằng `hsk`, giá trị tối đa 40 ký tự (luật trong `supabase/schema.sql`).
 
@@ -95,6 +97,7 @@ Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người 
 | AI giải thích, Hỏi AI | Không | Có |
 | Hồ sơ, Cài đặt | Không | Có |
 | Quản lý người học | Không | Chỉ chủ web |
+| Bị đếm khi vào web | Mỗi trình duyệt một lượt mỗi ngày, chỉ con số | Lần cuối vào và loại máy |
 
 Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc bằng `forUser()` trong `app.js`; link hoặc tab chỉ cho user thì thêm class `user-only`. Chức năng mới chưa rõ cho ai thì hỏi.
 
@@ -115,6 +118,12 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - iPhone, iPad chỉ nhận được khi web đã được Thêm vào Màn hình chính và mở từ biểu tượng đó (iOS 16.4 trở lên).
 - Đăng xuất thì tắt nhắc trên thiết bị đó. Địa chỉ báo hết hạn (404, 410) thì tự xóa.
 - Kiểm tra hàm: `deno test --allow-env supabase/functions/remind/check.ts`.
+
+## Xem ai đang dùng web
+- Chủ web xem ở Hồ sơ > Quản lý người học: đang online (ghi trong 5 phút qua), lần cuối vào, loại máy của từng user; số guest hôm nay và 7 ngày.
+- Web gọi hàm `mark_seen` khi mở trang (`account.js`: `markUser`, `countGuest`). Guest gọi thẳng bằng `fetch` để khỏi tải thư viện Supabase; khóa `visit-day` trên máy để mỗi ngày đếm một lần.
+- Chủ dự án đã chọn ngày 20/12/2026: **không lưu IP**. Muốn tra IP thì xem log trong trang Supabase.
+- Ai cũng gọi được `mark_seen` nên số guest có thể bị gọi khống cho cao lên.
 
 ## Đăng nhập và AI
 - Chỉ người trong danh sách mời mới lưu điểm và dùng AI. Chủ web thêm, xóa người ở avatar > Hồ sơ > Quản lý người học.

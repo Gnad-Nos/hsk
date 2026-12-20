@@ -188,6 +188,9 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .people li + li { border-top: 1px solid var(--line); }
 #people li { flex-wrap: wrap; gap: 8px 12px; } /* chỉ danh sách người học, không đụng Từ của tôi */
 #people li > span:first-child { flex: 1 1 220px; min-width: 0; }
+.seen { display: block; color: var(--muted); font-size: 14px; }
+.online { color: var(--ok); font-weight: 650; }
+.visitors { margin-top: 12px; color: var(--muted); font-weight: 600; }
 .limit { display: flex; align-items: center; gap: 8px; }
 .limit label { color: var(--muted); font-size: 14px; }
 .limit input { width: 76px; min-height: 44px; margin-left: 6px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
