@@ -147,14 +147,17 @@ test("lịch ôn: nhớ thì giãn dần, quên thì về đầu, ôn sớm khô
   for (const bad of [null, "", "x", "5", "1:9", "9"]) assert.equal(parseCard(bad), null);
 });
 
-test("lượt học: từ đến hạn trước, rồi 5 từ mới của bài, không trùng từ, khóa lưu được", () => {
+test("lượt học: từ đến hạn của bài trước, rồi 5 từ mới; từ bài cũ chỉ ôn ở trang Ôn tập, không trùng từ, khóa lưu được", () => {
   const v = LEVELS[0], L = v.lessons[5], now = new Date(2026, 11, 20, 12).getTime(), db = new Map(), get = k => db.get(k) ?? null;
   const put = (hz, days, box) => db.set(srKey(v.id, hz), cardValue({ last: now - days * 864e5, box }));
   const open = o => buildSession({ level: v.id, lessons: v.lessons, lesson: L, get, now, ...o });
   assert.deepEqual(open().map(x => [x.w[0], x.isNew]), L.words.slice(0, 5).map(w => [w[0], true]));
   put("你", 1, 1); put("好", 9, 2); put("手机", 1, 2);
   const s = open();
-  assert.deepEqual(s.map(x => x.w[0]), ["好", "你", ...L.words.slice(1, 6).map(w => w[0])]);
+  assert.deepEqual(s.map(x => x.w[0]), L.words.slice(1, 6).map(w => w[0])); // 好, 你 của Bài 1 không chen vào Bài 6
+  put("手机", 3, 2);
+  assert.deepEqual(open().map(x => x.w[0]).slice(0, 1), ["手机"]);
+  put("手机", 1, 2);
   assert.equal(dueCount(v.id, v.lessons, get, now), 2);
   assert.deepEqual(nextReview(v.id, [L], get, now), { days: 2, count: 1 });
   assert.deepEqual(open({ lesson: null }).map(x => x.w[0]), ["好", "你"]);

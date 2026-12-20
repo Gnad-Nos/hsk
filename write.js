@@ -124,8 +124,8 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
   }
 
   function finish() {
-    const now = Date.now(), own = lesson ? buildSession({ level, lessons, lesson, get, now }) : [], fresh = own.filter(x => x.isNew).length, due = buildSession({ level, lessons, lesson: null, get, now }).length;
-    const plan = nextReview(level, lessons, get, now);
+    const now = Date.now(), left = buildSession({ level, lessons, lesson, get, now }), fresh = left.filter(x => x.isNew).length, due = left.length - fresh;
+    const plan = nextReview(level, lesson ? [lesson] : lessons, get, now);
     const when = !plan ? "Chưa có từ nào trong lịch ôn."
       : plan.days ? `Lần ôn tới: ${plan.days === 1 ? "ngày mai" : `${plan.days} ngày nữa`}, ${plan.count} từ.` : "";
     root.replaceChildren(el("section", { className: "card write" },

@@ -35,10 +35,11 @@ function pool(level, lessons, get) {
 }
 export const dueCount = (level, lessons, get, now) => pool(level, lessons, get).filter(x => x.card && isDue(x.card, now)).length;
 // Một lượt học: từ đến hạn (quá hạn lâu nhất trước) rồi vài từ mới của bài. all = ôn trước cả bài dù chưa đến hạn.
+// Trong một bài chỉ hỏi từ của bài đó; từ bài cũ đến hạn thì ôn ở trang Ôn tập (lesson = null) hoặc ở bài cũ.
 export function buildSession({ level, lessons, lesson, get, now, all = false }) {
   const words = pool(level, lessons, get), own = x => x.from === lesson;
   if (all) return words.filter(own);
-  return [...words.filter(x => x.card && isDue(x.card, now)).sort((a, b) => dueDay(a.card) - dueDay(b.card)).slice(0, MAX_DUE),
+  return [...words.filter(x => x.card && isDue(x.card, now) && (!lesson || own(x))).sort((a, b) => dueDay(a.card) - dueDay(b.card)).slice(0, MAX_DUE),
     ...words.filter(x => own(x) && !x.card).slice(0, NEW_WORDS).map(x => ({ ...x, isNew: true }))];
 }
 // Lần ôn sắp tới: { days, count } hoặc null khi chưa học từ nào.
