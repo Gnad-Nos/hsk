@@ -418,10 +418,10 @@ function itemHTML(q, qi, ii) {
     ${wrong ? `<button class="ask-ai" data-ai>AI giải thích</button>` : ""}
     ${res && (it.note || it.hear) ? `<p class="explain">${it.hear ? sayBtn(it.hear) : ""}${hzWrap(it.note ?? "")}</p>` : ""}`;
 }
-function footHTML(q) {
+function footHTML(q, qi) {
   if (q.results) {
-    const ok = q.results.filter(r => r.every(Boolean)).length;
-    return `<strong>Đúng ${ok}/${q.items.length} câu</strong><button class="btn" data-retry>Làm lại</button>`;
+    const ok = q.results.filter(r => r.every(Boolean)).length, next = qi < quizzes.length - 1;
+    return `<strong>Đúng ${ok}/${q.items.length} câu</strong><button class="${next ? "soft" : "btn"}" data-retry>Làm lại</button>${next ? `<button class="btn" data-next>Phần tiếp theo</button>` : ""}`;
   }
   const left = q.items.flatMap(it => it.blanks).filter(b => b.pick === null).length;
   return `<button class="btn" data-check${left ? " disabled" : ""}>Kiểm tra${left ? ` (còn ${left} ô trống)` : ""}</button>`;
@@ -432,7 +432,7 @@ function quizHTML(q, qi, id) {
     <summary><span class="q-no">${qi + 1}</span><h3>${hzWrap(q.ex.title)}<small>${q.items.length} câu${best !== null ? ` · tốt nhất ${esc(best)}/${q.items.length}` : ""}</small></h3>${icon("down")}</summary>
     ${q.ex.hint ? `<p class="hint">${esc(q.ex.hint)}</p>` : ""}
     <ol>${q.items.map((_, ii) => `<li data-item="${ii}">${itemHTML(q, qi, ii)}</li>`).join("")}</ol>
-    <div class="foot" aria-live="polite">${footHTML(q)}</div></details>`;
+    <div class="foot" aria-live="polite">${footHTML(q, qi)}</div></details>`;
 }
 
 async function askAI(q, it, btn) {
@@ -449,6 +449,12 @@ function onQuizClick(e) {
   const box = e.target.closest("[data-quiz]"), btn = e.target.closest("button");
   if (!box || !btn) return;
   const qi = +box.dataset.quiz, q = quizzes[qi], id = route().key;
+  if ("next" in btn.dataset) { // mở phần sau và cuộn tới
+    const after = document.querySelector(`[data-quiz="${qi + 1}"]`);
+    quizzes[qi + 1].open = after.open = true;
+    after.scrollIntoView();
+    return after.querySelector("summary").focus({ preventScroll: true });
+  }
   if ("retry" in btn.dataset || "check" in btn.dataset) {
     if ("retry" in btn.dataset) quizzes[qi] = { ...newQuiz(q.ex), open: true };
     else {
@@ -460,7 +466,7 @@ function onQuizClick(e) {
     if ($("total")) $("total").textContent = examTotal();
     const now = document.querySelector(`[data-quiz="${qi}"]`);
     if ("retry" in btn.dataset) now.scrollIntoView();
-    else now.querySelector("[data-retry]").focus({ preventScroll: true });
+    else (now.querySelector("[data-next]") ?? now.querySelector("[data-retry]")).focus({ preventScroll: true });
     return;
   }
   const li = btn.closest("[data-item]");
@@ -517,7 +523,8 @@ function render() {
   $("home").href = `#${v.id}`;
   paintTop(r);
   document.title = (extra ? (extra.unit ? `${extra.unit.title} · ${extra.track.name}` : "Luyện thêm") : page ? page[0] : review ? "Ôn tập" : mine ? "Từ của tôi" : full ? `Thi thử HSK ${v.n}` : L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
-  if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
+  if ($("write") && matchMedia("(max-width: 640px)").matches) $("write").scrollIntoView(); // điện thoại: vào thẳng thẻ luyện viết
+  else if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
 }
 $("jump").addEventListener("change", e => {
   const { tab } = route();

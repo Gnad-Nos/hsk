@@ -84,6 +84,7 @@ Lưu ý khi soạn:
 - Lối vào: link Luyện thêm trên thanh trên cùng, khối Luyện thêm ở cuối trang chủ, ô chọn bài trên điện thoại. Thanh bên của mục chỉ liệt kê các bài của mục đó.
 - Thêm bài: thêm vào mảng của file tương ứng; `node --test` báo câu thiếu đáp án, lựa chọn trùng, cách sắp khác sai chữ. Câu sắp xếp có thể đúng theo nhiều thứ tự thì phải ghi các cách khác (thường là trạng ngữ thời gian đứng trước hay sau chủ ngữ).
 - Bài tập sắp xếp và luyện nói có nút nghe lại cả câu sau khi chấm (trường `hear`).
+- Chấm xong một phần bài tập (mọi nơi dùng quiz) thì có nút Phần tiếp theo: mở phần sau và cuộn tới.
 
 ## Guest và user
 Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người không đăng nhập, **user** là người đã đăng nhập (và được mời).
@@ -92,7 +93,7 @@ Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người 
 |---|---|---|
 | Từ vựng, luyện đọc, bài tập, luyện đề, thi thử, Luyện thêm | Có, điểm lưu trên máy | Có, điểm lưu theo tài khoản |
 | Đổi giao diện sáng, tối | Có | Có, đi theo tài khoản |
-| Luyện viết trong bài | Có, tự chấm, lịch ôn lưu trên máy; nút Kiểm tra bị khóa, có tooltip báo cần đăng nhập | Có, AI chấm |
+| Luyện viết trong bài | Có, tự chấm, lịch ôn lưu trên máy; nút Kiểm tra bị khóa, có tooltip báo cần đăng nhập, bấm vào thì mở hộp đăng nhập | Có, AI chấm |
 | Ôn tập, Từ của tôi | **Không** | Có |
 | AI giải thích, Hỏi AI | Không | Có |
 | Hồ sơ, Cài đặt | Không | Có |
@@ -103,6 +104,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 
 ## Luyện viết hoạt động thế nào
 - Mỗi lượt: từ đến hạn trước, rồi 5 từ mới của bài. Web đưa nghĩa tiếng Việt, số chữ, pinyin và nút loa để nghe đọc.
+- Điện thoại: vào tab Viết hay sang từ mới thì web cuộn tới đầu thẻ; nút Kiểm tra nằm ngay dưới ô, Xóa nét/Viết lại/cỡ nét ở cuối thẻ; ô nhỏ lại trên màn thấp (tối thiểu 220px) để nghĩa, ô và nút Kiểm tra vừa một màn hình.
 - **Không hiện chữ mẫu mờ** trong ô: người học phải tự nhớ. Chưa biết thì bấm Xem đáp án, chọn Chưa nhớ, web hỏi lại trong lượt đó.
 - Nhớ thì lên một bậc (1, 3, 7, 16, 35, 90 ngày), quên thì về đầu. Ngày mới tính từ 4 giờ sáng.
 - **Chỉ lần chấm đầu tiên quyết định lịch.** Bấm Viết lại, hoặc Ẩn đáp án để viết tiếp nét đang vẽ, sau khi đã chấm hay đã xem đáp án chỉ để luyện tay.
@@ -147,7 +149,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Trang bài học: phần học ở **giữa** màn hình, thanh bên **sát cạnh** phần học, logo thẳng hàng với thanh bên. Đã thử kéo ra hai mép và bị chê xấu.
 - Thanh bên chỉ có nội dung của một cấp HSK (các bài, Thi thử). Ôn tập và Từ của tôi dùng chung mọi cấp nên nằm ở thanh trên cùng và hai thẻ ở trang chủ; trên điện thoại thì ở trang chủ và ô chọn bài.
 - Trang chủ: khối nâu căn giữa, không có ô trống tràn sang phải.
-- Thanh trên cùng: logo bên trái, nhóm link (Luyện thêm, Ôn tập, Từ của tôi) **nằm giữa**, nút bên phải. Màn 900 đến 999px thì nhóm link đứng sau logo; dưới 900px thì ẩn.
+- Thanh trên cùng: logo bên trái, nhóm link (Luyện thêm, Ôn tập, Từ của tôi) **nằm giữa**, nút bên phải. Màn 900 đến 999px thì nhóm link đứng sau logo. Màn 641 đến 900px (máy tính bảng): trang không phải bài học vẫn hiện nhóm link (user thì logo bỏ chữ cho vừa), mọi trang có nút sáng tối trên thanh. Từ 640px trở xuống thì ẩn nhóm link, nút sáng tối nằm cuối trang.
 - Avatar tròn mở menu Hồ sơ, Cài đặt, Đăng xuất. Đổi ảnh đại diện trong Hồ sơ: hình có sẵn (`AVATARS` trong `account.js`) hoặc ảnh tải lên, lưu ở bảng `profiles`. Trang Hồ sơ và Cài đặt không có thanh bên. Quản lý người học không để ở trang chủ.
 - Chuyển trang, đổi tab: trang cũ mờ đi, trang mới hiện dần và trồi nhẹ lên trong khoảng 0,25 giây; thanh trên cùng đứng yên (`go()` trong `app.js`, cuối `style.css`). Thẻ Luyện viết hiện dần khi sang từ mới. Máy bật giảm chuyển động thì tắt hết hiệu ứng.
 - Dòng hướng dẫn in đậm. Trên điện thoại, hàng tiêu đề bảng và nút ẩn cột phải ghim khi cuộn.

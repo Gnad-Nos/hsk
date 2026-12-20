@@ -420,7 +420,8 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .answer .hz { font-size: 1.2em; }
 .explain { color: var(--muted); }
 .foot { display: flex; align-items: center; gap: 18px; padding: 4px 20px 20px; font-size: 18px; }
-.foot .btn { font-size: 16px; }
+.foot .btn, .foot .soft { font-size: 16px; }
+.foot .soft { min-height: 48px; }
 
 @media (hover: hover) {
   .lesson-card:hover { border-color: var(--main); translate: 0 -2px; }
@@ -444,6 +445,13 @@ td .hz { font-size: 20px; white-space: nowrap; }
   body:has(.lesson-page) .account { display: none; } /* màn nhỏ: đăng nhập ở trang chủ */
   .top .wrap { gap: 10px; }
   .jump:has(select) { flex: 1; }
+}
+@media (min-width: 641px) and (max-width: 900px) { /* máy tính bảng: còn chỗ cho nút giao diện và nhóm link */
+  .top .theme-btn { display: inline-flex; order: 1; margin-left: auto; }
+  .top .account-box { order: 2; margin-left: 0 !important; }
+  .site-foot .theme-btn { display: none; }
+  body:not(:has(.lesson-page)) .mine-nav { display: flex; }
+  .signed-in:not(:has(.lesson-page)) .brand span { display: none; } /* user có ba link: chỉ giữ logo cho vừa */
 }
 @media (max-width: 640px) {
   .done a { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 14px; padding: 10px 0; }
@@ -469,8 +477,10 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .tabs a { flex: auto; text-align: center; padding-left: 4px; padding-right: 4px; }
   .tabs a span { display: none; } /* năm tab trên màn nhỏ: "Luyện đọc" còn "Đọc" */
   .write { padding: 16px 14px; }
-  .pad { flex: 0 0 100%; width: 100%; min-width: 0; max-width: 420px; margin: 0 auto; } /* mọi ô cùng một cỡ, để khung không to nhỏ khi đổi từ hay xem đáp án */
+  .pad { flex: 0 0 100%; width: 100%; min-width: 0; max-width: clamp(220px, 100svh - 456px, 420px); margin: 0 auto; } /* màn thấp thì ô nhỏ lại cho nút Kiểm tra vẫn nằm trong màn hình */ /* mọi ô cùng một cỡ, để khung không to nhỏ khi đổi từ hay xem đáp án */
   .pens { flex: 1 1 100%; }
+  .practice { display: flex; flex-direction: column; } /* nút Kiểm tra ngay dưới ô viết; Xóa nét, Viết lại, cỡ nét xuống cuối */
+  .practice > .write-tools { order: 1; margin-top: 12px; }
   #people li > span:first-child { flex-basis: 0; }
   #people .limit { order: 1; flex: 1 1 100%; }
   .limit label { flex: 1; white-space: nowrap; }
