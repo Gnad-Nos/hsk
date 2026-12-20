@@ -4,7 +4,6 @@ import { btn, createBoard, el } from "./board.js";
 import { buildSession, cardValue, daysLeft, gradeCard, nextReview, parseCard, srKey, whenText } from "./srs.js";
 
 const chars = s => s.match(/\p{Script=Han}/gu) ?? [];
-const narrow = matchMedia("(max-width: 640px)");
 
 // Nghĩa để hỏi: bỏ phần trong ngoặc có chữ Hán vì phần đó lộ đáp án.
 export const promptOf = w => w[3].replace(/\s*\([^)]*\p{Script=Han}[^)]*\)/gu, "");
@@ -124,7 +123,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
       el("div", { className: "write-hint" }, el("span", { textContent: `${n} chữ` }), el("span", { className: "py-say" }, el("span", { className: "py", textContent: w[1] }), playBtn(w[0], speak)), ...(isNew ? [el("span", { textContent: "Chưa biết chữ này thì bấm Xem đáp án, lát nữa web hỏi lại." })] : [])),
       board.pads, board.tools, note, result, foot);
     root.replaceChildren(section);
-    if (narrow.matches) section.scrollIntoView({ block: "start" }); // điện thoại: nghĩa, ô viết và nút Kiểm tra vừa một màn hình
+    if (matchMedia("(max-width: 640px)").matches) section.scrollIntoView({ block: "start" }); // điện thoại: nghĩa, ô viết và nút Kiểm tra vừa một màn hình
   }
 
   function finish() {
