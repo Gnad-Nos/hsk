@@ -149,6 +149,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Trang chủ: khối nâu căn giữa, không có ô trống tràn sang phải.
 - Thanh trên cùng: logo bên trái, nhóm link (Luyện thêm, Ôn tập, Từ của tôi) **nằm giữa**, nút bên phải. Màn 900 đến 999px thì nhóm link đứng sau logo; dưới 900px thì ẩn.
 - Avatar tròn mở menu Hồ sơ, Cài đặt, Đăng xuất. Đổi ảnh đại diện trong Hồ sơ: hình có sẵn (`AVATARS` trong `account.js`) hoặc ảnh tải lên, lưu ở bảng `profiles`. Trang Hồ sơ và Cài đặt không có thanh bên. Quản lý người học không để ở trang chủ.
+- Chuyển trang, đổi tab: trang cũ mờ đi, trang mới hiện dần và trồi nhẹ lên trong khoảng 0,25 giây; thanh trên cùng đứng yên (`go()` trong `app.js`, cuối `style.css`). Thẻ Luyện viết hiện dần khi sang từ mới. Máy bật giảm chuyển động thì tắt hết hiệu ứng.
 - Dòng hướng dẫn in đậm. Trên điện thoại, hàng tiêu đề bảng và nút ẩn cột phải ghim khi cuộn.
 
 ## Lỗi từng gặp

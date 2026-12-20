@@ -579,7 +579,14 @@ function speak(text) {
   });
 }
 
-addEventListener("hashchange", render);
+// Đổi trang: trang cũ mờ đi, trang mới hiện dần; thanh trên cùng đứng yên (style.css). Trình duyệt cũ thì chỉ cho trang mới hiện dần.
+function go() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return render();
+  if (document.startViewTransition) return void document.startViewTransition(render).ready.catch(() => {}); // bấm nhanh liên tiếp thì hiệu ứng cũ bị bỏ, trang vẫn hiện đúng
+  render();
+  $("app").animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 220, easing: "ease-out" });
+}
+addEventListener("hashchange", go);
 render();
 initAccount(render, paintTop);
 initChat();
