@@ -121,7 +121,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 
 ## Xem ai đang dùng web
 - Chủ web xem ở Hồ sơ > Quản lý người học: đang online (ghi trong 5 phút qua), lần cuối vào, loại máy của từng user; số guest hôm nay và 7 ngày.
-- Web gọi hàm `mark_seen` khi mở trang (`account.js`: `markUser`, `countGuest`). Guest gọi thẳng bằng `fetch` để khỏi tải thư viện Supabase; khóa `visit-day` trên máy để mỗi ngày đếm một lần.
+- Web gọi hàm `mark_seen` khi mở trang (`account.js`: `markUser`, `countGuest`). Guest gọi thẳng bằng `fetch` để khỏi tải thư viện Supabase; khóa `visit-day` trên máy để mỗi ngày đếm một lần. Guest chỉ được đếm sau 1 phút chưa đăng nhập, để người mở web chỉ để đăng nhập không bị tính cả guest lẫn user.
 - Chủ dự án đã chọn ngày 20/12/2026: **không lưu IP**. Muốn tra IP thì xem log trong trang Supabase.
 - Ai cũng gọi được `mark_seen` nên số guest có thể bị gọi khống cho cao lên.
 

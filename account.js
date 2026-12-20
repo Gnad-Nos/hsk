@@ -123,6 +123,7 @@ function markUser() {
   setInterval(mark, ONLINE);
   document.addEventListener("visibilitychange", mark);
 }
+const GUEST_AFTER = 6e4; // mở web chỉ để đăng nhập thì không tính là guest; Google chuyển trang đi nên hẹn giờ tự mất
 async function countGuest() {
   const today = new Date().toLocaleDateString("sv", { timeZone: "Asia/Ho_Chi_Minh" }), K = "visit-day"; // không bắt đầu bằng hsk nên không đồng bộ lên tài khoản
   try { if (localStorage.getItem(K) === today) return; } catch { return; }
@@ -267,5 +268,5 @@ export function initAccount(render, paintTop) {
     if (changed === true || document.querySelector("[data-account]")) render(); else paintTop();
   };
   if (token) return void backFromGoogle(token).then(resume).catch(fail).then(settle);
-  if (hasSession()) resume().catch(fail).then(settle); else { checking = false; show(); countGuest(); }
+  if (hasSession()) resume().catch(fail).then(settle); else { checking = false; show(); setTimeout(() => user || checking || countGuest(), GUEST_AFTER); }
 }
