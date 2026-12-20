@@ -14,8 +14,8 @@ export const btn = (text, onclick, className = "soft") => el("button", { type: "
 export function createBoard(n, onRewrite = () => false) {
   let strokes = [], locked = false, cur = 0;
   const canvases = [], boxes = [], pads = el("div", { className: "pads" });
-  // Điện thoại mà từ có nhiều chữ: hiện từng ô lớn, chuyển ô bằng nút. Khóa ô (đã chấm, đang xem đáp án) thì hiện lại cả từ để so.
-  const narrow = matchMedia("(max-width: 640px)"), one = () => narrow.matches && boxes.length > 1 && !locked;
+  // Điện thoại mà từ có nhiều chữ: hiện từng ô lớn, chuyển ô bằng nút, kể cả lúc đã chấm hay xem đáp án (hiện cả từ thì ô co lại, khung bị giật).
+  const narrow = matchMedia("(max-width: 640px)"), one = () => narrow.matches && boxes.length > 1;
   const prev = btn("‹ Chữ trước", () => show(cur - 1)), next = btn("Chữ sau ›", () => show(cur + 1)), where = el("span");
   const nav = el("div", { className: "pad-nav" }, prev, where, next);
   pads.append(nav);

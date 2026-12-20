@@ -35,7 +35,7 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
-| Ô vẽ chữ dùng chung | `board.js` | Ba cỡ nét; ảnh gửi AI luôn dùng một độ dày cố định; điện thoại (≤640px) hiện từng ô lớn, có nút chuyển chữ |
+| Ô vẽ chữ dùng chung | `board.js` | Ba cỡ nét; ảnh gửi AI luôn dùng một độ dày cố định; điện thoại (≤640px) mọi ô cùng một cỡ lớn, hiện từng ô, có nút chuyển chữ, kể cả lúc xem đáp án (đổi cỡ thì khung bị giật) |
 | Nhắc ôn bằng thông báo | `account.js` (`reminder`), `sw.js`, `supabase/functions/remind` | Bật trong Cài đặt, riêng từng thiết bị |
 | Từ của tôi (người học tự thêm từ) | `mywords.js` | Bảng `my_words`; lịch ôn dùng mã `hskmy`, chung mọi cấp HSK |
 | Thu nhỏ ảnh (chat, ảnh đại diện) | `image.js` | |
