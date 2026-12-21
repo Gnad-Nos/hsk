@@ -327,5 +327,87 @@ export const EXERCISES = {
     { title: "Nghe và chọn âm tiết", hint: "Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
       { pair: ["shǒu|jī","shōu|qǐ"] }, { pair: ["niú|nǎi","liú|lái"] }, { pair: ["chāo|shì","jiāo|shī"] }, { pair: ["mǐ|fàn","mí|fàng"] }, { pair: ["diàn|huà","tiān|huā"] },
       { pair: ["bāo|zi","páo|zi"] }, { pair: ["mǎi","mài"] }, { pair: ["zuò","cuò"] }, { pair: ["qù","jù"] }, { pair: ["chī","cī"] } ] }
+  ],
+  bai7: [
+    { title: "热身 · Chọn từ đúng với hình", bank: ["电影院","医院","上课","上班","店","菜"], items: [
+      { pic: "🍿🎬", text: "{电影院}", note: "diànyǐngyuàn · rạp chiếu phim" }, { pic: "🏥", text: "{医院}", note: "yīyuàn · bệnh viện" },
+      { pic: "🧑‍🏫📚", text: "{上课}", note: "shàngkè · lên lớp, vào học" }, { pic: "💼🏢", text: "{上班}", note: "shàngbān · đi làm" },
+      { pic: "🏪", text: "{店}", note: "diàn · cửa hàng, tiệm" }, { pic: "🥬🥕", text: "{菜}", note: "cài · rau; món ăn" } ] },
+    { title: "练习 · Đồng hồ chỉ mấy giờ?", hint: "Đơn vị lớn đứng trước: … 点 … 分. 30 phút nói 半, 15 phút nói 一刻.", items: [
+      { pic: "⏰ 10:10", text: "{十点十分}", opts: ["十点十分","十点二十分","两点五十分"], note: "shí diǎn shí fēn" },
+      { pic: "⏰ 12:30", text: "{十二点半}", opts: ["十二点半","六点十二分","两点半"], note: "shí'èr diǎn bàn" },
+      { pic: "⏰ 1:45", text: "{一点三刻}", opts: ["一点一刻","一点三刻","九点一刻"], note: "yī diǎn sān kè = 一点四十五分 = 两点差一刻 (2 giờ kém 15)" },
+      { pic: "⏰ 3:20", text: "{三点二十分}", opts: ["三点二十分","四点十五分","三点四十分"], note: "sān diǎn èrshí fēn" },
+      { pic: "⏰ 6:00", text: "{六点}", opts: ["十二点半","六点","十二点"], note: "liù diǎn" },
+      { pic: "⏰ 8:15", text: "{八点一刻}", opts: ["八点三刻","三点四十分","八点一刻"], note: "bā diǎn yí kè = 八点十五分" } ] },
+    { title: "排列顺序 · Sắp xếp thành câu", hint: "Từ chỉ thời gian đứng trước động từ: ngay sau chủ ngữ hoặc ở đầu câu.", items: [
+      { vi: "Hôm nay tôi đi Thượng Hải.", zh: "我 今天 去 上海 。", alts: ["今天我去上海"], note: "Wǒ jīntiān qù Shànghǎi. · 上海 Shànghǎi: Thượng Hải" },
+      { vi: "Chúng tôi không thích uống trà.", zh: "我们 不 喜欢 喝茶 。", note: "Wǒmen bù xǐhuan hē chá. · 不 đứng trước động từ." },
+      { vi: "Ngày mai tôi muốn đi Bắc Kinh.", zh: "我 明天 想 去 北京 。", alts: ["明天我想去北京"], note: "Wǒ míngtiān xiǎng qù Běijīng." },
+      { vi: "Chiều nay tôi muốn đi rạp xem phim.", zh: "今天 下午 我 想 去 电影院 看 电影 。", alts: ["我今天下午想去电影院看电影"], note: "Jīntiān xiàwǔ wǒ xiǎng qù diànyǐngyuàn kàn diànyǐng." },
+      { vi: "Buổi tối tôi không đi làm.", zh: "我 晚上 不 上班 。", alts: ["晚上我不上班"], note: "Wǒ wǎnshang bú shàngbān." } ] },
+    { title: "听对话 · Nghe và chọn đáp án đúng", items: [
+      { say: "现在几点？早上八点四十。我上午十点十分有课。好的，我们下午两点见吧。", text: "Đoạn 1: 白家月 và 安妮\n现在{早上八点四十}。", opts: ["早上八点四十","上午十点十分","下午两点"], note: "现在几点？– 早上八点四十。" },
+      { say: "现在几点？早上八点四十。我上午十点十分有课。好的，我们下午两点见吧。", text: "Đoạn 1 (nghe lại)\n她们{下午两点}见。", opts: ["上午十点","下午两点","晚上八点"], note: "好的，我们下午两点见吧。" },
+      { say: "下午我想去电影院看电影，你去吗？我不想去，下午还有事。好的。明天呢？我明天下午两点还上课呢，四点半下课。", text: "Đoạn 2: 李文 và 白家月\n李文下午想去{看电影}。", opts: ["超市","看电影","西安饭店"], note: "下午我想去电影院看电影，你去吗？" },
+      { say: "下午我想去电影院看电影，你去吗？我不想去，下午还有事。好的。明天呢？我明天下午两点还上课呢，四点半下课。", text: "Đoạn 2 (nghe lại)\n白家月明天下午还{上课}。", opts: ["上课","有事","去超市"], note: "我明天下午两点还上课呢。" },
+      { say: "下午我想去电影院看电影，你去吗？我不想去，下午还有事。好的。明天呢？我明天下午两点还上课呢，四点半下课。", text: "Đoạn 2 (nghe lại)\n白家月明天{四点半}下课。", opts: ["两点","四点","四点半"], note: "……四点半下课。" },
+      { say: "喂，你在哪儿呢？我在家里呢。我晚上六点半下班。我八点去医院上班。好的，你去店里买些菜吧。好，我十分钟后去。", text: "Đoạn 3: 王一雪 gọi cho 刘明\n刘明{在家里}呢。", opts: ["上班","买菜","在家里"], note: "喂，你在哪儿呢？– 我在家里呢。" },
+      { say: "喂，你在哪儿呢？我在家里呢。我晚上六点半下班。我八点去医院上班。好的，你去店里买些菜吧。好，我十分钟后去。", text: "Đoạn 3 (nghe lại)\n王一雪{六点半}下班。", opts: ["五点","六点","六点半"], note: "我晚上六点半下班。" },
+      { say: "喂，你在哪儿呢？我在家里呢。我晚上六点半下班。我八点去医院上班。好的，你去店里买些菜吧。好，我十分钟后去。", text: "Đoạn 3 (nghe lại)\n刘明{十分钟}后去店里买菜。", opts: ["十分钟","八点","半个小时"], note: "好，我十分钟后去。" } ] },
+    { title: "选词填空 · Điền từ vào chỗ trống", bank: ["课","医院","见","十二点半","现在"], items: [
+      { text: "她星期天没有{课}。", note: "Tā xīngqītiān méiyǒu kè. · Chủ nhật cô ấy không có tiết học." },
+      { text: "我们中午{十二点半}下课，下午两点{见}吧。", note: "Wǒmen zhōngwǔ shí'èr diǎn bàn xiàkè, xiàwǔ liǎng diǎn jiàn ba." },
+      { text: "A：对不起，我{现在}有事呢，你去吧。\nB：好的，你忙吧。", note: "Duìbuqǐ, wǒ xiànzài yǒu shì ne, nǐ qù ba. · Xin lỗi, bây giờ tôi có việc, bạn đi đi." },
+      { text: "A：你今天晚上几点去{医院}上班？\nB：晚上八点。", note: "Nǐ jīntiān wǎnshang jǐ diǎn qù yīyuàn shàngbān?" } ] },
+    { title: "描述图片 · Mô tả tranh", items: [
+      { pic: "⏰ 10:10", text: "我们上午{十点十分}见吧。", opts: ["十点十分","两点十分","十点半"], note: "Wǒmen shàngwǔ shí diǎn shí fēn jiàn ba." },
+      { pic: "⏰ 7:20", text: "现在是{七}点{二十}分。", opts: ["七","二十","四","十二"], note: "Xiànzài shì qī diǎn èrshí fēn." },
+      { pic: "🌙⏰ 9:00", text: "我今天晚上{九点}还{上课}呢。", opts: ["九点","三点","上课","医院"], note: "Wǒ jīntiān wǎnshang jiǔ diǎn hái shàngkè ne. · 呢 khẳng định: tối nay 9 giờ tôi vẫn còn học đấy." },
+      { pic: "👧⏰ 2:00", text: "妹妹{下午两点}有课。", opts: ["下午两点","上午十点","晚上两点"], note: "Mèimei xiàwǔ liǎng diǎn yǒu kè. · 2 giờ nói 两点, không nói 二点." } ] },
+    { title: "Chọn trợ từ cuối câu 吗, 吧, 呢", hint: "吗: hỏi có không. 吧: rủ, đề nghị. 呢: khẳng định sự việc, hoặc hỏi lại (… thì sao?).", bank: ["吗","吧","呢"], items: [
+      { text: "你喝茶{吗}？", note: "Nǐ hē chá ma? · Bạn uống trà không?" },
+      { text: "我们喝茶{吧}。", note: "Wǒmen hē chá ba. · Chúng ta uống trà nhé." },
+      { text: "我在喝茶{呢}。", note: "Wǒ zài hē chá ne. · Tôi đang uống trà đây." },
+      { text: "A：明天下午你有课{吗}？\nB：有，我两点还上课{呢}。", note: "Míngtiān xiàwǔ nǐ yǒu kè ma? – Yǒu, wǒ liǎng diǎn hái shàngkè ne." },
+      { text: "我们下午三点见{吧}！", note: "Wǒmen xiàwǔ sān diǎn jiàn ba! · Chúng ta gặp nhau lúc 3 giờ chiều nhé!" },
+      { text: "A：我想去看电影。你{呢}？\nB：我不去，我还有事。", note: "Wǒ xiǎng qù kàn diànyǐng. Nǐ ne? · 你呢: còn bạn thì sao?" } ] },
+    { title: "在 trong câu nghĩa là gì?", hint: "在 + động từ: đang. 在 + nơi chốn (hết câu): ở, là động từ. 在 + nơi chốn + động từ: ở, là giới từ.", bank: ["đang (phó từ)","ở (động từ)","ở (giới từ)"], items: [
+      { text: "他在吃饭。\n在: {đang (phó từ)}", note: "Tā zài chī fàn. · Anh ấy đang ăn cơm." },
+      { text: "我妈妈在家。\n在: {ở (động từ)}", note: "Wǒ māma zài jiā. · Mẹ tôi ở nhà." },
+      { text: "我们在学校学汉语。\n在: {ở (giới từ)}", note: "Wǒmen zài xuéxiào xué Hànyǔ. · Chúng tôi học tiếng Hán ở trường." },
+      { text: "李老师在医院。\n在: {ở (động từ)}", note: "Lǐ lǎoshī zài yīyuàn. · Cô Lý ở bệnh viện." },
+      { text: "你在做什么？\n在: {đang (phó từ)}", note: "Nǐ zài zuò shénme? · Bạn đang làm gì thế?" },
+      { text: "我在咖啡店喝奶茶。\n在: {ở (giới từ)}", note: "Wǒ zài kāfēidiàn hē nǎichá. · Tôi uống trà sữa ở quán cà phê." } ] },
+    { title: "半 và 后", hint: "半 đứng trước lượng từ (半个月) hoặc sau lượng từ (两个半小时). 后 đứng sau thời gian hay việc làm (十分钟后), 后面 đứng sau nơi chốn.", bank: ["半","一半","后","后面"], items: [
+      { text: "我学汉语{半}个月了。", note: "Wǒ xué Hànyǔ bàn ge yuè le. · Tôi học tiếng Hán được nửa tháng rồi." },
+      { text: "这个面包不好吃，我只吃了{一半}。", note: "Zhège miànbāo bù hǎochī, wǒ zhǐ chīle yíbàn. · 一半: một nửa." },
+      { text: "我十分钟{后}去。", note: "Wǒ shí fēnzhōng hòu qù. · 10 phút nữa tôi đi." },
+      { text: "医院{后面}有一个超市。", note: "Yīyuàn hòumiàn yǒu yí ge chāoshì. · Phía sau bệnh viện có một siêu thị." },
+      { text: "这个电影两个{半}小时。", note: "Zhège diànyǐng liǎng ge bàn xiǎoshí. · Bộ phim này dài hai tiếng rưỡi." },
+      { text: "我们下课{后}去喝奶茶吧。", note: "Wǒmen xiàkè hòu qù hē nǎichá ba. · Tan học xong chúng ta đi uống trà sữa nhé." } ] },
+    { title: "作业 · Dịch sang tiếng Trung (1)", hint: "Bấm các từ theo đúng thứ tự để ghép thành câu.", items: [
+      { vi: "Trưa nay chúng tôi ăn cơm ở siêu thị.", zh: "今天 中午 我们 在 超市 吃饭 。", alts: ["我们今天中午在超市吃饭"], note: "Jīntiān zhōngwǔ wǒmen zài chāoshì chī fàn." },
+      { vi: "Phía sau bệnh viện có một tiệm trái cây.", zh: "医院 后面 有 一 家 水果店 。", note: "Yīyuàn hòumiàn yǒu yì jiā shuǐguǒdiàn. · 家 là lượng từ của cửa hàng." },
+      { vi: "Tan học xong chúng ta đi mua trái cây và trà sữa nhé.", zh: "下课 后 我们 去 买 水果 和 奶茶 吧 。", alts: ["我们下课后去买水果和奶茶吧","下课后我们去买奶茶和水果吧","我们下课后去买奶茶和水果吧"], note: "Xiàkè hòu wǒmen qù mǎi shuǐguǒ hé nǎichá ba." },
+      { vi: "Trưa nay con muốn ăn cơm ở nhà.", zh: "今天 中午 我 想 在 家 吃饭 。", alts: ["我今天中午想在家吃饭"], note: "Jīntiān zhōngwǔ wǒ xiǎng zài jiā chī fàn." },
+      { vi: "Tôi học tiếng Trung được nửa tháng rồi.", zh: "我 学 汉语 半 个 月 了 。", note: "Wǒ xué Hànyǔ bàn ge yuè le. · Cũng nói: 我学了半个月汉语。" },
+      { vi: "Bộ phim này rất hay.", zh: "这 部 电影 很 好看 。", note: "Zhè bù diànyǐng hěn hǎokàn. · 部 bù: lượng từ của phim." },
+      { vi: "Tối nay tôi không có việc, chúng ta đi rạp xem phim nhé.", zh: "今天 晚上 我 没有 事 ， 我们 去 电影院 看 电影 吧 。", alts: ["我今天晚上没有事我们去电影院看电影吧"], note: "Jīntiān wǎnshang wǒ méiyǒu shì, wǒmen qù diànyǐngyuàn kàn diànyǐng ba." } ] },
+    { title: "作业 · Dịch sang tiếng Trung (2)", hint: "Bấm các từ theo đúng thứ tự để ghép thành câu.", items: [
+      { vi: "Sáng nay tôi có hai tiết học.", zh: "今天 上午 我 有 两 节 课 。", alts: ["我今天上午有两节课"], note: "Jīntiān shàngwǔ wǒ yǒu liǎng jié kè. · 节 jié: lượng từ của tiết học." },
+      { vi: "Sau 3 giờ chiều chúng ta đi uống cà phê nhé.", zh: "下午 三 点 后 我们 去 喝 咖啡 吧 。", alts: ["我们下午三点后去喝咖啡吧"], note: "Xiàwǔ sān diǎn hòu wǒmen qù hē kāfēi ba." },
+      { vi: "Hai tháng rưỡi nữa tôi đi Trung Quốc học tiếng Trung.", zh: "两 个 半 月 后 我 去 中国 学 汉语 。", alts: ["我两个半月后去中国学汉语"], note: "Liǎng ge bàn yuè hòu wǒ qù Zhōngguó xué Hànyǔ." },
+      { vi: "Bạn có việc gì không?", zh: "你 有 什么 事 吗 ？", note: "Nǐ yǒu shénme shì ma?" },
+      { vi: "Tối nay 8 giờ 45 chúng ta đi xem phim nhé.", zh: "今天 晚上 八 点 四十五 分 我们 去 看 电影 吧 。", alts: ["我们今天晚上八点四十五分去看电影吧"], note: "Jīntiān wǎnshang bā diǎn sìshíwǔ fēn wǒmen qù kàn diànyǐng ba." },
+      { vi: "Cái bánh mì này không ngon, tôi chỉ ăn một nửa.", zh: "这个 面包 不 好吃 ， 我 只 吃 了 一半 。", note: "Zhège miànbāo bù hǎochī, wǒ zhǐ chīle yíbàn." },
+      { vi: "Sáng nay tôi cùng mẹ đi siêu thị mua thức ăn.", zh: "今天 上午 我 和 妈妈 去 超市 买 菜 。", alts: ["我今天上午和妈妈去超市买菜"], note: "Jīntiān shàngwǔ wǒ hé māma qù chāoshì mǎi cài." },
+      { vi: "Trong hiệu sách này có rất nhiều sách tiếng Trung.", zh: "这 家 书店 里 有 很 多 汉语 书 。", note: "Zhè jiā shūdiàn li yǒu hěn duō Hànyǔ shū. · 书店 shūdiàn: hiệu sách." } ] },
+    { title: "Âm bật hơi và không bật hơi", hint: "b–p, d–t, g–k, j–q, zh–ch, z–c: âm sau bật hơi mạnh. Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
+      { pair: ["diǎn","tiǎn"] }, { pair: ["kè","gè"] }, { pair: ["bàn","pàn"] }, { pair: ["jiàn","qiàn"] },
+      { pair: ["zài","cài"] }, { pair: ["zhōng","chōng"] }, { pair: ["dōng","tōng"] }, { pair: ["kàn","gàn"] } ] },
+    { title: "Vần -n hay -ng", hint: "-n: đầu lưỡi chạm lợi trên. -ng: cuống lưỡi nâng lên, âm vang trong mũi. Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
+      { pair: ["bàn","bàng"] }, { pair: ["fēn","fēng"] }, { pair: ["wǎn","wǎng"] }, { pair: ["xiàn","xiàng"] },
+      { pair: ["shàng","shàn"] }, { pair: ["mén","méng"] }, { pair: ["lín","líng"] }, { pair: ["yǐng","yǐn"] } ] }
   ]
 };

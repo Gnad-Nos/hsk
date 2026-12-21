@@ -329,5 +329,84 @@ export const LESSONS = [
       { title: "Từ mở rộng", head: ["Từ","Nghĩa"], rows: [
         ["打电话 dǎ diànhuà","gọi điện thoại"],["接电话 jiē diànhuà","nghe điện thoại"],["早饭 zǎofàn","bữa sáng"],["午饭 wǔfàn","bữa trưa"],
         ["馒头 mántou","màn thầu"],["好喝 hǎohē","ngon (đồ uống)"],["买菜 mǎi cài","mua thức ăn, đi chợ"],["一杯牛奶 yì bēi niúnǎi","một cốc sữa"],
-        ["一盒牛奶 yì hé niúnǎi","một hộp sữa"],["每天 měitiān","mỗi ngày"],["这边 zhèbiān","bên này"] ] } ] }
+        ["一盒牛奶 yì hé niúnǎi","một hộp sữa"],["每天 měitiān","mỗi ngày"],["这边 zhèbiān","bên này"] ] } ] },
+
+  { id: "bai7", n: 7, title: "我晚上六点半下班", sub: "Wǒ wǎnshang liù diǎn bàn xiàbān · Tôi tan làm lúc 6 giờ rưỡi tối",
+    words: [
+      ["现在","xiànzài","danh","bây giờ, hiện tại"],
+      ["点","diǎn","luong","giờ (几点: mấy giờ)"],
+      ["早上","zǎoshang","danh","buổi sáng sớm (早上好: chào buổi sáng)"],
+      ["上午","shàngwǔ","danh","buổi sáng (trước 12 giờ trưa)"],
+      ["分","fēn","luong","phút"],
+      ["课","kè","danh","tiết học, môn học, buổi học"],
+      ["下午","xiàwǔ","danh","buổi chiều"],
+      ["见","jiàn","dong","gặp, thấy"],
+      ["吧","ba","tro","nhé, đi (cuối câu để rủ, đề nghị)"],
+      ["电影院","diànyǐngyuàn","danh","rạp chiếu phim"],
+      ["看","kàn","dong","xem, nhìn, đọc"],
+      ["电影","diànyǐng","danh","phim, phim điện ảnh"],
+      ["事","shì","danh","việc, sự việc"],
+      ["上课","shàngkè","dong","lên lớp, vào học"],
+      ["呢","ne","tro","đứng cuối câu để khẳng định sự việc (… đấy, … mà)"],
+      ["半","bàn","so","nửa, rưỡi"],
+      ["下课","xiàkè","dong","tan học, hết tiết"],
+      ["在","zài","dong","ở, tại; đang"],
+      ["家","jiā","danh","nhà"],
+      ["里","lǐ","danh","trong, bên trong"],
+      ["晚上","wǎnshang","danh","buổi tối"],
+      ["医院","yīyuàn","danh","bệnh viện"],
+      ["上班","shàngbān","dong","đi làm"],
+      ["店","diàn","danh","cửa hàng, tiệm"],
+      ["菜","cài","danh","rau; món ăn"],
+      ["后","hòu","danh","sau, phía sau"] ],
+    grids: [
+      { title: "Âm bật hơi và không bật hơi: b–p, d–t, g–k, j–q, zh–ch, z–c", rows: [
+        ["bàn","pàn","diǎn","tiǎn","gè","kè"],
+        ["jiàn","qiàn","zhōng","chōng","zài","cài"],
+        ["bù","pù","dōng","tōng","gàn","kàn"] ] },
+      { title: "Vần mũi trước -n và vần mũi sau -ng", rows: [
+        ["bàn","bàng","fēn","fēng","wǎn","wǎng"],
+        ["xiàn","xiàng","shàn","shàng","mén","méng"],
+        ["jiàn","jiàng","lín","líng","yǐn","yǐng"] ] },
+      { title: "Từ trong bài", rows: [
+        ["现在 xiànzài","早上 zǎoshang","上午 shàngwǔ","下午 xiàwǔ","晚上 wǎnshang","上课 shàngkè"],
+        ["下课 xiàkè","上班 shàngbān","下班 xiàbān","电影 diànyǐng","电影院 diànyǐngyuàn","医院 yīyuàn"] ] },
+      { title: "Đọc giờ", rows: [
+        ["两点 liǎng diǎn · 2:00","九点 jiǔ diǎn · 9:00","十一点二十分 shíyī diǎn èrshí fēn · 11:20"],
+        ["十点半 shí diǎn bàn · 10:30","七点一刻 qī diǎn yí kè · 7:15","七点三刻 qī diǎn sān kè · 7:45"] ] } ],
+    tables: [
+      { title: "Cách nói giờ: đơn vị lớn đứng trước, nhỏ đứng sau", head: ["Cách nói","Ví dụ","Nghĩa"], rows: [
+        ["… 点","两点 liǎng diǎn (không nói 二点)","2 giờ"],
+        ["… 点 … 分","十一点二十分 shíyī diǎn èrshí fēn","11 giờ 20 phút"],
+        ["… 点半","十点半 shí diǎn bàn","10 giờ rưỡi"],
+        ["一刻 = 15 phút, 三刻 = 45 phút","七点一刻 qī diǎn yí kè","7 giờ 15 phút"],
+        ["差 … : kém …","八点差一刻 bā diǎn chà yí kè","8 giờ kém 15 (7:45)"],
+        ["Buổi + giờ","下午两点 xiàwǔ liǎng diǎn, 晚上六点半 wǎnshang liù diǎn bàn","2 giờ chiều, 6 giờ rưỡi tối"],
+        ["Hỏi giờ","现在几点？ Xiànzài jǐ diǎn?","Bây giờ mấy giờ?"] ] },
+      { title: "Các buổi trong ngày", head: ["Từ","Nghĩa"], rows: [
+        ["早上 zǎoshang","sáng sớm"],["上午 shàngwǔ","buổi sáng (trước trưa)"],["中午 zhōngwǔ","buổi trưa"],
+        ["下午 xiàwǔ","buổi chiều"],["晚上 wǎnshang","buổi tối"] ] },
+      { title: "Trạng ngữ chỉ thời gian đứng trước động từ", head: ["Cấu trúc","Ví dụ","Nghĩa"], rows: [
+        ["S + thời gian + V","我明天去北京。 Wǒ míngtiān qù Běijīng.","Ngày mai tôi đi Bắc Kinh."],
+        ["Thời gian + S + V","下午我想去看电影。 Xiàwǔ wǒ xiǎng qù kàn diànyǐng.","Chiều nay tôi muốn đi xem phim."],
+        ["S + phó từ + V","我们不喜欢喝茶。 Wǒmen bù xǐhuan hē chá.","Chúng tôi không thích uống trà."] ] },
+      { title: "Trợ từ cuối câu 吗, 吧, 呢", head: ["Từ","Dùng để","Ví dụ"], rows: [
+        ["吗 ma","hỏi có hay không","你喝茶吗？ Nǐ hē chá ma? · Bạn uống trà không?"],
+        ["吧 ba","rủ, đề nghị","我们喝茶吧。 Wǒmen hē chá ba. · Chúng ta uống trà nhé."],
+        ["呢 ne","khẳng định sự việc đang có","我在喝茶呢。 Wǒ zài hē chá ne. · Tôi đang uống trà đây."] ] },
+      { title: "Ba cách dùng 在", head: ["Cấu trúc","Vai trò","Ví dụ"], rows: [
+        ["S + 在 + V: đang làm gì","phó từ","我们在吃饭。 Wǒmen zài chī fàn. · Chúng tôi đang ăn cơm."],
+        ["S + 在 + nơi chốn: ở đâu","động từ","我妈妈在家。 Wǒ māma zài jiā. · Mẹ tôi ở nhà."],
+        ["S + 在 + nơi chốn + V: làm gì ở đâu","giới từ","我们在学校学汉语。 Wǒmen zài xuéxiào xué Hànyǔ. · Chúng tôi học tiếng Hán ở trường."] ] },
+      { title: "Cách dùng 半 và 后", head: ["Cấu trúc","Ví dụ","Nghĩa"], rows: [
+        ["半 + lượng từ + danh từ","半个月 bàn ge yuè","nửa tháng"],
+        ["Số + lượng từ + 半 + danh từ","一个半小时 yí ge bàn xiǎoshí","một tiếng rưỡi"],
+        ["一半: một nửa","我只吃了一半。 Wǒ zhǐ chīle yíbàn.","Tôi chỉ ăn một nửa."],
+        ["Nơi chốn + 后(面): phía sau","医院后面 yīyuàn hòumiàn","phía sau bệnh viện"],
+        ["Thời gian / việc + 后: sau khi","十分钟后 shí fēnzhōng hòu, 下班后 xiàbān hòu","10 phút sau, sau khi tan làm"] ] },
+      { title: "Từ mở rộng", head: ["Từ","Nghĩa"], rows: [
+        ["中午 zhōngwǔ","buổi trưa"],["一刻 yí kè","15 phút"],["差 chà","kém"],["分钟 fēnzhōng","phút (khoảng thời gian)"],
+        ["小时 xiǎoshí","tiếng, giờ đồng hồ"],["再见 zàijiàn","tạm biệt"],["看书 kàn shū","đọc sách"],["看电视 kàn diànshì","xem ti vi"],
+        ["看病 kàn bìng","khám bệnh"],["医生 yīshēng","bác sĩ"],["护士 hùshi","y tá"],["买菜 mǎi cài","mua thức ăn, đi chợ"],
+        ["蔬菜 shūcài","rau củ"],["部 bù","bộ (lượng từ của phim)"],["里面 lǐmiàn","bên trong"],["外面 wàimiàn","bên ngoài"] ] } ] }
 ];

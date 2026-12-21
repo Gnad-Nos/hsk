@@ -18,7 +18,7 @@ Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ng�
 - Đổi hàm AI thì phải đưa lên Supabase riêng: đẩy lên GitHub không cập nhật hàm đó. Đổi luật dữ liệu cũng vậy: chạy trên Supabase và sửa `supabase/schema.sql` cho khớp.
 
 ## Hiện có
-HSK 1 có Bài 1 đến Bài 6 (108 từ, 57 bài tập). HSK 2 và HSK 3 đang hiện "Sắp có".
+HSK 1 có Bài 1 đến Bài 7 (134 từ, 70 bài tập). HSK 2 và HSK 3 đang hiện "Sắp có".
 Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu HSK 1 đến 6 (120 câu), Ngữ pháp HSK 1 đến 3 (30 điểm), Chữ Hán qua bộ thủ (30 bộ), Luyện nói (8 hội thoại).
 
 | Phần | File | Ghi chú |
@@ -166,7 +166,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 ## Chưa làm, chưa chắc
 - **Để sau, chủ dự án đã hoãn ngày 16/12/2026:** chuyển `supabase/` và file này sang repo riêng tư, rồi viết lại lịch sử repo công khai và xóa nhánh `dang-nhap`. Làm khi họ yêu cầu; sao lưu đầy đủ trước.
 - **Để sau, chủ dự án đã hoãn ngày 17/12/2026:** Luyện viết chưa bắt được chữ chỉ thiếu một nét nhỏ (我 thiếu dấu chấm vẫn được chấm đúng). Cách đã đề xuất: so số nét đã vẽ với số nét chuẩn, chỉ nhắc chứ không chấm sai, vì có người viết liền hai nét.
-- Bài 7 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
+- Bài 8 trở đi của HSK 1, HSK 2 và HSK 3: chờ chủ dự án gửi slide.
 - Chưa tự thử được trên điện thoại thật: khung Hỏi AI, viết bằng ngón tay, tải ảnh đại diện mới thử ở khổ giả lập. Đã có một góp ý từ người dùng điện thoại (nét to quá), đã thêm cỡ nét.
 - Câu hỏi và đáp án tự soạn chưa có giáo viên duyệt, kể cả pinyin và mẹo nhớ trong Luyện thêm.
 - Nhắc ôn và ô viết lớn trên điện thoại mới thử ở bản thử và giả lập; chưa thử thông báo thật trên điện thoại.

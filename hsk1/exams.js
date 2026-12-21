@@ -103,6 +103,36 @@ export const EXAMS = {
       r("星期六我休息，我想和女朋友去饭店吃晚饭。\n★ 说话人星期六想做什么？ {去吃晚饭}", "Xīngqīliù wǒ xiūxi, wǒ xiǎng hé nǚpéngyou qù fàndiàn chī wǎnfàn. ★ Shuōhuàrén xīngqīliù xiǎng zuò shénme?", "Thứ 7 tôi nghỉ, tôi muốn cùng bạn gái đi nhà hàng ăn tối. Thứ 7 người nói muốn làm gì?", ["去上班", "去吃晚饭", "去买手机"]),
       r("这个超市的包子非常好吃，我和姐姐都喜欢。\n★ 什么很好吃？ {包子}", "Zhège chāoshì de bāozi fēicháng hǎochī, wǒ hé jiějie dōu xǐhuan. ★ Shénme hěn hǎochī?", "Bánh bao của siêu thị này vô cùng ngon, tôi và chị gái đều thích. Cái gì rất ngon?", ["米饭", "饺子", "包子"]) ] } ],
 
+  bai7: [
+    { title: P1, hint: twice, items: [
+      q("下午两点", "🕑", ["🕑", "🕗", "🕙"], "2 giờ chiều"),
+      q("去医院", "🏥", ["🏫", "🏥", "🏪"], "đi bệnh viện"),
+      q("看电影", "🎬", ["📺", "📖", "🎬"], "xem phim") ] },
+    { title: P2, items: [
+      q("现在几点？", "八点半。", ["八点半。", "八月。", "八个。"], "Bây giờ mấy giờ? – 8 giờ rưỡi."),
+      q("你几点下班？", "晚上六点。", ["在医院。", "晚上六点。", "我不想去。"], "Mấy giờ bạn tan làm? – 6 giờ tối.") ] },
+    { title: P3, bank: ["🤝", "⏰", "🥬"], items: [
+      m("我们明天上午九点见吧。好的，明天见！", "🤝", "Sáng mai 9 giờ chúng ta gặp nhau nhé. – Được, mai gặp!"),
+      m("现在几点了？十点十分，我们去上课吧。", "⏰", "Bây giờ mấy giờ rồi? – 10 giờ 10, chúng ta đi học thôi."),
+      m("你下班后去哪儿？我去店里买些菜。", "🥬", "Tan làm bạn đi đâu? – Tôi ra tiệm mua ít rau.") ] },
+    { title: P4, hint: SPK, items: [
+      q("我上午有课，下午去医院看妈妈。说话人下午去哪儿？", "医院", ["学校", "医院", "电影院"], "Buổi sáng tôi có tiết học, buổi chiều đi bệnh viện thăm mẹ. Buổi chiều người nói đi đâu?"),
+      q("我早上七点半上班，下午五点下班。说话人几点下班？", "五点", ["七点半", "五点", "五点半"], "Tôi đi làm lúc 7 giờ rưỡi sáng, tan làm lúc 5 giờ chiều. Người nói tan làm lúc mấy giờ?") ] },
+    { title: R1, bank: ["🎬", "🏥", "⏰", "🛒"], items: [
+      r("我和朋友在电影院看电影。 {🎬}", "Wǒ hé péngyou zài diànyǐngyuàn kàn diànyǐng.", "Tôi và bạn đang xem phim ở rạp."),
+      r("我爸爸在医院工作。 {🏥}", "Wǒ bàba zài yīyuàn gōngzuò.", "Bố tôi làm việc ở bệnh viện."),
+      r("现在是早上七点。 {⏰}", "Xiànzài shì zǎoshang qī diǎn.", "Bây giờ là 7 giờ sáng.") ] },
+    { title: R2, bank: ["在家里呢。", "好的，明天见！", "九点上课。", "我不想吃。"], items: [
+      r("你在哪儿呢？\n{在家里呢。}", "Nǐ zài nǎr ne?", "Bạn đang ở đâu thế? – Ở nhà đây."),
+      r("你明天几点上课？\n{九点上课。}", "Nǐ míngtiān jǐ diǎn shàngkè?", "Ngày mai mấy giờ bạn vào học? – 9 giờ."),
+      r("我们明天见吧。\n{好的，明天见！}", "Wǒmen míngtiān jiàn ba.", "Mai chúng ta gặp nhé. – Được, mai gặp!") ] },
+    { title: R3, bank: ["半", "后", "吧"], items: [
+      r("我晚上六点{半}下班。", "Wǒ wǎnshang liù diǎn ( ) xiàbān.", "Tôi tan làm lúc 6 giờ rưỡi tối."),
+      r("A：我们去看电影{吧}。\nB：好的。", "Wǒmen qù kàn diànyǐng ( ). – Hǎo de.", "Chúng ta đi xem phim nhé. – Được.") ] },
+    { title: R4, hint: SPK, items: [
+      r("我今天上午有两节课，十一点半下课，下午去店里买菜。\n★ 说话人几点下课？ {十一点半}", "Wǒ jīntiān shàngwǔ yǒu liǎng jié kè, shíyī diǎn bàn xiàkè, xiàwǔ qù diàn li mǎi cài. ★ Shuōhuàrén jǐ diǎn xiàkè?", "Sáng nay tôi có hai tiết, 11 giờ rưỡi tan học, chiều ra tiệm mua rau. Người nói tan học lúc mấy giờ?", ["十点半", "十一点半", "下午两点"]),
+      r("我妈妈是医生，她每天早上八点去医院上班，晚上七点下班。\n★ 妈妈在哪儿工作？ {医院}", "Wǒ māma shì yīshēng, tā měitiān zǎoshang bā diǎn qù yīyuàn shàngbān, wǎnshang qī diǎn xiàbān. ★ Māma zài nǎr gōngzuò?", "Mẹ tôi là bác sĩ, mỗi ngày 8 giờ sáng mẹ đến bệnh viện làm, 7 giờ tối tan làm. Mẹ làm việc ở đâu?", ["学校", "饭店", "医院"]) ] } ],
+
   full: [
     { title: P1, hint: twice, items: [
       q("两个孩子", "👦👧", ["👦", "👦👧", "👦👧👦👧"], "hai đứa trẻ"),

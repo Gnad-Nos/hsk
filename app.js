@@ -9,7 +9,7 @@ import { dueCount } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
-              luong: "lượng từ", lien: "liên từ", than: "thán từ" };
+              luong: "lượng từ", lien: "liên từ", than: "thán từ", so: "số từ" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 const hzWrap = s => esc(s).replace(/([\u3400-\u9fff\u3001-\u3011\uff01-\uff5e]+)/g, '<span class="hz" lang="zh">$1</span>');
