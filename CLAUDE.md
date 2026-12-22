@@ -23,13 +23,13 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 
 | Phần | File | Ghi chú |
 |---|---|---|
-| Giao diện, điều hướng, âm thanh | `app.js` | Địa chỉ `#hsk1/bai6/luyen-viet`; tab: từ vựng, luyện đọc, luyện viết, bài tập, luyện đề, nói chuyện |
+| Giao diện, điều hướng, âm thanh | `app.js` | Địa chỉ `#hsk1/bai6/luyen-viet`; tab: từ vựng, luyện đọc, luyện viết, bài tập, luyện nói, luyện đề |
 | Chấm bài, trộn đề thi thử | `quiz.js` | Logic thuần, có kiểm tra |
 | Từ vựng, luyện đọc, bảng ngữ pháp | `hsk1/lessons.js` | |
 | Bài tập | `hsk1/exercises.js` | Cách viết câu ghi ở đầu file |
 | Luyện đề từng bài và câu chung | `hsk1/exams.js` | Cách viết câu ghi ở đầu file |
-| Tình huống Nói chuyện | `hsk1/talks.js` | Mỗi bài một tình huống; cách viết ghi ở đầu file |
-| Màn hình Nói chuyện với AI | `talk.js` | Nói (mic của trình duyệt) hoặc gõ; không lưu |
+| Tình huống Luyện nói | `hsk1/talks.js` | Mỗi bài một tình huống; cách viết ghi ở đầu file |
+| Màn hình Luyện nói với AI | `talk.js` | Nói (mic của trình duyệt) hoặc gõ; không lưu |
 | Danh sách cấp HSK | `levels.js` | Có hướng dẫn thêm HSK 2 |
 | Luyện thêm | `them/index.js` và `sapxep.js`, `nguphap.js`, `chuhan.js`, `noi.js` | Địa chỉ `#luyen-them/<mục>/<bài>`; cách viết dữ liệu ghi ở đầu mỗi file |
 | Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase; Google hoặc email và mật khẩu |
@@ -72,7 +72,7 @@ Chủ dự án gửi file pptx của bài. Các file cũ nằm trong thư mục 
 2. `hsk1/lessons.js`: thêm từ vựng, `grids` (luyện đọc), `tables` (ngữ pháp, từ mở rộng).
 3. `hsk1/exercises.js`: làm đủ các bài 练习 và 作业 trong slide, thêm phần phát âm theo sách bài tập.
 4. `hsk1/exams.js`: **bắt buộc** thêm luyện đề 20 câu, 8 phần theo thứ tự 3+2+3+2+3+3+2+2, theo dạng 模拟测练 của bài đó trong sách (sách có cho Bài 4 đến Bài 15).
-   Rồi thêm một tình huống Nói chuyện trong `hsk1/talks.js`, chỉ dùng từ đã học.
+   Rồi thêm một tình huống Luyện nói trong `hsk1/talks.js`, chỉ dùng từ đã học.
 5. Không phải làm gì thêm cho Thi thử và Luyện viết: cả hai tự lấy từ và câu của bài mới.
 6. Chạy `node --test`: thiếu đề, trùng câu, thiếu đáp án đều báo lỗi. Xem ở khổ 320px và máy tính, rồi deploy.
 
@@ -98,7 +98,7 @@ Chủ dự án dùng hai từ này, giữ đúng nghĩa: **guest** là người 
 | Đổi giao diện sáng, tối | Có | Có, đi theo tài khoản |
 | Luyện viết trong bài | Có, tự chấm, lịch ôn lưu trên máy; nút Kiểm tra bị khóa, có tooltip báo cần đăng nhập, bấm vào thì mở hộp đăng nhập | Có, AI chấm |
 | Ôn tập, Từ của tôi | **Không** | Có |
-| AI giải thích, Hỏi AI, Nói chuyện | Không | Có |
+| AI giải thích, Hỏi AI, Luyện nói | Không | Có |
 | Hồ sơ, Cài đặt | Không | Có |
 | Quản lý người học | Không | Chỉ chủ web |
 | Bị đếm khi vào web | Mỗi trình duyệt một lượt mỗi ngày, chỉ con số | Lần cuối vào và loại máy |
@@ -115,10 +115,11 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Ôn tập gộp mọi cấp HSK và Từ của tôi. Web chỉ nhắc khi người học mở web, chưa gửi thông báo.
 - Từ của tôi: tối đa 5 chữ; từ đã có trong bài học thì không cho thêm trùng; danh sách hiện từng 20 từ, có ô tìm không cần gõ dấu.
 
-## Nói chuyện với AI
-- Tab Nói chuyện trong bài học, chỉ user. AI nói trước theo tình huống, user đáp bằng mic hoặc gõ; mỗi câu của user tốn 1 lượt AI, số câu ghi ở `turns`.
+## Luyện nói với AI
+- Tab Luyện nói trong bài học (cạnh Luyện viết), chỉ user; khác với mục Luyện nói trong Luyện thêm (hội thoại mẫu, không có AI). AI nói trước theo tình huống, user đáp bằng mic hoặc gõ; mỗi câu của user tốn 1 lượt AI, số câu ghi ở `turns`.
 - Một lần gọi AI (`talk` trong hàm `explain`) trả về đủ: câu đáp, câu sửa, hai gợi ý cho lượt sau. Bấm Gợi ý và Tổng kết không tốn thêm lượt.
 - Pinyin và nghĩa của câu AI được ẩn để tập nghe. Không bắt lỗi dấu câu, 他/她/它 vì máy nghe không phân biệt được.
+- Khung trò chuyện cao cố định, tin nhắn cuộn bên trong, ô trả lời luôn ở đáy. Màn dưới 1160px thì ẩn nút Hỏi AI nổi trong lúc nói vì nó che nút Gửi.
 - Mic dùng SpeechRecognition của trình duyệt: Firefox không có thì ẩn nút mic, chỉ gõ. **Không chấm phát âm**: trình duyệt tự đoán ra từ đúng dù sai thanh điệu.
 - Bản đầu ngày 22/12/2026 chưa có: chấm phát âm, lưu lịch sử trò chuyện. Để sau, khi thấy có người dùng.
 
@@ -145,7 +146,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Supabase phải để **Confirm email** bật: tắt thì người lạ tự đăng ký được bằng email của người được mời.
 - Ai có Gmail cũng qua được màn hình Google (ứng dụng "HSK web" đã In production), nhưng không có trong danh sách thì web đăng xuất ngay.
 - Quyền do Supabase kiểm tra (`supabase/schema.sql`), không dựa vào code trên trình duyệt.
-- AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm năm việc: giải thích câu sai, trò chuyện, nhập vai Nói chuyện, đọc chữ viết tay, tra từ tự thêm (đọc chữ trước, rồi mới so với nghĩa; gọi AI hai lần nhưng tính một lượt).
+- AI là DeepSeek `deepseek-flash`, gọi qua hàm `explain` trên Supabase. Một hàm làm năm việc: giải thích câu sai, trò chuyện, nhập vai Luyện nói, đọc chữ viết tay, tra từ tự thêm (đọc chữ trước, rồi mới so với nghĩa; gọi AI hai lần nhưng tính một lượt).
 - Giới hạn: mỗi người theo `invited.ai_limit` (mặc định 60, chủ web sửa từng người trong Quản lý người học, 0 là tắt AI), **cả web 2000 lượt mỗi ngày** (giờ Việt Nam) trong `take_ai_turn()`. Chi phí thật: 254 lượt ngày 16 và 17/12/2026 tốn khoảng 0,03 USD, nên dùng hết 2000 lượt thì khoảng 0,25 USD mỗi ngày. Chỉ khi ai đó cố tình gửi toàn tin dài kèm ảnh vào giờ giá cao mới tới khoảng 8 USD. Đổi trần cả web thì hỏi chủ dự án trước.
 - Luyện viết: lượt đọc chữ không cho AI biết đáp án, vì biết trước thì nó dễ gật bừa. Web tự so chữ AI đọc được với đáp án. Đọc ra khác đáp án thì hàm đọc lại riêng ô đó (vẫn không biết đáp án), còn khác thì mới so ô đó với chữ mẫu để chỉ rõ sai ở đâu (cả chuỗi tính một lượt). Mỗi ô hỏi riêng: để chung một ảnh thì AI lẫn các ô với nhau.
 - Phần user nhìn thấy (giao diện, trang quyền riêng tư, câu trả lời của AI) không nêu tên nhà cung cấp AI; chỉ nói là dịch vụ AI của bên thứ ba.

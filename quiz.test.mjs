@@ -182,7 +182,7 @@ test("tìm từ đã thêm không cần gõ dấu", () => {
   assert.equal(plain("píngguǒ"), "pingguo");
 });
 
-test("nói chuyện: bài nào cũng có tình huống, vừa giới hạn máy chủ, câu mở đầu và gợi ý chỉ dùng chữ đã học", () => {
+test("luyện nói: bài nào cũng có tình huống, vừa giới hạn máy chủ, câu mở đầu và gợi ý chỉ dùng chữ đã học", () => {
   for (const v of LEVELS.filter(x => x.lessons.some(L => L.talk))) for (const [i, L] of v.lessons.entries()) {
     const words = v.lessons.slice(0, i + 1).flatMap(x => x.words.map(w => w[0])).join(" "), known = new Set(words + "一二三四五六七八九十越南李文安妮白");
     assert.ok(L.talk, L.id);

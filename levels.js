@@ -1,7 +1,7 @@
 // Danh sách cấp HSK. Cấp chưa có bài sẽ hiện "Sắp có" trên trang chủ.
 //
 // Thêm HSK 2:
-//   1. Tạo thư mục hsk2/ có lessons.js, exercises.js (và exams.js nếu có luyện đề, talks.js nếu có Nói chuyện) theo mẫu trong hsk1/
+//   1. Tạo thư mục hsk2/ có lessons.js, exercises.js (và exams.js nếu có luyện đề, talks.js nếu có Luyện nói) theo mẫu trong hsk1/
 //   2. import ở dưới rồi đổi level(2) thành level(2, LESSONS_2, EXERCISES_2, EXAMS_2, TALKS_2)
 //   3. Chạy: node --test   (báo ngay nếu bài tập nào thiếu đáp án)
 import { LESSONS as LESSONS_1 } from "./hsk1/lessons.js";
