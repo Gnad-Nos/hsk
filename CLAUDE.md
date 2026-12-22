@@ -36,6 +36,7 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 | Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện; ảnh: chọn, dán hoặc kéo thả vào khung |
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
 | Ôn nhanh (chọn nghĩa), trong trang Ôn tập | `quick.js` | Không dùng AI; lịch riêng, khóa `:qr:` |
+| Câu sai, trong trang Ôn tập | `wrong.js` | Mọi nơi dùng quiz đều tự ghi; khóa `:wr:` |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
 | Ô vẽ chữ dùng chung | `board.js` | Ba cỡ nét; ảnh gửi AI luôn dùng một độ dày cố định; điện thoại (≤640px) mọi ô cùng một cỡ lớn, hiện từng ô, có nút chuyển chữ, kể cả lúc xem đáp án (đổi cỡ thì khung bị giật) |
@@ -55,6 +56,7 @@ Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp l�
 | `progress`, khóa `hsk1:bai6:0`, `hskx:sap-xep:hsk1:0` | Điểm cao nhất của từng bài tập (bài học, Luyện thêm) | Lấy điểm cao hơn |
 | `progress`, khóa `hsk1:sr:…`, `hskmy:sr:…` | Lịch ôn từng chữ: `phút ôn cuối:bậc` | Lấy lần ôn mới hơn |
 | `progress`, khóa `hsk1:qr:…`, `hskmy:qr:…` | Lịch Ôn nhanh, cùng kiểu với lịch viết tay | Lấy lần ôn mới hơn |
+| `progress`, khóa `hsk1:wr:bai6:0`, `hsk1:wr:bai6:de:0`, `hskx:wr:…` | Câu còn sai của từng bài tập: `phút chấm cuối:số`, bit thứ i là câu thứ i | Lấy lần chấm mới hơn |
 | `progress`, khóa `hsk:last`, `hsk:speed`, `hsk:pen`, `hsk:theme` | Bài đang học, tốc độ đọc, cỡ nét, giao diện | Lấy theo tài khoản |
 | `my_words` | Từ user tự thêm | |
 | `profiles` | Ảnh đại diện | |
@@ -124,6 +126,11 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Đúng thì tự sang câu sau; sai hoặc bấm Không nhớ thì hiện đáp án và hỏi lại trong lượt đó.
 - Nghĩa sai không lấy từ đọc giống hay chung nghĩa với đáp án (`meaningsFor`, có kiểm tra).
 - Thông báo nhắc ôn **chưa tính** từ Ôn nhanh: `due_reminders()` chỉ đếm khóa `:sr:`.
+
+## Câu sai
+- `#on-tap/cau-sai`, chỉ user xem được (guest làm sai vẫn lưu trên máy, đăng nhập thì có). Gom câu sai từ bài tập, luyện đề, thi thử, Luyện thêm; sai gần đây đứng trước, bài tập cùng dạng gộp một phần.
+- Làm đúng một lần, ở đây hay ở bài gốc, thì câu đó ra khỏi Câu sai. Làm ở đây không đổi điểm cao nhất của bài.
+- Lưu theo số thứ tự câu trong bài tập: **câu mới luôn thêm vào cuối bài tập**, đừng chèn hay xóa ở giữa, kẻo câu sai đã lưu trỏ nhầm câu. Mỗi bài tập tối đa 30 câu.
 
 ## Luyện nói với AI
 - Tab Luyện nói trong bài học (cạnh Luyện viết), chỉ user; khác với mục Luyện nói trong Luyện thêm (hội thoại mẫu, không có AI). AI nói trước theo tình huống, user đáp bằng mic hoặc gõ; mỗi câu của user tốn 1 lượt AI, số câu ghi ở `turns`.

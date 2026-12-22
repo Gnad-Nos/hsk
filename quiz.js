@@ -56,8 +56,8 @@ export function buildItem(raw, ex = {}) {
 export function drawExam(sources, size = 5) {
   const used = new Map(sources.map(s => [s, 0])), newest = sources.at(-1);
   return sources[0].map(({ title, hint }, i) => {
-    // mỗi câu mang theo lựa chọn của đề gốc, nên trộn đề không sinh ra hai đáp án cùng đúng
-    const pool = new Map(sources.map(s => [s, shuffle(s[i].items).map(it => ({ ...it, opts: it.opts ?? s[i].bank }))]));
+    // mỗi câu mang theo lựa chọn của đề gốc, nên trộn đề không sinh ra hai đáp án cùng đúng; raw: câu gốc, để ghi vào Câu sai
+    const pool = new Map(sources.map(s => [s, shuffle(s[i].items).map(it => ({ ...it, opts: it.opts ?? s[i].bank, raw: it }))]));
     const items = [];
     while (items.length < size) {
       const left = shuffle(sources.filter(s => pool.get(s).length)).sort((a, b) => used.get(a) - used.get(b));

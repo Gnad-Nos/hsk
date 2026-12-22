@@ -519,6 +519,7 @@ td .hz { font-size: 20px; white-space: nowrap; }
 .foot { display: flex; align-items: center; gap: 18px; padding: 4px 20px 20px; font-size: 18px; }
 .foot .btn, .foot .soft { font-size: 16px; }
 .foot .soft { min-height: 48px; }
+.foot a { padding: 10px 0; color: var(--main); font-size: 16px; font-weight: 600; }
 
 @media (hover: hover) {
   .lesson-card:hover { border-color: var(--main); translate: 0 -2px; }

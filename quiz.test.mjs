@@ -8,6 +8,7 @@ import { checkWriting, promptOf } from "./write.js";
 import { plain } from "./mywords.js";
 import { DAYS, buildSession, cardValue, daysLeft, dueCount, gradeCard, isDue, nextReview, parseCard, quickSession, srKey } from "./srs.js";
 import { meaningsFor, quickGet } from "./quick.js";
+import { markAnswers, wrongCount, wrongExercises } from "./wrong.js";
 import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
@@ -195,6 +196,37 @@ test("ôn nhanh: từ nào cũng có 4 nghĩa khác nhau, đúng một nghĩa, k
     if (w[1] === "tā") assert.equal(opts.filter(o => words.some(x => x[1] === "tā" && promptOf(x) === o)).length, 1);
   }
   assert.equal(meaningsFor(["桃子", "táozi", "", "quả đào"], words).length, 4); // từ tự thêm không có từ loại
+});
+
+test("câu sai: sai thì lưu, đúng thì bỏ ra, câu trong đề thi thử về đúng chỗ", () => {
+  const saved = new Map(), store = { get: k => saved.get(k) ?? null, set: (k, v) => saved.set(k, v) }, v = LEVELS[0], [ex0, ex1] = v.lessons[0].exercises;
+  const mark = (ex, wrong, min) => markAnswers(ex.items.map((raw, i) => [raw, !wrong.includes(i)]), store, min * 6e4);
+  mark(ex0, [], 1);
+  assert.equal(saved.size, 0); // đúng hết thì không ghi gì
+  mark(ex0, [1, 3], 2); mark(ex1, [0], 3);
+  assert.deepEqual(wrongExercises(store.get).map(x => x.title), [ex1.title, ex0.title]); // sai gần đây đứng trước
+  assert.deepEqual(wrongExercises(store.get)[1].items.map(x => x.raw), [ex0.items[1], ex0.items[3]]);
+  markAnswers([[ex0.items[1], true]], store, 4 * 6e4);
+  assert.equal(wrongCount(store.get), 2);
+  mark(ex0, [], 5); mark(ex1, [], 5);
+  assert.equal(wrongCount(store.get), 0);
+  const exam = drawExam([v.exam, ...v.lessons.map(L => L.exam).filter(x => x.length)]);
+  markAnswers(exam.flatMap(ex => ex.items.map(raw => [raw, false])), store, 6 * 6e4);
+  assert.equal(wrongCount(store.get), exam.reduce((n, ex) => n + ex.items.length, 0));
+  assert.equal(wrongExercises(store.get).length, exam.length); // cùng dạng thì gộp một phần
+  for (const ex of wrongExercises(store.get)) for (const raw of ex.items) assert.ok(buildItem(raw, ex).blanks.every(b => b.opts.includes(b.ans[0]))); // tách riêng câu vẫn đủ lựa chọn
+  saved.set("hsk1:wr:bai1:0", "hỏng");
+  wrongCount(store.get);
+});
+
+test("câu sai: mọi câu đều lưu được trong giới hạn của máy chủ", () => {
+  const saved = new Map(), store = { get: k => saved.get(k) ?? null, set: (k, v) => saved.set(k, v) };
+  const every = [...LEVELS.flatMap(v => [...v.exam, ...v.lessons.flatMap(L => [...L.exercises, ...L.exam])]), ...TRACKS.flatMap(t => t.units.flatMap(u => u.exercises))];
+  assert.ok(every.every(ex => ex.items.length <= 30)); // mỗi câu một bit
+  markAnswers(every.flatMap(ex => ex.items.map(raw => [raw, false])), store, Date.now());
+  assert.equal(wrongCount(store.get), every.reduce((n, ex) => n + ex.items.length, 0));
+  for (const [k, x] of saved) { assert.match(k, /^hsk[a-z0-9:-]{1,40}$/); assert.ok(x.length <= 40); }
+  assert.deepEqual(merge([{ key: "hsk1:wr:bai1:0", value: "300:0" }], [{ key: "hsk1:wr:bai1:0", value: "200:7" }]).toRemote, [{ key: "hsk1:wr:bai1:0", value: "300:0" }]); // sửa xong ở máy này thì không bị máy kia trả lại
 });
 
 test("chấm chữ viết", () => {

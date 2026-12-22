@@ -7,6 +7,7 @@ import { initChat } from "./chat.js";
 import { startWriting, paintCheck } from "./write.js";
 import { startTalk } from "./talk.js";
 import { startQuick, quickGet } from "./quick.js";
+import { markAnswers, wrongCount, wrongExercises } from "./wrong.js";
 import { dueCount, srKey } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
@@ -46,7 +47,7 @@ function homeView(v) {
     </div></section>
   <main class="wrap" data-account>
     ${me() ? `<div class="quick">
-      <a class="card${quickDue() + due() ? " now" : ""}" href="#on-tap"><span><strong>Ôn tập</strong>${[[quickDue(), "từ ôn nhanh"], [due(), "từ viết lại"]].filter(x => x[0]).map(x => x.join(" ")).join(", ") || "Ôn nhanh các từ đã học"}</span>${icon("next")}</a>
+      <a class="card${quickDue() + due() ? " now" : ""}" href="#on-tap"><span><strong>Ôn tập</strong>${[[quickDue(), "từ ôn nhanh"], [due(), "từ viết lại"], [wrongCount(store.get), "câu sai"]].filter(x => x[0]).map(x => x.join(" ")).join(", ") || "Ôn nhanh các từ đã học"}</span>${icon("next")}</a>
       <a class="card" href="#tu-cua-toi"><span><strong>Từ của tôi</strong>${MY.words.length ? `${MY.words.length} từ tự thêm` : "Thêm chữ bạn muốn nhớ"}</span>${icon("next")}</a>
     </div>` : ""}
     <div class="levels" role="group" aria-label="Cấp HSK">${LEVELS.map(x => x.lessons.length
@@ -132,7 +133,7 @@ function paintTop({ v, L, full, review, mine, extra } = route()) {
   paintTheme(); // đăng nhập xong thì theo lựa chọn đã lưu của tài khoản
   paintCheck();
   const quick = me() ? quickDue() : 0, write = me() ? due() : 0, n = quick + write;
-  document.querySelectorAll("[data-due]").forEach(x => { x.textContent = { quick, write }[x.dataset.due] || ""; });
+  document.querySelectorAll("[data-due]").forEach(x => { x.textContent = { quick, write, wrong: wrongCount(store.get) }[x.dataset.due] || ""; });
   $("due-badge").hidden = !n;
   $("due-badge").textContent = n;
   document.querySelectorAll(".mine-nav a").forEach((a, i) => [extra, review, mine][i] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -150,11 +151,14 @@ const myWordsView = r => {
       ${forUser(() => `<nav class="tabs" aria-label="Từ của tôi"><a href="${base}"${cur(!r.tab)}>Thêm từ</a><a href="${base}/luyen-viet"${cur(r.tab)}><span>Luyện </span>viết</a></nav>
       ${!r.tab ? `<div id="my-words"></div>` : MY.words.length ? writeView : `<p class="hint">Chưa có từ nào để luyện. Hãy thêm từ trước.</p>`}`)}</main></div>`;
 };
+const wrongView = key => quizzes.length ? `<p class="hint">Làm đúng thì câu đó ra khỏi đây, còn sai thì ở lại để làm tiếp.</p>${quizView(key)}`
+  : `<p class="hint">Chưa có câu sai nào. Làm sai câu nào thì câu đó tự vào đây.</p>`;
 const reviewView = r => `<div class="wrap lesson-page solo">
     <main data-account><div class="lesson-head exam-head"><h1>Ôn tập</h1>
-      <p>Từ của các bài đã học và Từ của tôi. Nhớ thì lâu hơn mới gặp lại.</p></div>
-      ${forUser(() => `<nav class="tabs" aria-label="Cách ôn"><a href="#on-tap"${r.tab ? "" : ' aria-current="page"'}>Ôn nhanh<small data-due="quick"></small></a><a href="#on-tap/luyen-viet"${r.tab ? ' aria-current="page"' : ""}>Luyện viết<small data-due="write"></small></a></nav>
-      ${r.tab ? writeView : `<div id="quick"></div>`}`)}<a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
+      <p>${r.tab === "cau-sai" ? "Câu bạn từng làm sai ở Bài tập, Luyện đề, Thi thử và Luyện thêm." : "Từ của các bài đã học và Từ của tôi. Nhớ thì lâu hơn mới gặp lại."}</p></div>
+      ${forUser(() => `<nav class="tabs" aria-label="Cách ôn">${[["", "Ôn nhanh", "quick"], ["luyen-viet", "<span>Luyện </span>viết", "write"], ["cau-sai", "Câu sai", "wrong"]].map(([t, name, k]) =>
+        `<a href="#on-tap${t && "/" + t}"${t === r.tab ? ' aria-current="page"' : ""}>${name}<small data-due="${k}"></small></a>`).join("")}</nav>
+      ${r.tab === "luyen-viet" ? writeView : r.tab === "cau-sai" ? wrongView(r.key) : `<div id="quick"></div>`}`)}<a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
 const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
     <main><div class="lesson-head exam-head"><p class="eyebrow">HSK ${r.v.n}</p><h1>Thi thử HSK ${r.v.n}</h1>
       <p>${examSize(r.v.exam)}, câu hỏi lấy từ ${allLessons(r.v)}. Mỗi lần mở là một đề khác.</p>
@@ -433,7 +437,8 @@ function itemHTML(q, qi, ii) {
 function footHTML(q, qi) {
   if (q.results) {
     const ok = q.results.filter(r => r.every(Boolean)).length, next = qi < quizzes.length - 1;
-    return `<strong>Đúng ${ok}/${q.items.length} câu</strong><button class="${next ? "soft" : "btn"}" data-retry>Làm lại</button>${next ? `<button class="btn" data-next>Phần tiếp theo</button>` : ""}`;
+    const all = ok === q.items.length;
+    return `<strong>Đúng ${ok}/${q.items.length} câu</strong>${all || q.ex.from ? "" : `<a class="user-only" href="#on-tap/cau-sai">Đã lưu vào Câu sai</a>`}${all && q.ex.from ? "" : `<button class="${next ? "soft" : "btn"}" data-retry>Làm lại</button>`}${next ? `<button class="btn" data-next>Phần tiếp theo</button>` : ""}`;
   }
   const left = q.items.flatMap(it => it.blanks).filter(b => b.pick === null).length;
   return `<button class="btn" data-check${left ? " disabled" : ""}>Kiểm tra${left ? ` (còn ${left} ô trống)` : ""}</button>`;
@@ -441,7 +446,7 @@ function footHTML(q, qi) {
 function quizHTML(q, qi, id) {
   const best = bestScore(id, qi);
   return `<details class="quiz card" data-quiz="${qi}"${q.open ? " open" : ""}>
-    <summary><span class="q-no">${qi + 1}</span><h3>${hzWrap(q.ex.title)}<small>${q.items.length} câu${best !== null ? ` · tốt nhất ${esc(best)}/${q.items.length}` : ""}</small></h3>${icon("down")}</summary>
+    <summary><span class="q-no">${qi + 1}</span><h3>${hzWrap(q.ex.title)}<small>${q.ex.from ? `${esc(q.ex.from)} · ` : ""}${q.items.length} câu${best !== null ? ` · tốt nhất ${esc(best)}/${q.items.length}` : ""}</small></h3>${icon("down")}</summary>
     ${q.ex.hint ? `<p class="hint">${esc(q.ex.hint)}</p>` : ""}
     <ol>${q.items.map((_, ii) => `<li data-item="${ii}">${itemHTML(q, qi, ii)}</li>`).join("")}</ol>
     <div class="foot" aria-live="polite">${footHTML(q, qi)}</div></details>`;
@@ -468,17 +473,19 @@ function onQuizClick(e) {
     return after.querySelector("summary").focus({ preventScroll: true });
   }
   if ("retry" in btn.dataset || "check" in btn.dataset) {
-    if ("retry" in btn.dataset) quizzes[qi] = { ...newQuiz(q.ex), open: true };
+    if ("retry" in btn.dataset) quizzes[qi] = { ...newQuiz(q.ex.from ? { ...q.ex, items: q.ex.items.filter((_, i) => q.results[i].includes(false)) } : q.ex), open: true }; // Câu sai: chỉ làm lại câu còn sai
     else {
       q.results = q.items.map(gradeItem);
       q.open = true;
-      saveScore(id, qi, q.results.filter(r => r.every(Boolean)).length);
+      if (!q.ex.from) saveScore(id, qi, q.results.filter(r => r.every(Boolean)).length);
+      markAnswers(q.ex.items.map((raw, i) => [raw, q.results[i].every(Boolean)]), store, Date.now());
+      paintTop();
     }
     box.outerHTML = quizHTML(quizzes[qi], qi, id);
     if ($("total")) $("total").textContent = examTotal();
     const now = document.querySelector(`[data-quiz="${qi}"]`);
     if ("retry" in btn.dataset) now.scrollIntoView();
-    else (now.querySelector("[data-next]") ?? now.querySelector("[data-retry]")).focus({ preventScroll: true });
+    else (now.querySelector("[data-next]") ?? now.querySelector("[data-retry]") ?? now.querySelector("summary")).focus({ preventScroll: true });
     return;
   }
   const li = btn.closest("[data-item]");
@@ -501,7 +508,7 @@ function onQuizClick(e) {
   (li.querySelector(`[data-opt="${d.opt}"]:not(:disabled)`) ?? li.querySelector(".opt:not(:disabled)") ?? li.querySelector(".blank")).focus({ preventScroll: true });
 }
 
-// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | luyen-viet | luyen-noi | bai-tap | luyen-de, #hsk1/thi-thu, #on-tap[/luyen-viet], #tu-cua-toi[/luyen-viet], #ho-so, #cai-dat ----
+// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | luyen-viet | luyen-noi | bai-tap | luyen-de, #hsk1/thi-thu, #on-tap[/luyen-viet | cau-sai], #tu-cua-toi[/luyen-viet], #ho-so, #cai-dat ----
 function route() {
   const parts = location.hash.slice(1).split("/");
   if (parts[0] === "luyen-them") { // không thuộc cấp HSK nào; mục không có bài nào được chọn thì mở bài đầu
@@ -513,14 +520,14 @@ function route() {
   const v = LEVELS.find(x => x.id === parts[0] && x.lessons.length) ?? LEVELS[0];
   const L = v.lessons.find(x => x.id === parts[1]);
   const full = parts[1] === "thi-thu" && v.exam.length > 0, review = parts[1] === "on-tap", mine = parts[1] === "tu-cua-toi";
-  const has = { "luyen-doc": L?.grids, "luyen-viet": L || mine || review, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length, "luyen-noi": L?.talk };
+  const has = { "luyen-doc": L?.grids, "luyen-viet": L || mine || review, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length, "luyen-noi": L?.talk, "cau-sai": review };
   const tab = has[parts[2]] ? parts[2] : "";
   return { v, L, tab, full, review, mine, page: PAGES.get(parts[0]), key: full ? `${v.id}:thi-thu` : `${v.id}:${L?.id}${tab === "luyen-de" ? ":de" : ""}` };
 }
 function render() {
   const r = route(), { v, L, tab, full, review, mine, page, extra } = r, switchLevel = !L && !full && !review && !mine && !page && !extra && document.querySelector(".hero");
   hush();
-  const set = extra?.unit ? extra.unit.exercises : full ? drawExam([v.exam, ...v.lessons.map(x => x.exam).filter(x => x.length)]) : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : [];
+  const set = extra?.unit ? extra.unit.exercises : full ? drawExam([v.exam, ...v.lessons.map(x => x.exam).filter(x => x.length)]) : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : tab === "cau-sai" ? wrongExercises(store.get) : [];
   quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 }));
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = extra ? extraView(r) : page ? accountView(r) : review ? reviewView(r) : mine ? myWordsView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
