@@ -129,8 +129,10 @@ test("luyện viết: câu hỏi không lộ chữ Hán", () => {
   for (const v of LEVELS) for (const L of v.lessons) for (const w of L.words) assert.ok(promptOf(w) && !/\p{Script=Han}/u.test(promptOf(w)), w[0]);
 });
 
+// Mốc tháng 12/2026 theo giờ Việt Nam, để máy ở múi giờ nào cũng chạy ra như nhau.
+const vn = (day, hour) => Date.UTC(2026, 11, day, hour - 7);
 test("lịch ôn: nhớ thì giãn dần, quên thì về đầu, ôn sớm không đổi lịch", () => {
-  const at = (d, h = 20) => new Date(2026, 11, 16 + d, h).getTime();
+  const at = (d, h = 20) => vn(16 + d, h);
   let c = null, d = 0;
   for (const gap of DAYS.slice(1)) {
     c = gradeCard(c, true, at(d));
@@ -151,7 +153,7 @@ test("lịch ôn: nhớ thì giãn dần, quên thì về đầu, ôn sớm khô
 });
 
 test("lượt học: từ đến hạn của bài trước, rồi 5 từ mới; từ bài cũ chỉ ôn ở trang Ôn tập, không trùng từ, khóa lưu được", () => {
-  const v = LEVELS[0], L = v.lessons[5], now = new Date(2026, 11, 20, 12).getTime(), db = new Map(), get = k => db.get(k) ?? null;
+  const v = LEVELS[0], L = v.lessons[5], now = vn(20, 12), db = new Map(), get = k => db.get(k) ?? null;
   const put = (hz, days, box) => db.set(srKey(v.id, hz), cardValue({ last: now - days * 864e5, box }));
   const open = o => buildSession({ level: v.id, lessons: v.lessons, lesson: L, get, now, ...o });
   assert.deepEqual(open().map(x => [x.w[0], x.isNew]), L.words.slice(0, 5).map(w => [w[0], true]));
@@ -172,7 +174,7 @@ test("lượt học: từ đến hạn của bài trước, rồi 5 từ mới; 
 });
 
 test("ôn nhanh: lịch riêng, từ đến hạn trước, từ mới lấy từ bài học gần nhất", () => {
-  const day = 864e5, now = new Date(2026, 11, 22, 12).getTime(), saved = new Map(), get = quickGet(k => saved.get(k));
+  const day = 864e5, now = vn(22, 12), saved = new Map(), get = quickGet(k => saved.get(k));
   const lessons = LEVELS[0].lessons.map(L => ({ ...L, level: "hsk1" })), key = hz => srKey("hsk1", hz);
   const run = xs => quickSession({ lessons: xs, get, now }).map(x => x.w[0]);
   saved.set(key("你"), cardValue({ last: now - 9 * day, box: 1 })); // lịch viết tay không tính vào ôn nhanh
@@ -231,11 +233,11 @@ test("câu sai: mọi câu đều lưu được trong giới hạn của máy ch
 });
 
 test("hôm nay: chọn việc, đánh dấu, sang ngày mới thì làm lại từ đầu", () => {
-  const saved = new Map(), store = { get: k => saved.get(k) ?? null, set: (k, x) => saved.set(k, x) }, noon = new Date(2026, 11, 22, 12).getTime();
+  const saved = new Map(), store = { get: k => saved.get(k) ?? null, set: (k, x) => saved.set(k, x) }, noon = vn(22, 12);
   markToday(store, "o", noon); markToday(store, "h", noon); markToday(store, "o", noon);
   assert.equal(doneToday(store.get, noon), "oh");
-  assert.equal(doneToday(store.get, new Date(2026, 11, 23, 3).getTime()), "oh"); // 3 giờ sáng vẫn là hôm trước
-  assert.equal(doneToday(store.get, new Date(2026, 11, 23, 5).getTime()), "");
+  assert.equal(doneToday(store.get, vn(23, 3)), "oh"); // 3 giờ sáng vẫn là hôm trước
+  assert.equal(doneToday(store.get, vn(23, 5)), "");
   for (const [k, x] of saved) { assert.match(k, /^hsk[a-z0-9:-]{1,40}$/); assert.ok(x.length <= 40); }
 
   const v = LEVELS[0], L = v.lessons[0], last = v.lessons.at(-1);

@@ -3,8 +3,8 @@
 export const DAYS = [0, 1, 3, 7, 16, 35, 90];
 const HOUR = 36e5, MAX_DUE = 20, NEW_WORDS = 5;
 
-// Ngày mới bắt đầu lúc 4 giờ sáng giờ máy: học khuya hôm nay thì sáng mai đã tính là hôm sau.
-export const dayOf = ms => Math.floor((ms - new Date(ms).getTimezoneOffset() * 6e4 - 4 * HOUR) / (24 * HOUR));
+// Ngày mới bắt đầu lúc 4 giờ sáng giờ Việt Nam (UTC+7-4 = +3 giờ, giống due_reminders), dù máy đặt múi giờ nào: học khuya hôm nay thì sáng mai đã tính là hôm sau.
+export const dayOf = ms => Math.floor((ms + 3 * HOUR) / (24 * HOUR));
 export const srKey = (level, hz) => `${level}:sr:${[...hz].map(c => c.codePointAt(0).toString(16)).join("-")}`;
 export function parseCard(value) {
   const m = /^(\d+):([0-6])$/.exec(value ?? "");

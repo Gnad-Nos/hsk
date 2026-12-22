@@ -7,6 +7,10 @@ Bớt ai thì người đó mất quyền ngay; điểm đã lưu vẫn được
 
 Ai là chủ web chỉ đổi được trong Supabase > **SQL Editor**: `update public.invited set owner = true where email = 'ten@gmail.com';`
 
+## Xem giờ Việt Nam trong Supabase
+Trang Supabase hiện giờ quốc tế, chậm hơn giờ Việt Nam 7 tiếng (`08:30+00` là 15:30). Supabase khuyên giữ nguyên cài đặt đó. Muốn xem giờ Việt Nam thì chạy trong **SQL Editor** (chỉ xem, không sửa gì):
+`select email, to_char(last_seen at time zone 'Asia/Ho_Chi_Minh', 'HH24:MI DD/MM/YYYY') as lan_cuoi, device from public.seen order by last_seen desc;`
+
 ## Dựng lại từ đầu
 1. **Supabase:** tạo dự án, chạy `schema.sql` trong SQL Editor rồi thêm email chủ web (lệnh ở đầu file), đưa hàm `functions/explain` lên, và hàm `functions/remind` (nhắc ôn) với **Verify JWT tắt**. Hàm remind tự tạo khóa thông báo ở lần chạy đầu, không cần dán khóa nào.
    Ở **Authentication > Sign In / Providers**: bật **Email** và để **Confirm email** bật (tắt thì người lạ tự đăng ký được bằng email của người được mời), mật khẩu tối thiểu 8 ký tự; bật **Google** và điền mã ứng dụng vào **Client IDs**. Không cần Client Secret.

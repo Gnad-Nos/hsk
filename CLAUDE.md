@@ -115,7 +115,8 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Mỗi lượt: từ đến hạn trước, rồi 5 từ mới của bài. Web đưa nghĩa tiếng Việt, số chữ, pinyin và nút loa để nghe đọc.
 - Điện thoại: vào tab Viết hay sang từ mới thì web cuộn tới đầu thẻ; nút Kiểm tra nằm ngay dưới ô, Xóa nét/Viết lại/cỡ nét ở cuối thẻ; ô nhỏ lại trên màn thấp (tối thiểu 220px) để nghĩa, ô và nút Kiểm tra vừa một màn hình.
 - **Không hiện chữ mẫu mờ** trong ô: người học phải tự nhớ. Chưa biết thì bấm Xem đáp án, chọn Chưa nhớ, web hỏi lại trong lượt đó.
-- Nhớ thì lên một bậc (1, 3, 7, 16, 35, 90 ngày), quên thì về đầu. Ngày mới tính từ 4 giờ sáng.
+- Nhớ thì lên một bậc (1, 3, 7, 16, 35, 90 ngày), quên thì về đầu. Ngày mới tính từ 4 giờ sáng giờ Việt Nam.
+- **Mọi giờ và ngày trong web đều theo giờ Việt Nam**, dù máy người dùng đặt múi giờ nào: hiện giờ thì luôn kèm `timeZone: "Asia/Ho_Chi_Minh"`, tính ngày ôn thì dùng `dayOf()`.
 - **Chỉ lần chấm đầu tiên quyết định lịch.** Bấm Viết lại, hoặc Ẩn đáp án để viết tiếp nét đang vẽ, sau khi đã chấm hay đã xem đáp án chỉ để luyện tay.
 - AI đọc nhầm thì có nút "AI đọc nhầm, tôi viết đúng" ở lần chấm đầu. Chữ 苹 hay bị đọc thành 草.
 - Ôn tập gộp mọi cấp HSK và Từ của tôi. Web chỉ nhắc khi người học mở web, chưa gửi thông báo.

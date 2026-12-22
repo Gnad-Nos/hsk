@@ -234,7 +234,7 @@ const accountView = r => `<div class="wrap lesson-page solo">
     <main data-account><div class="lesson-head exam-head"><h1>${r.page[0]}</h1></div>
       ${forUser(r.page[1])}</main></div>`;
 const profileView = () => `<section class="card block"><div class="who"><span class="avatar" id="my-avatar" aria-hidden="true"></span>
-      <p><strong>${esc(me().email)}</strong><br>${me().owner ? "Chủ web" : "Người học"}, tham gia từ ${new Date(me().since).toLocaleDateString("vi-VN")}</p></div>
+      <p><strong>${esc(me().email)}</strong><br>${me().owner ? "Chủ web" : "Người học"}, tham gia từ ${new Date(me().since).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</p></div>
       <details class="pick" id="pick"><summary>Đổi ảnh đại diện</summary>
         <div class="avatars">${[["", "Chữ cái đầu của email"], ...AVATARS].map(([v, name]) => `<button class="avatar" data-avatar="${v}" aria-label="${name}"></button>`).join("")}</div>
         <label class="upload"><input class="sr" type="file" id="avatar-file" accept="image/*">Tải ảnh lên</label>
@@ -364,7 +364,7 @@ async function loadPeople() {
   const last = new Map((seen.data ?? []).map(x => [x.email, x])), today = vnDay();
   const g = guests.data ?? [], online = [...last.values()].filter(x => Date.now() - Date.parse(x.last_seen) < 5 * 6e4).length;
   $("visitors").textContent = seen.error || guests.error ? "Chưa tải được số người vào web."
-    : `Đang online: ${online} user. Hôm nay: ${[...last.values()].filter(x => vnDay(Date.parse(x.last_seen)) === today).length} user, ${g.find(x => x.day === today)?.visits ?? 0} guest. 7 ngày qua: ${g.reduce((n, x) => n + x.visits, 0)} lượt guest.`;
+    : `Đang online: ${online} user. Hôm nay: ${[...last.values()].filter(x => vnDay(Date.parse(x.last_seen)) === today).length} user, ${g.find(x => x.day === today)?.visits ?? 0} guest. 7 ngày qua: ${g.reduce((n, x) => n + x.visits, 0)} lượt guest. Giờ ghi bên dưới là giờ Việt Nam.`;
   $("people").innerHTML = error ? "<li>Chưa tải được danh sách. Hãy tải lại trang.</li>" : data.map(p =>
     `<li><span>${esc(p.email)}<small class="seen">${seenText(last.get(p.email))}</small></span><form class="limit" data-limit="${esc(p.email)}"><label>Lượt AI mỗi ngày <input type="number" min="0" max="2000" required value="${p.ai_limit}"></label><button>Lưu</button></form>${p.owner ? '<span class="tag">Chủ web</span>' : `<button data-remove="${esc(p.email)}" aria-label="Xóa ${esc(p.email)}">Xóa</button>`}</li>`).join("");
 }
