@@ -293,3 +293,10 @@ test("file JS nào cũng có trong sw.js (dùng khi mất mạng) và được t
   assert.deepEqual(JSON.parse(cached).filter(f => f.endsWith(".js")).sort(), files);
   assert.deepEqual([...read("index.html").matchAll(/rel="modulepreload" href="(.+?)"/g)].map(m => m[1]).sort(), files.filter(f => f !== "theme.js"));
 });
+
+test("font gọn có đủ chữ Hán của web; thiếu thì chạy lại fonts/build.py", () => {
+  const read = f => readFileSync(new URL(f, import.meta.url), "utf8"), have = new Set(read("fonts/chars.txt"));
+  const files = [...globSync(["*.js", "hsk*/*.js", "them/*.js"], { cwd: new URL(".", import.meta.url) }), "index.html"];
+  const missing = new Set(files.flatMap(f => [...read(f)].filter(c => /[\u4e00-\u9ffe]/.test(c) && !have.has(c))));
+  assert.equal([...missing].join(""), "");
+});

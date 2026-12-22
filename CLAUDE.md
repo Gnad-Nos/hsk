@@ -15,6 +15,7 @@ Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ng�
 - Thử trên web thật bằng tài khoản của ai thì tốn lượt AI và có thể đổi lịch ôn của người đó: thử ít, dọn lại sau khi thử, rồi báo.
 - Cần có: quyền đẩy lên repo này, và connector Supabase (dự án tên `hsk`) khi sửa hàm AI hay luật dữ liệu.
 - Thêm file JS/CSS/HTML mới thì thêm tên vào `FILES` trong `sw.js`. File JS thì thêm cả dòng `modulepreload` trong `index.html` để mọi file tải cùng lúc; `node --test` báo nếu quên.
+- Thêm chữ Hán mới vào web thì `node --test` có thể báo thiếu chữ trong font: chạy lại `fonts/build.py` (cách chạy ghi ở đầu file), rồi đưa cả `hsk-kai.woff2` và `chars.txt` lên.
 - Đổi hàm AI thì phải đưa lên Supabase riêng: đẩy lên GitHub không cập nhật hàm đó. Đổi luật dữ liệu cũng vậy: chạy trên Supabase và sửa `supabase/schema.sql` cho khớp.
 
 ## Hiện có
@@ -47,6 +48,7 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 | Màu và bố cục, giao diện sáng và tối | `style.css`, `theme.js` | `theme.js` chạy trước khi trang hiện để không bị nháy |
 | Địa chỉ Supabase, mã ứng dụng Google | `config.js` | Toàn giá trị công khai |
 | Dùng khi mất mạng, luôn tải bản mới | `sw.js` | |
+| Font chữ Hán gọn | `fonts/` | Cắt từ LXGW WenKai, chỉ có chữ web đang dùng, một file khoảng 160 KB. Chữ khác (từ tự thêm, câu AI trả lời) lấy từ jsDelivr, `app.js` nối vào sau khi trang tải xong. Giữ `OFL.txt` đi kèm vì giấy phép yêu cầu |
 | Trang quyền riêng tư | `quyen-rieng-tu.html` | |
 
 ### Dữ liệu đang lưu

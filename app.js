@@ -689,4 +689,7 @@ addEventListener("hashchange", go);
 render();
 initAccount(render, paintTop);
 initChat();
-if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js")); // tải bản lưu ngoại tuyến sau cùng, không tranh mạng với bài học và font
+addEventListener("load", () => { // tải sau cùng, không tranh mạng với bài học: bản lưu ngoại tuyến, và font đủ chữ cho chữ nằm ngoài bài (từ tự thêm, câu AI trả lời)
+  document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">');
+  navigator.serviceWorker?.register("sw.js");
+});

@@ -1,3 +1,5 @@
+/* Chỉ có những chữ web đang dùng (fonts/build.py); chữ khác thì lấy ở "LXGW WenKai", app.js tải sau */
+@font-face { font-family: "HSK Kai"; src: url("fonts/hsk-kai.woff2") format("woff2"); font-display: swap; }
 :root { /* nâu cacao: màu chính; be: nền; vàng: điểm nhấn; ghi ấm: chữ phụ và đường kẻ */
   --bg: #f3ede3; --card: #fffdf9; --ink: #2c1f18; --muted: #6a625b; --line: #ddd4c7; --edge: #94897d;
   --main: #6f4529; --main-deep: #52301c; --main-soft: #f1e4d3; --grid: #d6b58d;
@@ -5,7 +7,7 @@
   --ok: #3f6a43; --ok-soft: #e4eedc; --bad: #a8412b; --bad-soft: #f9e5dc; /* đúng và sai: giữ xanh và đỏ gạch để nhìn là biết */
   --fill: #6f4529; --chat: #52301c; --on-gold: #2c1f18; --hero: #613b24; /* nền có chữ cố định màu, không đảo theo giao diện */
   --row: #faf5ec; --mask: #e8dfd2; --off: #e6dfd4; --dash: #c9beb0; --key: #cfc4b5; --tag: #775208; --tag-line: #c08f2a;
-  --hz: "LXGW WenKai", "Kaiti SC", "STKaiti", KaiTi, "Noto Serif CJK SC", serif;
+  --hz: "HSK Kai", "LXGW WenKai", "Kaiti SC", "STKaiti", KaiTi, "Noto Serif CJK SC", serif;
   --r: 14px; --top: 60px;
   /* ô tập viết 田字格 */
   --cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 0v40M0 20h40' stroke='%23d6b58d' stroke-width='.8' stroke-dasharray='2.5 2.5'/%3E%3C/svg%3E");

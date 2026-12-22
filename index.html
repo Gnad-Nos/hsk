@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><!-- Google TTS trả 404 nếu có Referer -->
 <!-- Chỉ chạy script trong repo này, chỉ gọi tới các máy chủ liệt kê dưới đây -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; media-src https://translate.google.com https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; media-src https://translate.google.com https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#613b24">
 <meta name="description" content="Học tiếng Trung theo giáo trình HSK: từ vựng, luyện đọc và bài tập có chấm điểm.">
 <title>Học tiếng Trung HSK</title>
@@ -18,7 +18,6 @@
 <link rel="preconnect" crossorigin href="https://fonts.gstatic.com">
 <!-- Onest có đủ dấu tiếng Việt lẫn pinyin (ǎ ǐ ǒ ǚ…); phần lớn font khác thiếu -->
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
-<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
 <!-- Tải mọi file JS cùng lúc, khỏi đợi file này gọi file kia. Thêm file thì thêm ở đây và trong sw.js, có kiểm tra -->
 <link rel="modulepreload" href="app.js">
 <link rel="modulepreload" href="account.js">
@@ -44,6 +43,7 @@
 <link rel="modulepreload" href="them/nguphap.js">
 <link rel="modulepreload" href="them/chuhan.js">
 <link rel="modulepreload" href="them/noi.js">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/hsk-kai.woff2">
 </head>
 <body>
 <svg style="display:none">
