@@ -95,3 +95,23 @@ Deno.test("luyện viết sai: lượt đọc không biết đáp án, rồi m�
   for (const bad of [{ answers: [] }, { answers: ["请"] }, { answers: ["ab"] }, { answers: "请问" }, { answers: Array(7).fill("请问") }, { parts: undefined }, { parts: [ask.parts[0]] }, { parts: [[drawing], [drawing]] }, { parts: [ask.parts[0], ["https://x/a.jpg", drawing]] }, { parts: [ask.parts[0], [jpg("A".repeat(200_000)), drawing]] }])
     eq((await write([], { ...ask, ...bad })).status, 400);
 });
+
+Deno.test("luyện giao tiếp: lọc kết quả của AI, không bắt lỗi dấu câu hay 他 她, chặn đầu vào sai trước khi trừ lượt", async () => {
+  const u = (text: string) => ({ role: "user", text }), a = (text: string) => ({ role: "assistant", text });
+  const talk = { scene: "hẹn xem phim", words: "看 电影", messages: [a("你好！"), u("她看电影")], last: false };
+  const line = { hanzi: "好的！", pinyin: "Hǎo de!", meaning: "Được!" }, idea = { hanzi: "再见", pinyin: "zàijiàn", meaning: "tạm biệt" };
+  const ai = (x: unknown) => new Response(JSON.stringify({ choices: [{ message: { content: typeof x === "string" ? x : JSON.stringify(x) } }] }));
+  const run = (x: unknown, more = {}, turn = "7") => call({ talk: { ...talk, ...more } }, new Response(turn), ai(x));
+  const fix = { hanzi: "她在看电影。", pinyin: "Tā zài kàn diànyǐng.", why: "Thiếu 在." };
+  eq(await run({ ...line, fix, ideas: [idea, { hanzi: "không có chữ Hán" }, idea] }), [200, { left: 7, ...line, fix, ideas: [idea] }, 1]);
+  eq(JSON.parse(sent.messages[1].content), talk);
+  eq([sent.messages.length, sent.response_format], [2, { type: "json_object" }]);
+  eq((await run({ ...line, fix: { ...fix, hanzi: "他看，电影。" }, ideas: "x" }))[1], { left: 7, ...line, fix: null, ideas: [] });
+  eq((await run({ ...line, ideas: [idea] }, { last: true }))[1], { left: 7, ...line, fix: null, ideas: [] });
+  for (const broken of ["không phải JSON", "null", { ...line, hanzi: "ok" }, { ...line, hanzi: 5 }]) eq(await run(broken), [502, { error: "ai" }, 1]);
+  eq(await run(line, {}, "null"), [429, { error: "quota" }, 0]);
+  for (const bad of [{ scene: "" }, { scene: "a".repeat(601) }, { words: 5 }, { words: "a".repeat(3001) }, { last: "no" }, { messages: [] }, { messages: "x" }, { messages: [a("x")] },
+    { messages: [u(" ")] }, { messages: [u("a".repeat(301))] }, { messages: Array(21).fill(u("x")) }, { messages: [{ role: "system", text: "x" }, u("x")] }, { messages: [null, u("x")] }])
+    eq(await run(line, bad), [400, { error: "input" }, 0]);
+  eq(await call({ talk: null }, new Response("7")), [400, { error: "input" }, 0]);
+});

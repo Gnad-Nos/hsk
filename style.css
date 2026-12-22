@@ -198,6 +198,23 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .people .tag { flex: none; }
 .people button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--bad); font-weight: 600; }
 
+/* Nói chuyện với AI (khung tin nhắn .msg, .chat-row dùng chung với Hỏi AI) */
+.talk-log { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+.talk .zh { display: flex; align-items: center; gap: 4px; }
+.talk .zh .hz, .talk-said { font: 400 22px/1.4 var(--hz); }
+.talk .msg.mine p { font: 400 20px/1.4 var(--hz); }
+.talk summary { min-height: 32px; color: var(--muted); font-size: 14px; }
+.talk .py { font-size: 16px; }
+.talk-fix, .talk-ideas > div { padding: 10px 14px; border-radius: 14px; background: var(--bad-soft); }
+.talk-log .talk-fix { align-self: end; max-width: 88%; }
+.talk-ideas > div { margin-bottom: 8px; background: var(--main-soft); }
+.talk-form { scroll-margin-bottom: 92px; } /* không để nút Hỏi AI nổi ở góc che nút Gửi */
+.talk-sum { display: grid; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); scroll-margin-bottom: 92px; }
+.talk-sum .talk-said { margin-bottom: 6px; }
+.mic { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--main); }
+.mic[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); }
+.mic:disabled { opacity: .45; cursor: default; }
+
 /* Hỏi AI */
 .chat, .chat-open { display: none; position: fixed; right: 20px; bottom: 20px; z-index: 30; }
 .signed-in .chat-open { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 26px; background: var(--chat); color: #fff; font-weight: 650; box-shadow: 0 4px 16px rgb(44 31 24 / .28); }
@@ -475,7 +492,7 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .lesson-head h1 { font-size: 34px; }
   .tabs { gap: 0; margin: 14px 0 12px; }
   .tabs a { flex: auto; text-align: center; padding-left: 4px; padding-right: 4px; }
-  .tabs a span { display: none; } /* năm tab trên màn nhỏ: "Luyện đọc" còn "Đọc" */
+  .tabs a span { display: none; } /* sáu tab trên màn nhỏ: "Luyện đọc" còn "Đọc" */
   .write { padding: 16px 14px; }
   .pad { flex: 0 0 100%; width: 100%; min-width: 0; max-width: clamp(220px, 100svh - 456px, 420px); margin: 0 auto; } /* màn thấp thì ô nhỏ lại cho nút Kiểm tra vẫn nằm trong màn hình */ /* mọi ô cùng một cỡ, để khung không to nhỏ khi đổi từ hay xem đáp án */
   .pens { flex: 1 1 100%; }

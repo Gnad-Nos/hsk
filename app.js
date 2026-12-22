@@ -5,6 +5,7 @@ import { startMyWords } from "./mywords.js";
 import { toJpeg } from "./image.js";
 import { initChat } from "./chat.js";
 import { startWriting, paintCheck } from "./write.js";
+import { startTalk } from "./talk.js";
 import { dueCount } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
@@ -155,16 +156,16 @@ const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
 function lessonView(r) {
   const { v, L, tab, key } = r;
   const base = `#${v.id}/${L.id}`, cur = on => on ? ' aria-current="page"' : "";
-  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "<span>Luyện </span>đọc"], ["luyen-viet", "<span>Luyện </span>viết"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "<span>Luyện </span>đề"]].filter(Boolean);
+  const tabs = [["", "Từ vựng"], L.grids && ["luyen-doc", "<span>Luyện </span>đọc"], ["luyen-viet", "<span>Luyện </span>viết"], L.exercises.length && ["bai-tap", "Bài tập"], L.exam.length && ["luyen-de", "<span>Luyện </span>đề"], L.talk && ["noi-chuyen", "Nói<span> chuyện</span>", "user-only"]].filter(Boolean);
   const next = v.lessons[v.lessons.indexOf(L) + 1];
   const cta = tab === "bai-tap" && L.exam.length ? [`${base}/luyen-de`, "Luyện đề"] : tab !== "bai-tap" && tab !== "luyen-de" && L.exercises.length ? [`${base}/bai-tap`, "Làm bài tập"] : next ? [`#${v.id}/${next.id}`, `Sang bài ${next.n}`] : ["#", "Về trang chủ"];
   return `<div class="wrap lesson-page">
     ${sideNav(r)}
-    <main>
+    <main${tab === "noi-chuyen" ? " data-account" : ""}>
       <div class="lesson-head"><p class="eyebrow">HSK ${v.n}, bài ${L.n}</p><h1 class="hz" lang="zh">${titleOf(L)}</h1>
         <p><span class="py">${esc(pyOf(L))}</span> ${esc(viOf(L))}</p></div>
-      <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name]) => `<a href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
-      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? writeView : vocabView(L)}
+      <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name, cls]) => `<a${cls ? ` class="${cls}"` : ""} href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
+      ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? writeView : tab === "noi-chuyen" ? forUser(() => `<div id="talk"></div>`) : vocabView(L)}
       <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
     </main></div>`;
 }
@@ -489,7 +490,7 @@ function onQuizClick(e) {
   (li.querySelector(`[data-opt="${d.opt}"]:not(:disabled)`) ?? li.querySelector(".opt:not(:disabled)") ?? li.querySelector(".blank")).focus({ preventScroll: true });
 }
 
-// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | luyen-viet | bai-tap | luyen-de, #hsk1/thi-thu, #on-tap, #tu-cua-toi[/luyen-viet], #ho-so, #cai-dat ----
+// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | luyen-viet | bai-tap | luyen-de | noi-chuyen, #hsk1/thi-thu, #on-tap, #tu-cua-toi[/luyen-viet], #ho-so, #cai-dat ----
 function route() {
   const parts = location.hash.slice(1).split("/");
   if (parts[0] === "luyen-them") { // không thuộc cấp HSK nào; mục không có bài nào được chọn thì mở bài đầu
@@ -501,13 +502,13 @@ function route() {
   const v = LEVELS.find(x => x.id === parts[0] && x.lessons.length) ?? LEVELS[0];
   const L = v.lessons.find(x => x.id === parts[1]);
   const full = parts[1] === "thi-thu" && v.exam.length > 0, review = parts[1] === "on-tap", mine = parts[1] === "tu-cua-toi";
-  const has = { "luyen-doc": L?.grids, "luyen-viet": L || mine, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length };
+  const has = { "luyen-doc": L?.grids, "luyen-viet": L || mine, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length, "noi-chuyen": L?.talk };
   const tab = has[parts[2]] ? parts[2] : "";
   return { v, L, tab, full, review, mine, page: PAGES.get(parts[0]), key: full ? `${v.id}:thi-thu` : `${v.id}:${L?.id}${tab === "luyen-de" ? ":de" : ""}` };
 }
 function render() {
   const r = route(), { v, L, tab, full, review, mine, page, extra } = r, switchLevel = !L && !full && !review && !mine && !page && !extra && document.querySelector(".hero");
-  audio?.pause();
+  hush();
   const set = extra?.unit ? extra.unit.exercises : full ? drawExam([v.exam, ...v.lessons.map(x => x.exam).filter(x => x.length)]) : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : [];
   quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 }));
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
@@ -517,6 +518,7 @@ function render() {
   if ($("remind")) paintRemind();
   if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak,
     store: { get: store.get, set(k, x) { store.set(k, x); paintTop(r); } } }); // ôn xong từ nào thì số trên thanh giảm ngay
+  if ($("talk")) startTalk($("talk"), { talk: L.talk, words: v.lessons.slice(0, v.lessons.indexOf(L) + 1).flatMap(x => x.words.map(w => w[0])).join(" "), speak, hush });
   if ($("my-words")) startMyWords($("my-words"), { speak, practiceUrl: "#tu-cua-toi/luyen-viet", lessonOf: hz => {
     for (const x of LEVELS) for (const l of x.lessons) if (l.words.some(w => w[0] === hz)) return `HSK ${x.n}, bài ${l.n}`;
   } });
@@ -574,6 +576,7 @@ function speakPinyin(cell) {
 // Giọng Google Translate (cần mạng); lỗi thì dùng giọng có sẵn của máy.
 let audio;
 const ttsUrl = text => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=0.8&q=" + encodeURIComponent(text);
+const hush = () => { audio?.pause(); globalThis.speechSynthesis?.cancel(); };
 function speak(text) {
   if (audio) audio.pause();
   audio = new Audio(ttsUrl(text));

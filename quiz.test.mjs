@@ -181,3 +181,16 @@ test("tìm từ đã thêm không cần gõ dấu", () => {
   assert.equal(plain("Quả Đào"), "qua dao");
   assert.equal(plain("píngguǒ"), "pingguo");
 });
+
+test("nói chuyện: bài nào cũng có tình huống, vừa giới hạn máy chủ, câu mở đầu và gợi ý chỉ dùng chữ đã học", () => {
+  for (const v of LEVELS.filter(x => x.lessons.some(L => L.talk))) for (const [i, L] of v.lessons.entries()) {
+    const words = v.lessons.slice(0, i + 1).flatMap(x => x.words.map(w => w[0])).join(" "), known = new Set(words + "一二三四五六七八九十越南李文安妮白");
+    assert.ok(L.talk, L.id);
+    assert.ok(L.talk.scene.length <= 600 && words.length <= 3000 && L.talk.turns <= 10, L.id);
+    assert.equal(L.talk.ideas.length, 2);
+    for (const x of [L.talk.open, ...L.talk.ideas]) {
+      assert.ok(x.pinyin && x.meaning, x.hanzi);
+      assert.deepEqual([...x.hanzi].filter(c => /\p{Script=Han}/u.test(c) && !known.has(c)), [], `${L.id}: ${x.hanzi}`);
+    }
+  }
+});

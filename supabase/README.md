@@ -16,7 +16,7 @@ Ai là chủ web chỉ đổi được trong Supabase > **SQL Editor**: `update 
 3. Điền ba giá trị công khai vào `config.js`.
 4. **AI:** ở Supabase > **Edge Functions > Secrets**, thêm khóa tên `DEEPSEEK_API_KEY`.
 
-Giới hạn AI ("AI giải thích", khung "Hỏi AI", "Luyện viết" và "Từ của tôi" tính chung): mỗi người mặc định 60 lượt mỗi ngày, chủ web sửa từng người trong **Quản lý người học**; cả web tối đa 2000 lượt mỗi ngày, sửa trong `take_ai_turn()`. Chỉ nạp vào DeepSeek một khoản nhỏ: đó là trần chi tiêu cuối cùng.
+Giới hạn AI ("AI giải thích", khung "Hỏi AI", "Luyện viết", "Từ của tôi" và "Nói chuyện" tính chung): mỗi người mặc định 60 lượt mỗi ngày, chủ web sửa từng người trong **Quản lý người học**; cả web tối đa 2000 lượt mỗi ngày, sửa trong `take_ai_turn()`. Chỉ nạp vào DeepSeek một khoản nhỏ: đó là trần chi tiêu cuối cùng.
 
 ## Khóa nào để ở đâu
 
