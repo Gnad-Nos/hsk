@@ -3,7 +3,7 @@ import { callAI, me, checkingLogin } from "./account.js";
 import { btn, createBoard, el } from "./board.js";
 import { buildSession, cardValue, daysLeft, gradeCard, nextReview, parseCard, srKey, whenText } from "./srs.js";
 
-const chars = s => s.match(/\p{Script=Han}/gu) ?? [];
+export const chars = s => s.match(/\p{Script=Han}/gu) ?? [];
 
 // Nghĩa để hỏi: bỏ phần trong ngoặc có chữ Hán vì phần đó lộ đáp án.
 export const promptOf = w => w[3].replace(/\s*\([^)]*\p{Script=Han}[^)]*\)/gu, "");

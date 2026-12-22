@@ -6,7 +6,8 @@ import { toJpeg } from "./image.js";
 import { initChat } from "./chat.js";
 import { startWriting, paintCheck } from "./write.js";
 import { startTalk } from "./talk.js";
-import { dueCount } from "./srs.js";
+import { startQuick, quickGet } from "./quick.js";
+import { dueCount, srKey } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -45,7 +46,7 @@ function homeView(v) {
     </div></section>
   <main class="wrap" data-account>
     ${me() ? `<div class="quick">
-      <a class="card${due() ? " now" : ""}" href="#on-tap"><span><strong>Ôn tập</strong>${due() ? `${due()} từ cần viết lại hôm nay` : "Chưa có từ nào đến hạn"}</span>${icon("next")}</a>
+      <a class="card${quickDue() + due() ? " now" : ""}" href="#on-tap"><span><strong>Ôn tập</strong>${[[quickDue(), "từ ôn nhanh"], [due(), "từ viết lại"]].filter(x => x[0]).map(x => x.join(" ")).join(", ") || "Ôn nhanh các từ đã học"}</span>${icon("next")}</a>
       <a class="card" href="#tu-cua-toi"><span><strong>Từ của tôi</strong>${MY.words.length ? `${MY.words.length} từ tự thêm` : "Thêm chữ bạn muốn nhớ"}</span>${icon("next")}</a>
     </div>` : ""}
     <div class="levels" role="group" aria-label="Cấp HSK">${LEVELS.map(x => x.lessons.length
@@ -118,11 +119,20 @@ const MY = { id: "my", label: "Từ của tôi", level: "hskmy", get words() { r
 // Ôn tập gộp mọi cấp HSK và từ tự thêm.
 const reviewed = () => [...LEVELS.flatMap(v => v.lessons.map(L => ({ ...L, level: v.id, label: `HSK ${v.n}, bài ${L.n}` }))), MY];
 const due = () => dueCount("", reviewed(), store.get, Date.now());
+const quickDue = () => dueCount("", reviewed(), quickGet(store.get), Date.now());
+// Các bài đã học tới: đến bài xa nhất đang mở, có điểm bài tập hoặc có lịch ôn. Ôn nhanh chỉ hỏi từ của các bài này.
+const learned = () => {
+  const seen = (v, L) => store.get("hsk:last") === `${v.id}/${L.id}` || L.exercises.some((_, i) => bestScore(`${v.id}:${L.id}`, i) !== null)
+    || L.words.some(w => [store.get, quickGet(store.get)].some(get => get(srKey(v.id, w[0]))));
+  const upTo = new Set(LEVELS.flatMap(v => v.lessons.slice(0, v.lessons.findLastIndex(L => seen(v, L)) + 1)).map(L => L.words));
+  return reviewed().filter(x => x === MY || upTo.has(x.words));
+};
 // Thanh trên cùng: Ôn tập, Từ của tôi (chỉ user) và ô chọn bài trên điện thoại.
 function paintTop({ v, L, full, review, mine, extra } = route()) {
   paintTheme(); // đăng nhập xong thì theo lựa chọn đã lưu của tài khoản
   paintCheck();
-  const n = me() ? due() : 0;
+  const quick = me() ? quickDue() : 0, write = me() ? due() : 0, n = quick + write;
+  document.querySelectorAll("[data-due]").forEach(x => { x.textContent = { quick, write }[x.dataset.due] || ""; });
   $("due-badge").hidden = !n;
   $("due-badge").textContent = n;
   document.querySelectorAll(".mine-nav a").forEach((a, i) => [extra, review, mine][i] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -142,8 +152,9 @@ const myWordsView = r => {
 };
 const reviewView = r => `<div class="wrap lesson-page solo">
     <main data-account><div class="lesson-head exam-head"><h1>Ôn tập</h1>
-      <p>Các chữ đến hạn ôn hôm nay, gộp từ mọi bài đã học và Từ của tôi.</p></div>
-      ${forUser(() => writeView)}<a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
+      <p>Từ của các bài đã học và Từ của tôi. Nhớ thì lâu hơn mới gặp lại.</p></div>
+      ${forUser(() => `<nav class="tabs" aria-label="Cách ôn"><a href="#on-tap"${r.tab ? "" : ' aria-current="page"'}>Ôn nhanh<small data-due="quick"></small></a><a href="#on-tap/luyen-viet"${r.tab ? ' aria-current="page"' : ""}>Luyện viết<small data-due="write"></small></a></nav>
+      ${r.tab ? writeView : `<div id="quick"></div>`}`)}<a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
 const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
     <main><div class="lesson-head exam-head"><p class="eyebrow">HSK ${r.v.n}</p><h1>Thi thử HSK ${r.v.n}</h1>
       <p>${examSize(r.v.exam)}, câu hỏi lấy từ ${allLessons(r.v)}. Mỗi lần mở là một đề khác.</p>
@@ -490,7 +501,7 @@ function onQuizClick(e) {
   (li.querySelector(`[data-opt="${d.opt}"]:not(:disabled)`) ?? li.querySelector(".opt:not(:disabled)") ?? li.querySelector(".blank")).focus({ preventScroll: true });
 }
 
-// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | luyen-viet | luyen-noi | bai-tap | luyen-de, #hsk1/thi-thu, #on-tap, #tu-cua-toi[/luyen-viet], #ho-so, #cai-dat ----
+// ---- Điều hướng: #hsk1/bai3, #hsk1/bai3/luyen-doc | luyen-viet | luyen-noi | bai-tap | luyen-de, #hsk1/thi-thu, #on-tap[/luyen-viet], #tu-cua-toi[/luyen-viet], #ho-so, #cai-dat ----
 function route() {
   const parts = location.hash.slice(1).split("/");
   if (parts[0] === "luyen-them") { // không thuộc cấp HSK nào; mục không có bài nào được chọn thì mở bài đầu
@@ -502,7 +513,7 @@ function route() {
   const v = LEVELS.find(x => x.id === parts[0] && x.lessons.length) ?? LEVELS[0];
   const L = v.lessons.find(x => x.id === parts[1]);
   const full = parts[1] === "thi-thu" && v.exam.length > 0, review = parts[1] === "on-tap", mine = parts[1] === "tu-cua-toi";
-  const has = { "luyen-doc": L?.grids, "luyen-viet": L || mine, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length, "luyen-noi": L?.talk };
+  const has = { "luyen-doc": L?.grids, "luyen-viet": L || mine || review, "bai-tap": L?.exercises.length, "luyen-de": L?.exam.length, "luyen-noi": L?.talk };
   const tab = has[parts[2]] ? parts[2] : "";
   return { v, L, tab, full, review, mine, page: PAGES.get(parts[0]), key: full ? `${v.id}:thi-thu` : `${v.id}:${L?.id}${tab === "luyen-de" ? ":de" : ""}` };
 }
@@ -516,8 +527,9 @@ function render() {
   if ($("invite")) loadPeople();
   if ($("my-avatar")) paintProfile();
   if ($("remind")) paintRemind();
-  if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak,
-    store: { get: store.get, set(k, x) { store.set(k, x); paintTop(r); } } }); // ôn xong từ nào thì số trên thanh giảm ngay
+  const saving = { get: store.get, set(k, x) { store.set(k, x); paintTop(r); } }; // ôn xong từ nào thì số trên thanh giảm ngay
+  if ($("quick")) startQuick($("quick"), { lessons: learned(), words: reviewed().flatMap(x => x.words), store: saving, speak });
+  if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak, store: saving });
   if ($("talk")) startTalk($("talk"), { talk: L.talk, words: v.lessons.slice(0, v.lessons.indexOf(L) + 1).flatMap(x => x.words.map(w => w[0])).join(" "), speak, hush });
   if ($("my-words")) startMyWords($("my-words"), { speak, practiceUrl: "#tu-cua-toi/luyen-viet", lessonOf: hz => {
     for (const x of LEVELS) for (const l of x.lessons) if (l.words.some(w => w[0] === hz)) return `HSK ${x.n}, bài ${l.n}`;
@@ -525,7 +537,7 @@ function render() {
   $("home").href = `#${v.id}`;
   paintTop(r);
   document.title = (extra ? (extra.unit ? `${extra.unit.title} · ${extra.track.name}` : "Luyện thêm") : page ? page[0] : review ? "Ôn tập" : mine ? "Từ của tôi" : full ? `Thi thử HSK ${v.n}` : L ? `Bài ${L.n} ${titleOf(L)} · HSK ${v.n}` : "Học tiếng Trung HSK");
-  if ($("write") && matchMedia("(max-width: 640px)").matches) $("write").scrollIntoView(); // điện thoại: vào thẳng thẻ luyện viết
+  if (($("write") ?? $("quick")) && matchMedia("(max-width: 640px)").matches) ($("write") ?? $("quick")).scrollIntoView(); // điện thoại: vào thẳng thẻ luyện viết, ôn nhanh
   else if (!switchLevel) scrollTo(0, 0); // đổi cấp HSK thì giữ nguyên chỗ đang xem
 }
 $("jump").addEventListener("change", e => {
@@ -564,8 +576,7 @@ function speakPinyin(cell) {
   cell.classList.add("playing");
   const play = i => {
     if (i >= files.length) return cell.classList.remove("playing");
-    if (audio) audio.pause();
-    audio = new Audio(files[i] === "xiang2" ? ttsUrl("详") : PY_MP3 + files[i] + ".mp3"); // kho mp3 thiếu xiáng
+    audio.src = files[i] === "xiang2" ? ttsUrl("详") : PY_MP3 + files[i] + ".mp3"; // kho mp3 thiếu xiáng
     audio.playbackRate = speed();
     audio.onended = () => play(i + 1);
     audio.play().catch(() => cell.classList.remove("playing"));
@@ -574,18 +585,19 @@ function speakPinyin(cell) {
 }
 
 // Giọng Google Translate (cần mạng); lỗi thì dùng giọng có sẵn của máy.
-let audio;
+const audio = new Audio(); // dùng chung một máy phát: iPhone chỉ cho tự phát tiếng trên máy phát đã từng được bấm
 const ttsUrl = text => "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&ttsspeed=0.8&q=" + encodeURIComponent(text);
-const hush = () => { audio?.pause(); globalThis.speechSynthesis?.cancel(); };
+const hush = () => { audio.pause(); globalThis.speechSynthesis?.cancel(); };
 function speak(text) {
-  if (audio) audio.pause();
-  audio = new Audio(ttsUrl(text));
+  globalThis.speechSynthesis?.cancel();
+  audio.onended = null;
+  audio.src = ttsUrl(text);
   audio.playbackRate = speed();
-  audio.play().catch(() => {
-    if (!("speechSynthesis" in window)) return;
+  audio.play().catch(e => {
+    if (e.name === "AbortError" || !("speechSynthesis" in window)) return; // AbortError: đã chuyển sang câu khác, không đọc lại câu cũ
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "zh-CN"; u.rate = 0.8 * speed();
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    speechSynthesis.speak(u);
   });
 }
 

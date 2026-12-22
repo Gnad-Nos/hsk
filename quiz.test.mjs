@@ -6,7 +6,8 @@ import { merge } from "./account.js";
 import { recent } from "./chat.js";
 import { checkWriting, promptOf } from "./write.js";
 import { plain } from "./mywords.js";
-import { DAYS, buildSession, cardValue, daysLeft, dueCount, gradeCard, isDue, nextReview, parseCard, srKey } from "./srs.js";
+import { DAYS, buildSession, cardValue, daysLeft, dueCount, gradeCard, isDue, nextReview, parseCard, quickSession, srKey } from "./srs.js";
+import { meaningsFor, quickGet } from "./quick.js";
 import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
@@ -166,6 +167,34 @@ test("lượt học: từ đến hạn của bài trước, rồi 5 từ mới; 
   put("水", 1, 1);
   assert.equal(dueCount("", two, get, now), 1); // từ học ở HSK 1 vẫn được nhắc dù HSK 2 cũng có từ đó
   for (const x of LEVELS) for (const y of x.lessons) for (const w of y.words) assert.match(srKey(x.id, w[0]), /^hsk[a-z0-9:-]{1,40}$/);
+});
+
+test("ôn nhanh: lịch riêng, từ đến hạn trước, từ mới lấy từ bài học gần nhất", () => {
+  const day = 864e5, now = new Date(2026, 11, 22, 12).getTime(), saved = new Map(), get = quickGet(k => saved.get(k));
+  const lessons = LEVELS[0].lessons.map(L => ({ ...L, level: "hsk1" })), key = hz => srKey("hsk1", hz);
+  const run = xs => quickSession({ lessons: xs, get, now }).map(x => x.w[0]);
+  saved.set(key("你"), cardValue({ last: now - 9 * day, box: 1 })); // lịch viết tay không tính vào ôn nhanh
+  assert.equal(dueCount("", lessons, get, now), 0);
+  assert.equal(run(lessons).length, 20);
+  assert.equal(run(lessons)[0], LEVELS[0].lessons.at(-1).words[0][0]);
+  saved.set(key("好").replace(":sr:", ":qr:"), cardValue({ last: now - 2 * day, box: 1 }));
+  saved.set(key("我").replace(":sr:", ":qr:"), cardValue({ last: now, box: 3 }));
+  assert.equal(run(lessons)[0], "好");
+  assert.ok(!run(lessons.slice(0, 1)).includes("我"));
+  assert.equal(run([]).length, 0);
+  assert.deepEqual(merge([{ key: "hsk1:qr:624b", value: "300:1" }], [{ key: "hsk1:qr:624b", value: "200:5" }]).toRemote, [{ key: "hsk1:qr:624b", value: "300:1" }]);
+});
+
+test("ôn nhanh: từ nào cũng có 4 nghĩa khác nhau, đúng một nghĩa, không lộ chữ Hán", () => {
+  const words = LEVELS.flatMap(v => v.lessons.flatMap(L => L.words)), sense = hz => words.filter(x => x[0] === hz).map(promptOf);
+  for (const w of words) for (let i = 0; i < 5; i++) {
+    const opts = meaningsFor(w, words);
+    assert.equal(new Set(opts).size, 4, w[0]);
+    assert.equal(opts.filter(o => sense(w[0]).includes(o)).length, 1, w[0]); // từ có hai nghĩa thì nghĩa kia không được làm đáp án sai
+    assert.ok(opts.every(o => o && !/\p{Script=Han}/u.test(o)), `${w[0]}: ${opts}`);
+    if (w[1] === "tā") assert.equal(opts.filter(o => words.some(x => x[1] === "tā" && promptOf(x) === o)).length, 1);
+  }
+  assert.equal(meaningsFor(["桃子", "táozi", "", "quả đào"], words).length, 4); // từ tự thêm không có từ loại
 });
 
 test("chấm chữ viết", () => {

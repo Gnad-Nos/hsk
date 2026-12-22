@@ -42,6 +42,11 @@ export function buildSession({ level, lessons, lesson, get, now, all = false }) 
   return [...words.filter(x => x.card && isDue(x.card, now) && (!lesson || own(x))).sort((a, b) => dueDay(a.card) - dueDay(b.card)).slice(0, MAX_DUE),
     ...words.filter(x => own(x) && !x.card).slice(0, NEW_WORDS).map(x => ({ ...x, isNew: true }))];
 }
+// Một lượt Ôn nhanh: từ đến hạn trước, còn chỗ thì thêm từ chưa ôn nhanh lần nào, bài mới học trước.
+export function quickSession({ lessons, get, now }) {
+  const words = pool("", lessons, get), at = x => lessons.indexOf(x.from);
+  return [...words.filter(x => x.card && isDue(x.card, now)).sort((a, b) => dueDay(a.card) - dueDay(b.card)), ...words.filter(x => !x.card).sort((a, b) => at(b) - at(a))].slice(0, MAX_DUE);
+}
 // Lần ôn sắp tới: { days, count } hoặc null khi chưa học từ nào.
 export function nextReview(level, lessons, get, now) {
   const left = pool(level, lessons, get).filter(x => x.card).map(x => Math.max(0, daysLeft(x.card, now))), days = Math.min(...left);

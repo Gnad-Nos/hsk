@@ -1,16 +1,16 @@
 // Ưu tiên mạng để luôn có bản mới; mất mạng thì dùng bản đã lưu. Âm thanh vẫn cần mạng.
 const CACHE = "hsk1";
-const FILES = ["./", "quyen-rieng-tu.html", "style.css", "theme.js", "app.js", "account.js", "chat.js", "talk.js", "image.js", "write.js", "srs.js", "board.js", "mywords.js", "config.js", "levels.js", "quiz.js", "hsk1/lessons.js", "hsk1/exercises.js", "hsk1/exams.js", "hsk1/talks.js", "them/index.js", "them/sapxep.js", "them/nguphap.js", "them/chuhan.js", "them/noi.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
+const FILES = ["./", "quyen-rieng-tu.html", "style.css", "theme.js", "app.js", "account.js", "chat.js", "talk.js", "image.js", "write.js", "quick.js", "srs.js", "board.js", "mywords.js", "config.js", "levels.js", "quiz.js", "hsk1/lessons.js", "hsk1/exercises.js", "hsk1/exams.js", "hsk1/talks.js", "them/index.js", "them/sapxep.js", "them/nguphap.js", "them/chuhan.js", "them/noi.js", "icon.svg", "icon-192.png", "icon-512.png", "manifest.webmanifest"];
 self.addEventListener("install", e => {
   self.skipWaiting(); // dùng ngay bản sw.js mới, không đợi đóng hết các tab
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
 });
-// Nhắc ôn: máy chủ gửi thông báo không kèm nội dung, câu nhắc viết sẵn ở đây. Bấm vào thì mở trang Ôn tập.
+// Nhắc ôn: máy chủ gửi thông báo không kèm nội dung, câu nhắc viết sẵn ở đây. Bấm vào thì mở phần Luyện viết của trang Ôn tập.
 self.addEventListener("push", e => e.waitUntil(self.registration.showNotification("Đến giờ ôn chữ", {
   body: "Có chữ đến hạn viết lại hôm nay. Bấm để ôn.", icon: "icon-192.png", badge: "icon-192.png", tag: "on-tap" })));
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const url = new URL("./#on-tap", self.registration.scope).href;
+  const url = new URL("./#on-tap/luyen-viet", self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: "window" }).then(tabs => {
     const tab = tabs.find(t => t.url.startsWith(self.registration.scope));
     return tab ? tab.navigate(url).then(t => t?.focus()) : clients.openWindow(url);

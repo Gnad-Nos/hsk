@@ -35,6 +35,7 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 | Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase; Google hoặc email và mật khẩu |
 | Khung Hỏi AI (chữ và ảnh) | `chat.js` | Không lưu cuộc trò chuyện; ảnh: chọn, dán hoặc kéo thả vào khung |
 | Luyện viết (vẽ chữ Hán), trang Ôn tập | `write.js` | Không chấm thứ tự nét |
+| Ôn nhanh (chọn nghĩa), trong trang Ôn tập | `quick.js` | Không dùng AI; lịch riêng, khóa `:qr:` |
 | Lịch nhắc lại kiểu Anki | `srs.js` | 1, 3, 7, 16, 35, 90 ngày; mỗi lượt 5 từ mới; lưu trong bảng `progress` |
 | Luật dữ liệu, hàm AI, cách dựng lại | `supabase/` | Xem `supabase/README.md` |
 | Ô vẽ chữ dùng chung | `board.js` | Ba cỡ nét; ảnh gửi AI luôn dùng một độ dày cố định; điện thoại (≤640px) mọi ô cùng một cỡ lớn, hiện từng ô, có nút chuyển chữ, kể cả lúc xem đáp án (đổi cỡ thì khung bị giật) |
@@ -53,6 +54,7 @@ Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp l�
 |---|---|---|
 | `progress`, khóa `hsk1:bai6:0`, `hskx:sap-xep:hsk1:0` | Điểm cao nhất của từng bài tập (bài học, Luyện thêm) | Lấy điểm cao hơn |
 | `progress`, khóa `hsk1:sr:…`, `hskmy:sr:…` | Lịch ôn từng chữ: `phút ôn cuối:bậc` | Lấy lần ôn mới hơn |
+| `progress`, khóa `hsk1:qr:…`, `hskmy:qr:…` | Lịch Ôn nhanh, cùng kiểu với lịch viết tay | Lấy lần ôn mới hơn |
 | `progress`, khóa `hsk:last`, `hsk:speed`, `hsk:pen`, `hsk:theme` | Bài đang học, tốc độ đọc, cỡ nét, giao diện | Lấy theo tài khoản |
 | `my_words` | Từ user tự thêm | |
 | `profiles` | Ảnh đại diện | |
@@ -115,6 +117,14 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Ôn tập gộp mọi cấp HSK và Từ của tôi. Web chỉ nhắc khi người học mở web, chưa gửi thông báo.
 - Từ của tôi: tối đa 5 chữ; từ đã có trong bài học thì không cho thêm trùng; danh sách hiện từng 20 từ, có ô tìm không cần gõ dấu.
 
+## Ôn nhanh
+- `#on-tap` mở Ôn nhanh, `#on-tap/luyen-viet` là phần viết tay (thông báo nhắc ôn mở thẳng phần này). Chỉ user.
+- Nhìn chữ hoặc nghe đọc, chọn 1 trong 4 nghĩa. Mỗi lượt 20 từ: từ đến hạn trước, rồi từ chưa ôn nhanh lần nào, bài gần nhất trước. Chỉ hỏi từ của các bài đã học tới (`learned()` trong `app.js`) và Từ của tôi.
+- Lịch riêng với lịch viết tay: nhận ra chữ chưa chắc đã viết được. Số trên thanh trên cùng cộng cả hai.
+- Đúng thì tự sang câu sau; sai hoặc bấm Không nhớ thì hiện đáp án và hỏi lại trong lượt đó.
+- Nghĩa sai không lấy từ đọc giống hay chung nghĩa với đáp án (`meaningsFor`, có kiểm tra).
+- Thông báo nhắc ôn **chưa tính** từ Ôn nhanh: `due_reminders()` chỉ đếm khóa `:sr:`.
+
 ## Luyện nói với AI
 - Tab Luyện nói trong bài học (cạnh Luyện viết), chỉ user; khác với mục Luyện nói trong Luyện thêm (hội thoại mẫu, không có AI). AI nói trước theo tình huống, user đáp bằng mic hoặc gõ; mỗi câu của user tốn 1 lượt AI, số câu ghi ở `turns`.
 - Một lần gọi AI (`talk` trong hàm `explain`) trả về đủ: câu đáp, câu sửa, hai gợi ý cho lượt sau. Bấm Gợi ý và Tổng kết không tốn thêm lượt.
@@ -126,7 +136,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 ## Nhắc ôn bằng thông báo
 - User bật ở Cài đặt > Nhắc ôn, chọn giờ (6 đến 23 giờ, giờ Việt Nam). Mỗi thiết bị bật riêng, tối đa 5 thiết bị mỗi người. Có nút Gửi thử.
 - Supabase `pg_cron` (lịch `nhac-on-moi-gio`) gọi hàm `remind` mỗi đầu giờ. Hàm hỏi `due_reminders()`: ai đúng giờ, hôm nay chưa nhắc, còn được mời và có chữ đến hạn (cách tính hạn giống `srs.js`, ngày mới từ 4 giờ sáng). Mỗi thiết bị nhiều nhất một lần mỗi ngày.
-- Thông báo không kèm nội dung; câu nhắc viết sẵn trong `sw.js`, bấm vào mở `#on-tap`. Gửi thử cũng hiện đúng câu đó.
+- Thông báo không kèm nội dung; câu nhắc viết sẵn trong `sw.js`, bấm vào mở `#on-tap/luyen-viet`. Gửi thử cũng hiện đúng câu đó.
 - Hàm `remind` tắt Verify JWT vì lịch chạy gọi không kèm khóa; giới hạn gửi do cơ sở dữ liệu kiểm tra. Khóa ký thông báo do hàm tự tạo và cất ở `push_keys`, không ai phải dán khóa.
 - iPhone, iPad chỉ nhận được khi web đã được Thêm vào Màn hình chính và mở từ biểu tượng đó (iOS 16.4 trở lên).
 - Đăng xuất thì tắt nhắc trên thiết bị đó. Địa chỉ báo hết hạn (404, 410) thì tự xóa.

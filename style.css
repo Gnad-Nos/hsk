@@ -198,6 +198,35 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .people .tag { flex: none; }
 .people button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--bad); font-weight: 600; }
 
+/* Ôn nhanh: khung cao cố định trước và sau khi trả lời để không bị giật */
+.tabs small { margin-left: 6px; padding: 1px 7px; border-radius: 10px; background: var(--gold); color: var(--on-gold); font-size: 13px; font-weight: 700; }
+.tabs small:empty { display: none; }
+.flash.write h2 { margin: 4px 0 0; font-size: 20px; text-align: center; outline: 0; }
+.flash-ask { display: grid; align-content: center; justify-items: center; gap: 4px; height: 148px; }
+.flash-hz { --t: min(80px, (100vw - 80px) / var(--n)); display: flex; }
+.flash-ask > .play, .flash-ask > .play:hover { width: 80px; height: 80px; border-radius: 50%; background: var(--fill); color: #fff; }
+.flash-ask > .play .icon { width: 34px; height: 34px; }
+.flash-show { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--main); font-weight: 600; }
+.flash-py { display: flex; align-items: center; }
+.flash-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.flash-opts .opt { position: relative; min-height: 60px; padding: 8px 28px; font-size: 17px; line-height: 1.35; }
+.flash-opts .opt span { position: absolute; top: 50%; right: 10px; translate: 0 -50%; font-weight: 700; } /* dấu ✓ ✗ không đẩy chữ xuống dòng */
+.flash-opts .opt:disabled { opacity: 1; }
+.flash-opts .opt.off { opacity: .45; }
+.flash-opts .opt.ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.flash-opts .opt.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.flash-note { min-height: 24px; margin-top: 12px; font-weight: 600; text-align: center; }
+.flash-note.good { color: var(--ok); }
+.flash-note.wrong { color: var(--bad); }
+.flash .write-foot { margin-top: 10px; }
+.flash .write-foot > * { width: 100%; min-height: 48px; }
+.write h3 { margin-top: 18px; font-size: 17px; }
+.flash-missed { display: grid; gap: 4px; margin-top: 6px; }
+.flash-missed li { display: flex; align-items: center; gap: 8px; }
+.flash-missed li > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.flash-missed .hz { font-size: 24px; }
+.flash-missed .py { font-size: 16px; }
+
 /* Luyện nói với AI */
 .talk .py { color: var(--ink); font-weight: 600; }
 .talk .zh { display: flex; align-items: center; gap: 2px; }
@@ -264,7 +293,7 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .talk-score strong { color: var(--main); font-size: 32px; line-height: 1.1; }
 .talk-pair { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--line); }
 .talk-pair > p { color: var(--muted); }
-@media (max-width: 1160px) { body:has(.talk-panel) .chat-open { display: none; } } /* nút Hỏi AI nổi ở góc sẽ che nút Gửi */
+@media (max-width: 1160px) { body:has(.talk-panel, .flash) .chat-open { display: none; } } /* nút Hỏi AI nổi ở góc sẽ che nút Gửi, nút Từ tiếp theo */
 
 /* Hỏi AI */
 .chat, .chat-open { display: none; position: fixed; right: 20px; bottom: 20px; z-index: 30; }
@@ -395,7 +424,7 @@ body:not(.signed-in) .user-only { display: none; }
 .play { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--main); }
 .play:hover, .play.playing { background: var(--main-soft); }
 /* tự kiểm tra: che đến khi bấm vào */
-body.hide-hz .hanzi:not(.shown) .tile { color: transparent; }
+body.hide-hz .word .hanzi:not(.shown) .tile { color: transparent; }
 body.hide-py .word .py:not(.shown), body.hide-mean .word .mean:not(.shown) { color: transparent; background: var(--mask); border-radius: 6px; }
 body.hide-hz .hanzi, body.hide-py .word .py, body.hide-mean .word .mean { cursor: pointer; user-select: none; }
 
@@ -544,6 +573,10 @@ td .hz { font-size: 20px; white-space: nowrap; }
   .tabs { gap: 0; margin: 14px 0 12px; }
   .tabs a { flex: auto; text-align: center; padding-left: 4px; padding-right: 4px; }
   .tabs a span { display: none; } /* sáu tab trên màn nhỏ: "Luyện đọc" còn "Đọc" */
+  .flash-opts { grid-template-columns: 1fr; gap: 8px; }
+  .flash-opts .opt { min-height: 52px; }
+  .flash-ask { height: 136px; }
+  .flash-note { font-size: 14px; }
   .write { padding: 16px 14px; }
   .pad { flex: 0 0 100%; width: 100%; min-width: 0; max-width: clamp(220px, 100svh - 456px, 420px); margin: 0 auto; } /* màn thấp thì ô nhỏ lại cho nút Kiểm tra vẫn nằm trong màn hình */ /* mọi ô cùng một cỡ, để khung không to nhỏ khi đổi từ hay xem đáp án */
   .pens { flex: 1 1 100%; }
