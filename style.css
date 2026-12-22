@@ -357,13 +357,16 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .aside { display: none; }
 @media (min-width: 1410px) {
   .lesson-page { grid-template-columns: 224px 820px 224px; }
-  .aside { display: grid; max-height: calc(100vh - var(--top) - 120px); } /* chừa chỗ cho nút Hỏi AI ở góc */
+  .aside { display: flex; flex-direction: column; gap: 18px; max-height: calc(100vh - var(--top) - 120px); overflow: hidden; } /* chừa chỗ cho nút Hỏi AI ở góc */
   body:has(.side) .top .wrap { max-width: 1388px; }
 }
-.aside a, .aside button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; text-decoration: none; }
+.aside a, .aside button { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; padding: 7px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; text-decoration: none; }
 .aside i { color: var(--muted); font-style: normal; font-weight: 700; }
 .aside .ok { color: var(--ok); }
-.aside small { display: block; color: var(--muted); font-size: 14px; }
+.aside small { color: var(--muted); font-size: 14px; line-height: 21px; }
+.aside div { display: grid; flex: none; gap: 2px; }
+.aside div:empty { display: none; }
+.aside .parts { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .aside [aria-current] { background: var(--main-soft); color: var(--main-deep); }
 .aside [aria-current] small { color: inherit; }
 .side p, .aside p { font-weight: 700; font-size: 16px; padding: 0 12px 8px; }

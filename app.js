@@ -137,30 +137,44 @@ const learned = () => {
   const upTo = new Set(LEVELS.flatMap(v => v.lessons.slice(0, v.lessons.findLastIndex(L => seen(v, L)) + 1)).map(L => L.words));
   return reviewed().filter(x => x === MY || upTo.has(x.words));
 };
-// Cột phải (chỉ màn rộng): trang có bài tập thì liệt kê các phần, bấm để tới; tab khác của bài học thì hiện tiến độ bài.
+// Cột phải (chỉ màn rộng): các mục của bài luôn ở trên để qua lại, trang có bài tập thì thêm danh sách các phần, bấm để tới.
 const aside = `<nav class="aside" id="aside" aria-label="Tiến độ"></nav>`;
-const asideRow = (attrs, mark, done, title, sub) => `<${attrs}><i${done ? ' class="ok"' : ""}>${done ? "✓" : mark}</i><span>${hzWrap(title)}<small>${sub}</small></span></${attrs.split(" ")[0]}>`;
+const asideRow = (attrs, mark, done, title, sub) => `<${attrs}><i${done ? ' class="ok"' : ""}>${done ? "✓" : mark}</i><span>${hzWrap(title)}</span><small>${sub}</small></${attrs.split(" ")[0]}>`;
 function asideHTML({ v, L, tab, full, key }) {
-  if (quizzes.length) return `<p>Các phần</p>${quizzes.map((q, i) => {
-    const n = q.items.length, now = q.results?.filter(r => r.every(Boolean)).length, best = full ? null : bestScore(key, i); // thi thử mỗi lần một đề khác, không lấy điểm cũ
-    return asideRow(`button data-part="${i}"${i === part ? ' aria-current="true"' : ""}`, i + 1, now !== undefined || best !== null, q.ex.title.split(" · ").at(-1),
-      now !== undefined ? `Đúng ${now}/${n} câu` : best !== null ? `Tốt nhất ${esc(best)}/${n} câu` : `${n} câu`);
-  }).join("")}`;
-  if (!L) return "";
-  const parts = (list, id) => list.filter((_, i) => bestScore(id, i) !== null).length, id = `${v.id}:${L.id}`;
-  return `<p>Tiến độ bài ${L.n}</p>${[["luyen-viet", "Luyện viết", L.words.filter(w => parseCard(store.get(srKey(v.id, w[0])))?.box).length, L.words.length, "Đã nhớ", "từ"],
-    ["bai-tap", "Bài tập", parts(L.exercises, id), L.exercises.length, "Đã làm", "phần"], ["luyen-de", "Luyện đề", parts(L.exam, `${id}:de`), L.exam.length, "Đã làm", "phần"]].filter(x => x[3]).map(([t, name, n, all, verb, unit]) =>
-    asideRow(`a href="#${v.id}/${L.id}/${t}"${t === tab ? ' aria-current="page"' : ""}`, "○", n === all, name, `${verb} ${n}/${all} ${unit}`)).join("")}`;
+  const did = (list, id) => list.filter((_, i) => bestScore(id, i) !== null).length, id = `${v.id}:${L?.id}`;
+  const rows = !L ? "" : `<p>Tiến độ bài ${L.n}</p>${[["", "Từ vựng", 0, L.words.length, "từ"],
+    ["luyen-viet", "Luyện viết", L.words.filter(w => parseCard(store.get(srKey(v.id, w[0])))?.box).length, L.words.length, "từ"],
+    ["bai-tap", "Bài tập", did(L.exercises, id), L.exercises.length, "phần"], ["luyen-de", "Luyện đề", did(L.exam, `${id}:de`), L.exam.length, "phần"]].filter(x => x[3]).map(([t, name, n, all, unit]) =>
+    asideRow(`a href="#${v.id}/${L.id}${t && "/" + t}"${t === tab ? ' aria-current="page"' : ""}`, t ? "○" : "", n === all, name, `${t ? `${n}/` : ""}${all} ${unit}`)).join("")}`;
+  return `<div>${rows}</div>` + (!quizzes.length ? "" : `<div class="parts"><p>${tab === "bai-tap" ? "Các phần bài tập" : full || tab === "luyen-de" ? "Các phần của đề" : "Các phần"}</p>${quizzes.map((q, i) => {
+    const now = q.results?.filter(r => r.every(Boolean)).length, score = now ?? (full ? null : bestScore(key, i)); // thi thử mỗi lần một đề khác, không lấy điểm cũ
+    return asideRow(`button data-part="${i}"${i === part ? ' aria-current="true"' : ""}`, i + 1, score !== null, q.ex.title.split(" · ").at(-1), score !== null ? `${esc(score)}/${q.items.length} câu` : "");
+  }).join("")}</div>`);
 }
+function paintAside(r = route()) {
+  const nav = $("aside");
+  if (!nav) return;
+  nav.innerHTML = asideHTML(r);
+  const cur = nav.querySelector("button[aria-current]");
+  if (cur && part) cur.parentNode.scrollTop = cur.offsetTop - cur.parentNode.offsetTop - cur.parentNode.clientHeight / 2; // màn thấp: danh sách phần tự cuộn tới phần đang làm, các mục ở trên đứng yên
+}
+// Cuộn trang tới đâu thì tô đậm phần đó. Vừa bấm tới một phần thì giữ phần đó cho tới khi cuộn tiếp (phần cuối trang có thể không lên được tới đỉnh).
+let heldAt = NaN;
+function holdPart(i) {
+  part = i;
+  heldAt = Math.round(scrollY);
+  paintAside();
+}
+addEventListener("scroll", () => {
+  if (!$("aside") || !quizzes.length || Math.abs(scrollY - heldAt) < 8) return;
+  heldAt = NaN;
+  const at = Math.max(0, [...document.querySelectorAll("[data-quiz]")].findLastIndex(x => x.getBoundingClientRect().top < 120)); // ngay dưới thanh trên cùng
+  if (at !== part) { part = at; paintAside(); }
+}, { passive: true });
 // Thanh trên cùng: Ôn tập, Từ của tôi (chỉ user) và ô chọn bài trên điện thoại. Vẽ lại cả cột phải.
 function paintTop(r = route()) {
   const { v, L, full, review, mine, extra } = r;
-  const nav = $("aside");
-  if (nav) {
-    nav.innerHTML = asideHTML(r);
-    const cur = nav.querySelector("[aria-current]");
-    if (cur) nav.scrollTop = cur.offsetTop - nav.clientHeight / 2; // màn thấp: danh sách dài thì cuộn tới phần đang làm
-  }
+  paintAside(r);
   paintTheme(); // đăng nhập xong thì theo lựa chọn đã lưu của tài khoản
   paintCheck();
   const quick = me() ? quickDue() : 0, write = me() ? due() : 0, n = quick + write;
@@ -507,16 +521,15 @@ async function askAI(q, it, btn) {
 function openPart(i) {
   const box = document.querySelector(`[data-quiz="${i}"]`);
   quizzes[i].open = box.open = true;
-  part = i;
-  paintTop();
   box.scrollIntoView();
+  holdPart(i);
   box.querySelector("summary").focus({ preventScroll: true });
 }
 function onQuizClick(e) {
   const box = e.target.closest("[data-quiz]"), btn = e.target.closest("button");
   if (!box) return;
   const qi = +box.dataset.quiz, q = quizzes[qi], id = route().key;
-  if (part !== qi) { part = qi; paintTop(); }
+  if (part !== qi) holdPart(qi);
   if (!btn) return;
   if ("next" in btn.dataset) return openPart(qi + 1);
   if ("retry" in btn.dataset || "check" in btn.dataset) {
@@ -578,6 +591,7 @@ function render() {
   const set = extra?.unit ? extra.unit.exercises : full ? drawExam([v.exam, ...v.lessons.map(x => x.exam).filter(x => x.length)]) : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : tab === "cau-sai" ? wrongExercises(store.get) : [];
   quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 }));
   part = 0;
+  heldAt = NaN;
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = extra ? extraView(r) : page ? accountView(r) : review ? reviewView(r) : mine ? myWordsView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
   if ($("invite")) loadPeople();
@@ -615,7 +629,10 @@ document.addEventListener("click", e => {
   if (cell) speakPinyin(cell);
   onQuizClick(e);
   const go = e.target.closest("[data-part]");
-  if (go) openPart(+go.dataset.part);
+  if (go) {
+    history.pushState(null, ""); // để nút Quay lại của trình duyệt về đúng chỗ vừa xem
+    openPart(+go.dataset.part);
+  }
   onPeopleClick(e);
   onSpeedClick(e);
   onRemindClick(e);
