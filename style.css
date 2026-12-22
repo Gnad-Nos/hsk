@@ -363,9 +363,9 @@ body { --foot: 80px; } /* chiều cao chân trang: hai cột bên thấp hơn ch
   .aside { display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
   body:has(.side) .top .wrap { max-width: 1388px; }
 }
-.aside a, .aside button { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; padding: 7px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; text-decoration: none; }
+.aside a, .aside button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 7px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; text-decoration: none; }
 .aside i { color: var(--muted); font-style: normal; font-weight: 700; }
-.aside .ok { color: var(--ok); }
+.aside button { grid-template-columns: 20px minmax(0, 1fr) auto; }
 .aside small { color: var(--muted); font-size: 14px; line-height: 21px; }
 .aside div { display: grid; flex: none; gap: 2px; }
 .aside div:empty { display: none; }

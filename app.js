@@ -139,18 +139,18 @@ const learned = () => {
 };
 // Cột phải (chỉ màn rộng): các mục của bài luôn ở trên để qua lại, trang có bài tập thì thêm danh sách các phần, bấm để tới.
 const aside = `<nav class="aside" id="aside" aria-label="Tiến độ"></nav>`;
-const asideRow = (attrs, mark, done, title, sub) => `<${attrs}><i${done ? ' class="ok"' : ""}>${done ? "✓" : mark}</i><span>${hzWrap(title)}</span><small>${sub}</small></${attrs.split(" ")[0]}>`;
+const asideRow = (attrs, title, sub, num) => `<${attrs}>${num ? `<i>${num}</i>` : ""}<span>${hzWrap(title)}</span><small>${sub}</small></${attrs.split(" ")[0]}>`;
 function asideHTML({ v, L, tab, full, key }) {
   const did = (list, id) => list.filter((_, i) => bestScore(id, i) !== null).length, id = `${v.id}:${L?.id}`;
-  // Đúng thứ tự hàng tab. Mục không lưu tiến độ (số đã làm là null) thì chỉ ghi số lượng, không có vòng tròn.
+  // Đúng thứ tự hàng tab. Mục không lưu tiến độ (số đã làm là null) thì chỉ ghi số lượng.
   const rows = !L ? "" : `<p>Tiến độ bài ${L.n}</p>${[["", "Từ vựng", null, L.words.length, "từ"], ["luyen-doc", "Luyện đọc", null, L.grids?.length, "bảng"],
     ["luyen-viet", "Luyện viết", L.words.filter(w => parseCard(store.get(srKey(v.id, w[0])))?.box).length, L.words.length, "từ"],
     ["luyen-noi", "Luyện nói", null, L.talk?.turns, "câu"],
     ["bai-tap", "Bài tập", did(L.exercises, id), L.exercises.length, "phần"], ["luyen-de", "Luyện đề", did(L.exam, `${id}:de`), L.exam.length, "phần"]].filter(x => x[3]).map(([t, name, n, all, unit]) =>
-    asideRow(`a href="#${v.id}/${L.id}${t && "/" + t}"${t === "luyen-noi" ? ' class="user-only"' : ""}${t === tab ? ' aria-current="page"' : ""}`, n === null ? "" : "○", n === all, name, `${n === null ? "" : `${n}/`}${all} ${unit}`)).join("")}`;
+    asideRow(`a href="#${v.id}/${L.id}${t && "/" + t}"${t === "luyen-noi" ? ' class="user-only"' : ""}${t === tab ? ' aria-current="page"' : ""}`, name, `${n === null ? "" : `${n}/`}${all} ${unit}`)).join("")}`;
   return `<div>${rows}</div>` + (!quizzes.length ? "" : `<div class="parts"><p>${tab === "bai-tap" ? "Các phần bài tập" : full || tab === "luyen-de" ? "Các phần của đề" : "Các phần"}</p>${quizzes.map((q, i) => {
     const now = q.results?.filter(r => r.every(Boolean)).length, score = now ?? (full ? null : bestScore(key, i)); // thi thử mỗi lần một đề khác, không lấy điểm cũ
-    return asideRow(`button data-part="${i}"${i === part ? ' aria-current="true"' : ""}`, i + 1, score !== null, q.ex.title.split(" · ").at(-1), score !== null ? `${esc(score)}/${q.items.length} câu` : "");
+    return asideRow(`button data-part="${i}"${i === part ? ' aria-current="true"' : ""}`, q.ex.title.split(" · ").at(-1), score !== null ? `${esc(score)}/${q.items.length} câu` : "", i + 1);
   }).join("")}</div>`);
 }
 function paintAside(r = route()) {
