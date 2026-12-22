@@ -8,6 +8,7 @@ import { checkWriting, promptOf } from "./write.js";
 import { plain } from "./mywords.js";
 import { DAYS, buildSession, cardValue, daysLeft, dueCount, gradeCard, isDue, nextReview, parseCard, quickSession, srKey } from "./srs.js";
 import { meaningsFor, quickGet } from "./quick.js";
+import { doneToday, markToday, planToday } from "./today.js";
 import { markAnswers, wrongCount, wrongExercises } from "./wrong.js";
 import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
@@ -227,6 +228,32 @@ test("câu sai: mọi câu đều lưu được trong giới hạn của máy ch
   assert.equal(wrongCount(store.get), every.reduce((n, ex) => n + ex.items.length, 0));
   for (const [k, x] of saved) { assert.match(k, /^hsk[a-z0-9:-]{1,40}$/); assert.ok(x.length <= 40); }
   assert.deepEqual(merge([{ key: "hsk1:wr:bai1:0", value: "300:0" }], [{ key: "hsk1:wr:bai1:0", value: "200:7" }]).toRemote, [{ key: "hsk1:wr:bai1:0", value: "300:0" }]); // sửa xong ở máy này thì không bị máy kia trả lại
+});
+
+test("hôm nay: chọn việc, đánh dấu, sang ngày mới thì làm lại từ đầu", () => {
+  const saved = new Map(), store = { get: k => saved.get(k) ?? null, set: (k, x) => saved.set(k, x) }, noon = new Date(2026, 11, 22, 12).getTime();
+  markToday(store, "o", noon); markToday(store, "h", noon); markToday(store, "o", noon);
+  assert.equal(doneToday(store.get, noon), "oh");
+  assert.equal(doneToday(store.get, new Date(2026, 11, 23, 3).getTime()), "oh"); // 3 giờ sáng vẫn là hôm trước
+  assert.equal(doneToday(store.get, new Date(2026, 11, 23, 5).getTime()), "");
+  for (const [k, x] of saved) { assert.match(k, /^hsk[a-z0-9:-]{1,40}$/); assert.ok(x.length <= 40); }
+
+  const v = LEVELS[0], L = v.lessons[0], last = v.lessons.at(-1);
+  const plan = o => planToday({ quick: 0, write: 0, ready: 0, wrong: 0, v, L, best: () => null, done: "", ...o }), ids = o => plan(o).map(t => t.id + (t.done ? "✓" : ""));
+  assert.deepEqual(ids(), ["h", "n"]); // người mới: chưa có từ để ôn
+  assert.deepEqual(ids({ ready: 20 }), ["o", "h", "n"]);
+  assert.deepEqual(ids({ ready: 20, wrong: 3 }), ["o", "h", "s"]);
+  assert.deepEqual(ids({ done: "ohs" }), ["o✓", "h✓", "s✓"]); // làm hết câu sai thì việc đó vẫn ở lại, đã đánh dấu
+  assert.deepEqual(ids({ wrong: 3, done: "n" }), ["h", "n✓"]);
+  assert.equal(plan({ write: 4 })[0].href, "#on-tap/luyen-viet");
+  assert.equal(plan({ write: 4, quick: 2, ready: 2 })[0].href, "#on-tap");
+  const step = o => plan(o).find(t => t.id === "h").href;
+  assert.equal(step(), "#hsk1/bai1");
+  assert.equal(step({ best: (id, i) => i ? null : "0" }), "#hsk1/bai1/bai-tap");
+  const withExam = v.lessons.find(x => x.exam.length);
+  assert.equal(step({ L: withExam, best: id => id.endsWith(":de") ? null : "1" }), `#hsk1/${withExam.id}/luyen-de`);
+  assert.equal(step({ best: () => "1" }), "#hsk1/bai2");
+  assert.equal(step({ L: last, best: () => "1" }), "#hsk1/thi-thu");
 });
 
 test("chấm chữ viết", () => {

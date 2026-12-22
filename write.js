@@ -26,8 +26,8 @@ export function paintCheck(b = document.querySelector("[data-tip]")) {
   b.dataset.tip = checkingLogin() ? "Đang tải…" : "Chức năng này cần đăng nhập";
 }
 
-// lessons: các bài được ôn; lesson: bài đang học (null = trang Ôn tập, chỉ có từ đến hạn); store: nơi lưu lịch.
-export function startWriting(root, { level, lessons, lesson, store, speak }) {
+// lessons: các bài được ôn; lesson: bài đang học (null = trang Ôn tập, chỉ có từ đến hạn); store: nơi lưu lịch; onDone: gọi khi xong một lượt có nhớ được từ.
+export function startWriting(root, { level, lessons, lesson, store, speak, onDone }) {
   const words = lessons.flatMap(x => x.words), get = k => store.get(k);
   let queue, done;
 
@@ -127,6 +127,7 @@ export function startWriting(root, { level, lessons, lesson, store, speak }) {
   }
 
   function finish() {
+    if (done.size) onDone();
     const now = Date.now(), left = buildSession({ level, lessons, lesson, get, now }), fresh = left.filter(x => x.isNew).length, due = left.length - fresh;
     const plan = nextReview(level, lesson ? [lesson] : lessons, get, now);
     const when = !plan ? "Chưa có từ nào trong lịch ôn."

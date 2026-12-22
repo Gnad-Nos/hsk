@@ -15,7 +15,7 @@ const face = talk => el("span", { className: "talk-face", ariaHidden: "true", te
 // Câu nên nói và lý do, dùng ngay dưới câu sai và trong phần tổng kết.
 const fixBox = (fix, speak) => el("div", { className: "talk-fix" }, el("strong", { textContent: "Nên nói" }), zh(fix.hanzi, speak), pinyin(fix), el("p", { textContent: fix.why }));
 
-export function startTalk(root, { talk, words, speak, hush }) {
+export function startTalk(root, { talk, words, speak, hush, onDone }) {
   const Speech = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
 
   function intro() {
@@ -115,6 +115,7 @@ export function startTalk(root, { talk, words, speak, hush }) {
     }
     function finish() {
       rec?.abort();
+      onDone();
       const wrong = said.filter(x => x.fix);
       const sum = el("div", { className: "talk-sum" }, el("h3", { textContent: "Tổng kết", tabIndex: -1 }),
         el("p", { className: "talk-score" }, el("strong", { textContent: `${said.length - wrong.length}/${said.length}` }), " câu đúng"),

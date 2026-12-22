@@ -8,7 +8,8 @@ import { startWriting, paintCheck } from "./write.js";
 import { startTalk } from "./talk.js";
 import { startQuick, quickGet } from "./quick.js";
 import { markAnswers, wrongCount, wrongExercises } from "./wrong.js";
-import { dueCount, srKey } from "./srs.js";
+import { doneToday, markToday, planToday } from "./today.js";
+import { dueCount, quickSession, srKey } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -34,6 +35,14 @@ function progress(v, L) {
   const done = L.exercises.map((ex, i) => +bestScore(`${v.id}:${L.id}`, i) / ex.items.length);
   return { full: done.filter(x => x === 1).length, bar: `<span class="steps" aria-hidden="true">${done.map(x => `<i style="--p:${x}"></i>`).join("")}</span>` };
 }
+const did = id => markToday(store, id, Date.now());
+function todayView(v, L) {
+  const now = Date.now(), get = quickGet(store.get), tasks = planToday({ v, L, quick: quickDue(), write: due(), ready: quickSession({ lessons: learned(), get, now }).length,
+    wrong: wrongCount(store.get), best: bestScore, done: doneToday(store.get, now) });
+  const n = tasks.filter(t => t.done).length;
+  return `<section class="today card"><div class="today-top"><h2>Hôm nay</h2><span>${n === tasks.length ? "Xong hết rồi, giỏi lắm!" : `Xong ${n}/${tasks.length} việc`}</span></div>
+    <ol>${tasks.map((t, i) => `<li><a href="${t.href}"${t.done ? ' class="done-task"' : ""}><span class="q-no">${t.done ? "✓" : i + 1}</span><span><strong>${esc(t.title)}</strong>${esc(t.sub)}</span>${icon("next")}</a></li>`).join("")}</ol></section>`;
+}
 function homeView(v) {
   const [lastV, lastL] = (store.get("hsk:last") ?? "").split("/");
   const hv = LEVELS.find(x => x.id === lastV && x.lessons.some(l => l.id === lastL)) ?? v;
@@ -46,7 +55,7 @@ function homeView(v) {
       <a class="btn light" href="#${hv.id}/${hl.id}">${lastL ? "Học tiếp" : "Bắt đầu học"} ${icon("next")}</a></div>
     </div></section>
   <main class="wrap" data-account>
-    ${me() ? `<div class="quick">
+    ${me() ? `${todayView(hv, hl)}<div class="quick">
       <a class="card${quickDue() + due() ? " now" : ""}" href="#on-tap"><span><strong>Ôn tập</strong>${[[quickDue(), "từ ôn nhanh"], [due(), "từ viết lại"], [wrongCount(store.get), "câu sai"]].filter(x => x[0]).map(x => x.join(" ")).join(", ") || "Ôn nhanh các từ đã học"}</span>${icon("next")}</a>
       <a class="card" href="#tu-cua-toi"><span><strong>Từ của tôi</strong>${MY.words.length ? `${MY.words.length} từ tự thêm` : "Thêm chữ bạn muốn nhớ"}</span>${icon("next")}</a>
     </div>` : ""}
@@ -402,7 +411,7 @@ function onPeopleClick(e) {
 let quizzes = []; // các bài tập đang hiện: { ex, items, results }
 const scoreKey = (id, i) => `${id}:${i}`;
 const bestScore = (id, i) => store.get(scoreKey(id, i));
-const saveScore = (id, i, n) => { if (n > +bestScore(id, i)) store.set(scoreKey(id, i), n); };
+const saveScore = (id, i, n) => { if (bestScore(id, i) === null || n > +bestScore(id, i)) store.set(scoreKey(id, i), n); };
 const newQuiz = ex => ({ ex, items: ex.items.map(raw => buildItem(raw, ex)), results: null });
 
 const isPic = s => /\p{Extended_Pictographic}/u.test(s); // đáp án là hình
@@ -446,7 +455,7 @@ function footHTML(q, qi) {
 function quizHTML(q, qi, id) {
   const best = bestScore(id, qi);
   return `<details class="quiz card" data-quiz="${qi}"${q.open ? " open" : ""}>
-    <summary><span class="q-no">${qi + 1}</span><h3>${hzWrap(q.ex.title)}<small>${q.ex.from ? `${esc(q.ex.from)} · ` : ""}${q.items.length} câu${best !== null ? ` · tốt nhất ${esc(best)}/${q.items.length}` : ""}</small></h3>${icon("down")}</summary>
+    <summary><span class="q-no">${qi + 1}</span><h3>${hzWrap(q.ex.title)}<small>${q.ex.from ? `${esc(q.ex.from)} · ` : ""}${q.items.length} câu${+best ? ` · tốt nhất ${esc(best)}/${q.items.length}` : ""}</small></h3>${icon("down")}</summary>
     ${q.ex.hint ? `<p class="hint">${esc(q.ex.hint)}</p>` : ""}
     <ol>${q.items.map((_, ii) => `<li data-item="${ii}">${itemHTML(q, qi, ii)}</li>`).join("")}</ol>
     <div class="foot" aria-live="polite">${footHTML(q, qi)}</div></details>`;
@@ -479,6 +488,7 @@ function onQuizClick(e) {
       q.open = true;
       if (!q.ex.from) saveScore(id, qi, q.results.filter(r => r.every(Boolean)).length);
       markAnswers(q.ex.items.map((raw, i) => [raw, q.results[i].every(Boolean)]), store, Date.now());
+      did(q.ex.from ? "s" : "h");
       paintTop();
     }
     box.outerHTML = quizHTML(quizzes[qi], qi, id);
@@ -535,9 +545,9 @@ function render() {
   if ($("my-avatar")) paintProfile();
   if ($("remind")) paintRemind();
   const saving = { get: store.get, set(k, x) { store.set(k, x); paintTop(r); } }; // ôn xong từ nào thì số trên thanh giảm ngay
-  if ($("quick")) startQuick($("quick"), { lessons: learned(), words: reviewed().flatMap(x => x.words), store: saving, speak });
-  if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak, store: saving });
-  if ($("talk")) startTalk($("talk"), { talk: L.talk, words: v.lessons.slice(0, v.lessons.indexOf(L) + 1).flatMap(x => x.words.map(w => w[0])).join(" "), speak, hush });
+  if ($("quick")) startQuick($("quick"), { lessons: learned(), words: reviewed().flatMap(x => x.words), store: saving, speak, onDone: () => did("o") });
+  if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak, store: saving, onDone: () => did(L ? "h" : "o") }); // viết từ trong bài là học bài, không phải ôn
+  if ($("talk")) startTalk($("talk"), { talk: L.talk, words: v.lessons.slice(0, v.lessons.indexOf(L) + 1).flatMap(x => x.words.map(w => w[0])).join(" "), speak, hush, onDone: () => did("n") });
   if ($("my-words")) startMyWords($("my-words"), { speak, practiceUrl: "#tu-cua-toi/luyen-viet", lessonOf: hz => {
     for (const x of LEVELS) for (const l of x.lessons) if (l.words.some(w => w[0] === hz)) return `HSK ${x.n}, bài ${l.n}`;
   } });

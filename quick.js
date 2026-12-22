@@ -18,8 +18,8 @@ export function meaningsFor(w, words) {
 
 const NEXT_AFTER = 1300, TAP_GUARD = 300; // đúng thì tự sang câu sau; vừa sang câu mới thì bỏ qua cú bấm lỡ tay
 
-// lessons: các bài được ôn; words: mọi từ, để lấy nghĩa sai; store: nơi lưu lịch.
-export function startQuick(root, { lessons, words, store, speak }) {
+// lessons: các bài được ôn; words: mọi từ, để lấy nghĩa sai; store: nơi lưu lịch; onDone: gọi khi xong một lượt.
+export function startQuick(root, { lessons, words, store, speak, onDone }) {
   const get = quickGet(store.get), session = () => quickSession({ lessons, get, now: Date.now() });
   let queue, total, missed;
 
@@ -67,6 +67,7 @@ export function startQuick(root, { lessons, words, store, speak }) {
   }
 
   function finish() {
+    if (total) onDone();
     const more = session().length, plan = nextReview("", lessons, get, Date.now());
     root.replaceChildren(el("section", { className: "card write" },
       el("h2", { textContent: total ? `Nhớ ngay ${total - missed.size}/${total} từ` : lessons.some(x => x.words.length) ? "Hôm nay ôn nhanh xong rồi" : "Bạn chưa học bài nào" }),
