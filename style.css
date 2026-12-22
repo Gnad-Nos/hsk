@@ -312,6 +312,8 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .signed-in .chat-open { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 20px; border: 0; border-radius: 26px; background: var(--chat); color: #fff; font-weight: 650; box-shadow: 0 4px 16px rgb(44 31 24 / .28); }
 .signed-in .chat { display: flex; flex-direction: column; width: 400px; height: min(640px, 100dvh - 100px); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 8px 32px rgb(44 31 24 / .24); overflow: hidden; }
 .signed-in .site-foot { padding-bottom: 88px; } /* chừa chỗ cho nút Hỏi AI */
+body { --foot: 80px; } /* chiều cao chân trang: hai cột bên thấp hơn chừng này thì kéo tới cuối trang không bị đẩy lên */
+.signed-in { --foot: 136px; }
 .chat-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 18px; border-bottom: 1px solid var(--line); }
 .chat-head h2 { font-size: 18px; font-weight: 700; }
 .chat-head button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; }
@@ -352,12 +354,13 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 
 /* Trang bài học */
 /* danh sách bài và phần học là một khối nằm giữa; màn đủ rộng thì thêm cột phải, hai cột bên bằng nhau nên phần học nằm đúng giữa */
-.lesson-page { display: grid; grid-template-columns: 224px minmax(0, 820px); justify-content: center; gap: 36px; max-width: none; padding-top: 32px; padding-bottom: 64px; }
-.side, .aside { scrollbar-width: thin; scrollbar-color: var(--line) transparent; position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.lesson-page { display: grid; grid-template-columns: 224px minmax(0, 820px); justify-content: center; gap: 36px; max-width: none; padding-top: 32px; }
+.lesson-page > main { padding-bottom: 64px; } /* khoảng trống nằm trong phần học, để hai cột bên không bị chân trang đẩy lên khi kéo tới cuối */
+.side, .aside { scrollbar-width: thin; scrollbar-color: var(--line) transparent; position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 24px - var(--foot)); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .aside { display: none; }
 @media (min-width: 1410px) {
   .lesson-page { grid-template-columns: 224px 820px 224px; }
-  .aside { display: flex; flex-direction: column; gap: 18px; max-height: calc(100vh - var(--top) - 120px); overflow: hidden; } /* chừa chỗ cho nút Hỏi AI ở góc */
+  .aside { display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
   body:has(.side) .top .wrap { max-width: 1388px; }
 }
 .aside a, .aside button { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; padding: 7px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; text-decoration: none; }
@@ -366,6 +369,7 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .aside small { color: var(--muted); font-size: 14px; line-height: 21px; }
 .aside div { display: grid; flex: none; gap: 2px; }
 .aside div:empty { display: none; }
+.aside .parts p { position: sticky; top: 0; background: var(--bg); }
 .aside .parts { flex: 0 1 auto; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .aside [aria-current] { background: var(--main-soft); color: var(--main-deep); }
 .aside [aria-current] small { color: inherit; }
