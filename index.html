@@ -12,11 +12,38 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<!-- Của mình đứng trước: để sau hai file font thì phải đợi chúng tải xong -->
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" crossorigin href="https://fonts.gstatic.com">
 <!-- Onest có đủ dấu tiếng Việt lẫn pinyin (ǎ ǐ ǒ ǚ…); phần lớn font khác thiếu -->
 <link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Onest:wght@400..800&display=swap">
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
-<script src="theme.js"></script>
-<link rel="stylesheet" href="style.css">
+<!-- Tải mọi file JS cùng lúc, khỏi đợi file này gọi file kia. Thêm file thì thêm ở đây và trong sw.js, có kiểm tra -->
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="account.js">
+<link rel="modulepreload" href="chat.js">
+<link rel="modulepreload" href="talk.js">
+<link rel="modulepreload" href="image.js">
+<link rel="modulepreload" href="write.js">
+<link rel="modulepreload" href="quick.js">
+<link rel="modulepreload" href="wrong.js">
+<link rel="modulepreload" href="today.js">
+<link rel="modulepreload" href="srs.js">
+<link rel="modulepreload" href="board.js">
+<link rel="modulepreload" href="mywords.js">
+<link rel="modulepreload" href="config.js">
+<link rel="modulepreload" href="levels.js">
+<link rel="modulepreload" href="quiz.js">
+<link rel="modulepreload" href="hsk1/lessons.js">
+<link rel="modulepreload" href="hsk1/exercises.js">
+<link rel="modulepreload" href="hsk1/exams.js">
+<link rel="modulepreload" href="hsk1/talks.js">
+<link rel="modulepreload" href="them/index.js">
+<link rel="modulepreload" href="them/sapxep.js">
+<link rel="modulepreload" href="them/nguphap.js">
+<link rel="modulepreload" href="them/chuhan.js">
+<link rel="modulepreload" href="them/noi.js">
 </head>
 <body>
 <svg style="display:none">

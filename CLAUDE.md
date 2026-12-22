@@ -14,7 +14,7 @@ Chủ dự án nói tiếng Việt: trả lời bằng tiếng Việt, câu ng�
 - Muốn thử phần của user trên máy thì cần máy chủ giả: chép web sang thư mục tạm, đổi `SUPABASE_URL` trong `config.js`, địa chỉ Google trong `account.js` và `connect-src` trong `index.html` sang một server nhỏ trả lời giống Supabase. Không đưa bản đã đổi này lên repo.
 - Thử trên web thật bằng tài khoản của ai thì tốn lượt AI và có thể đổi lịch ôn của người đó: thử ít, dọn lại sau khi thử, rồi báo.
 - Cần có: quyền đẩy lên repo này, và connector Supabase (dự án tên `hsk`) khi sửa hàm AI hay luật dữ liệu.
-- Thêm file JS/CSS/HTML mới thì thêm tên vào `FILES` trong `sw.js`.
+- Thêm file JS/CSS/HTML mới thì thêm tên vào `FILES` trong `sw.js`. File JS thì thêm cả dòng `modulepreload` trong `index.html` để mọi file tải cùng lúc; `node --test` báo nếu quên.
 - Đổi hàm AI thì phải đưa lên Supabase riêng: đẩy lên GitHub không cập nhật hàm đó. Đổi luật dữ liệu cũng vậy: chạy trên Supabase và sửa `supabase/schema.sql` cho khớp.
 
 ## Hiện có

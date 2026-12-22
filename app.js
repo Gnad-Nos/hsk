@@ -689,4 +689,4 @@ addEventListener("hashchange", go);
 render();
 initAccount(render, paintTop);
 initChat();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js")); // tải bản lưu ngoại tuyến sau cùng, không tranh mạng với bài học và font

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, globSync } from "node:fs";
 import { LEVELS } from "./levels.js";
 import { TRACKS } from "./them/index.js";
 import { merge } from "./account.js";
@@ -283,4 +284,12 @@ test("luyện nói: bài nào cũng có tình huống, vừa giới hạn máy c
       assert.deepEqual([...x.hanzi].filter(c => /\p{Script=Han}/u.test(c) && !known.has(c)), [], `${L.id}: ${x.hanzi}`);
     }
   }
+});
+
+test("file JS nào cũng có trong sw.js (dùng khi mất mạng) và được tải sẵn trong index.html", () => {
+  const read = f => readFileSync(new URL(f, import.meta.url), "utf8");
+  const files = globSync(["*.js", "hsk*/*.js", "them/*.js"], { cwd: new URL(".", import.meta.url) }).filter(f => f !== "sw.js").sort();
+  const cached = read("sw.js").match(/const FILES = (\[.*?\]);/)[1];
+  assert.deepEqual(JSON.parse(cached).filter(f => f.endsWith(".js")).sort(), files);
+  assert.deepEqual([...read("index.html").matchAll(/rel="modulepreload" href="(.+?)"/g)].map(m => m[1]).sort(), files.filter(f => f !== "theme.js"));
 });
