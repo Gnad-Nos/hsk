@@ -354,20 +354,29 @@ const vnDay = (ms = Date.now()) => new Date(ms).toLocaleDateString("sv", { timeZ
 // Một dòng dưới email: đang online, lần cuối mở web, hay chưa vào lần nào (từ khi có chức năng này).
 function seenText(x) {
   if (!x) return "Chưa thấy vào web";
-  const at = Date.parse(x.last_seen), device = DEVICES[x.device] ?? "";
-  if (Date.now() - at < 5 * 6e4) return `<b class="online">Đang online</b> · ${device}`;
-  return `Lần cuối: ${new Date(at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })} · ${device}`;
+  const at = Date.parse(x.last_seen), device = DEVICES[x.device] ?? "", mins = Math.floor((Date.now() - at) / 6e4);
+  if (mins < 5) return `<b class="online">Đang online</b> · ${device}`;
+  const ago = mins < 60 ? `${mins} phút` : mins < 1440 ? `${Math.floor(mins / 60)} giờ` : `${Math.floor(mins / 1440)} ngày`;
+  return `Lần cuối: ${ago} trước, ${new Date(at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })} · ${device}`;
 }
-async function loadPeople() {
-  const [{ data, error }, seen, guests] = await Promise.all([people.list(), people.seen(), people.guests(vnDay(Date.now() - 6 * 864e5))]);
-  if (!$("invite")) return; // đã chuyển sang trang khác trong lúc chờ
+// Chỉ thay chữ, không vẽ lại danh sách, để không mất số lượt AI đang gõ. list: chờ danh sách hiện xong rồi mới điền.
+async function loadSeen(list) {
+  const [seen, guests] = await Promise.all([people.seen(), people.guests(vnDay(Date.now() - 6 * 864e5)), list]);
+  if (!$("visitors")) return; // đã chuyển sang trang khác trong lúc chờ
   const last = new Map((seen.data ?? []).map(x => [x.email, x])), today = vnDay();
   const g = guests.data ?? [], online = [...last.values()].filter(x => Date.now() - Date.parse(x.last_seen) < 5 * 6e4).length;
   $("visitors").textContent = seen.error || guests.error ? "Chưa tải được số người vào web."
-    : `Đang online: ${online} user. Hôm nay: ${[...last.values()].filter(x => vnDay(Date.parse(x.last_seen)) === today).length} user, ${g.find(x => x.day === today)?.visits ?? 0} guest. 7 ngày qua: ${g.reduce((n, x) => n + x.visits, 0)} lượt guest. Giờ ghi bên dưới là giờ Việt Nam.`;
-  $("people").innerHTML = error ? "<li>Chưa tải được danh sách. Hãy tải lại trang.</li>" : data.map(p =>
-    `<li><span>${esc(p.email)}<small class="seen">${seenText(last.get(p.email))}</small></span><form class="limit" data-limit="${esc(p.email)}"><label>Lượt AI mỗi ngày <input type="number" min="0" max="2000" required value="${p.ai_limit}"></label><button>Lưu</button></form>${p.owner ? '<span class="tag">Chủ web</span>' : `<button data-remove="${esc(p.email)}" aria-label="Xóa ${esc(p.email)}">Xóa</button>`}</li>`).join("");
+    : `Đang online: ${online} user. Hôm nay: ${[...last.values()].filter(x => vnDay(Date.parse(x.last_seen)) === today).length} user, ${g.find(x => x.day === today)?.visits ?? 0} guest. 7 ngày qua: ${g.reduce((n, x) => n + x.visits, 0)} lượt guest. Tự cập nhật mỗi phút, theo giờ Việt Nam.`;
+  if (!seen.error) document.querySelectorAll("[data-seen]").forEach(el => { el.innerHTML = seenText(last.get(el.dataset.seen)); });
 }
+const refreshSeen = () => { if ($("visitors") && document.visibilityState === "visible") loadSeen(); };
+setInterval(refreshSeen, 6e4);
+document.addEventListener("visibilitychange", refreshSeen);
+const loadPeople = () => loadSeen(people.list().then(({ data, error }) => {
+  if (!$("people")) return;
+  $("people").innerHTML = error ? "<li>Chưa tải được danh sách. Hãy tải lại trang.</li>" : data.map(p =>
+    `<li><span>${esc(p.email)}<small class="seen" data-seen="${esc(p.email)}"></small></span><form class="limit" data-limit="${esc(p.email)}"><label>Lượt AI mỗi ngày <input type="number" min="0" max="2000" required value="${p.ai_limit}"></label><button>Lưu</button></form>${p.owner ? '<span class="tag">Chủ web</span>' : `<button data-remove="${esc(p.email)}" aria-label="Xóa ${esc(p.email)}">Xóa</button>`}</li>`).join("");
+}));
 async function changePeople(btn, action, done) {
   btn.disabled = true;
   const { error } = await action; // mất mạng cũng trả về error chứ không ném lỗi
