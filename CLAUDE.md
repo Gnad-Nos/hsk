@@ -182,7 +182,8 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Màu theo sở thích của chủ dự án: nâu cacao (chính), be (nền), vàng (điểm nhấn), ghi ấm (chữ phụ). **Không dùng đỏ làm màu chủ đạo**; đỏ gạch chỉ để báo sai và nút xóa. Bảng màu ở đầu `style.css`.
 - Có giao diện sáng (mặc định) và tối, cùng tông. Nút đổi nằm ở thanh trên cùng; trên điện thoại thì ở cuối trang; user còn có trong Cài đặt. Màu mới phải là biến và khai báo ở cả hai giao diện, không ghi mã màu thẳng. Chữ trên nền `--ink` dùng `--card`, chữ trên nền vàng dùng `--on-gold`.
 - Chữ Hán nằm trong ô tập viết 田字格. Bảng từ vựng có màu theo từ loại.
-- Trang bài học: phần học ở **giữa** màn hình, thanh bên **sát cạnh** phần học, logo thẳng hàng với thanh bên. Đã thử kéo ra hai mép và bị chê xấu.
+- Trang bài học: thanh bên **sát cạnh** phần học, thanh trên cùng rộng đúng bằng cả khối bên dưới (logo thẳng mép trái, nút Đăng nhập thẳng mép phải). Đã thử kéo ra hai mép màn hình và bị chê xấu.
+- Màn từ 1410px: ba cột, phần học ở **giữa** màn hình, cột phải (`asideHTML()` trong `app.js`) là danh sách phần bài tập kèm điểm, hoặc tiến độ của bài. Màn 901 đến 1409px: bỏ cột phải, cả khối nằm giữa. Chủ dự án chọn ngày 22/12/2026 vì bên phải trống và thanh trên thừa ra.
 - Thanh bên chỉ có nội dung của một cấp HSK (các bài, Thi thử). Ôn tập và Từ của tôi dùng chung mọi cấp nên nằm ở thanh trên cùng và hai thẻ ở trang chủ; trên điện thoại thì ở trang chủ và ô chọn bài.
 - Trang chủ: khối nâu căn giữa, không có ô trống tràn sang phải.
 - Thanh trên cùng: logo bên trái, nhóm link (Luyện thêm, Ôn tập, Từ của tôi) **nằm giữa**, nút bên phải. Màn 900 đến 999px thì nhóm link đứng sau logo. Màn 641 đến 900px (máy tính bảng): trang không phải bài học vẫn hiện nhóm link (user thì logo bỏ chữ cho vừa), mọi trang có nút sáng tối trên thanh. Từ 640px trở xuống thì ẩn nhóm link, nút sáng tối nằm cuối trang.

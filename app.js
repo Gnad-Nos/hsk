@@ -9,7 +9,7 @@ import { startTalk } from "./talk.js";
 import { startQuick, quickGet } from "./quick.js";
 import { markAnswers, wrongCount, wrongExercises } from "./wrong.js";
 import { doneToday, markToday, planToday } from "./today.js";
-import { dueCount, quickSession, srKey } from "./srs.js";
+import { dueCount, parseCard, quickSession, srKey } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
 const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
@@ -137,8 +137,30 @@ const learned = () => {
   const upTo = new Set(LEVELS.flatMap(v => v.lessons.slice(0, v.lessons.findLastIndex(L => seen(v, L)) + 1)).map(L => L.words));
   return reviewed().filter(x => x === MY || upTo.has(x.words));
 };
-// Thanh trên cùng: Ôn tập, Từ của tôi (chỉ user) và ô chọn bài trên điện thoại.
-function paintTop({ v, L, full, review, mine, extra } = route()) {
+// Cột phải (chỉ màn rộng): trang có bài tập thì liệt kê các phần, bấm để tới; tab khác của bài học thì hiện tiến độ bài.
+const aside = `<nav class="aside" id="aside" aria-label="Tiến độ"></nav>`;
+const asideRow = (attrs, mark, done, title, sub) => `<${attrs}><i${done ? ' class="ok"' : ""}>${done ? "✓" : mark}</i><span>${hzWrap(title)}<small>${sub}</small></span></${attrs.split(" ")[0]}>`;
+function asideHTML({ v, L, tab, full, key }) {
+  if (quizzes.length) return `<p>Các phần</p>${quizzes.map((q, i) => {
+    const n = q.items.length, now = q.results?.filter(r => r.every(Boolean)).length, best = full ? null : bestScore(key, i); // thi thử mỗi lần một đề khác, không lấy điểm cũ
+    return asideRow(`button data-part="${i}"${i === part ? ' aria-current="true"' : ""}`, i + 1, now !== undefined || best !== null, q.ex.title.split(" · ").at(-1),
+      now !== undefined ? `Đúng ${now}/${n} câu` : best !== null ? `Tốt nhất ${esc(best)}/${n} câu` : `${n} câu`);
+  }).join("")}`;
+  if (!L) return "";
+  const parts = (list, id) => list.filter((_, i) => bestScore(id, i) !== null).length, id = `${v.id}:${L.id}`;
+  return `<p>Tiến độ bài ${L.n}</p>${[["luyen-viet", "Luyện viết", L.words.filter(w => parseCard(store.get(srKey(v.id, w[0])))?.box).length, L.words.length, "Đã nhớ", "từ"],
+    ["bai-tap", "Bài tập", parts(L.exercises, id), L.exercises.length, "Đã làm", "phần"], ["luyen-de", "Luyện đề", parts(L.exam, `${id}:de`), L.exam.length, "Đã làm", "phần"]].filter(x => x[3]).map(([t, name, n, all, verb, unit]) =>
+    asideRow(`a href="#${v.id}/${L.id}/${t}"${t === tab ? ' aria-current="page"' : ""}`, "○", n === all, name, `${verb} ${n}/${all} ${unit}`)).join("")}`;
+}
+// Thanh trên cùng: Ôn tập, Từ của tôi (chỉ user) và ô chọn bài trên điện thoại. Vẽ lại cả cột phải.
+function paintTop(r = route()) {
+  const { v, L, full, review, mine, extra } = r;
+  const nav = $("aside");
+  if (nav) {
+    nav.innerHTML = asideHTML(r);
+    const cur = nav.querySelector("[aria-current]");
+    if (cur) nav.scrollTop = cur.offsetTop - nav.clientHeight / 2; // màn thấp: danh sách dài thì cuộn tới phần đang làm
+  }
   paintTheme(); // đăng nhập xong thì theo lựa chọn đã lưu của tài khoản
   paintCheck();
   const quick = me() ? quickDue() : 0, write = me() ? due() : 0, n = quick + write;
@@ -175,7 +197,7 @@ const fullExamView = r => `<div class="wrap lesson-page">${sideNav(r)}
       ${examView(r.key)}
       <section class="card block"><h2>Luyện đề riêng từng bài</h2><div class="exam-links">${r.v.lessons.filter(L => L.exam.length).map(L =>
         `<a href="#${r.v.id}/${L.id}/luyen-de">Bài ${L.n}</a>`).join("")}</div></section>
-      <a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main></div>`;
+      <a class="btn end" href="#${r.v.id}">Về trang chủ ${icon("next")}</a></main>${aside}</div>`;
 
 function lessonView(r) {
   const { v, L, tab, key } = r;
@@ -191,7 +213,7 @@ function lessonView(r) {
       <nav class="tabs" aria-label="Nội dung bài">${tabs.map(([t, name, cls]) => `<a${cls ? ` class="${cls}"` : ""} href="${base}${t && "/" + t}"${cur(t === tab)}>${name}</a>`).join("")}</nav>
       ${tab === "bai-tap" ? quizView(key) : tab === "luyen-de" ? examView(key) : tab === "luyen-doc" ? readView(L) : tab === "luyen-viet" ? writeView : tab === "luyen-noi" ? forUser(() => `<div id="talk"></div>`) : vocabView(L)}
       <a class="btn end" href="${cta[0]}">${cta[1]} ${icon("next")}</a>
-    </main></div>`;
+    </main>${aside}</div>`;
 }
 
 // ---- Luyện thêm: #luyen-them, #luyen-them/<mục>/<bài> ----
@@ -226,7 +248,7 @@ function extraView({ extra: { track, unit }, key }) {
       <a href="#luyen-them"><b>Các mục khác</b><span>Luyện thêm</span></a></nav>
     <main><div class="lesson-head"><p class="eyebrow">Luyện thêm · ${track.name}</p><h1 class="plain">${esc(unit.title)}</h1><p>${esc(unit.sub)}</p></div>
       ${introHTML(unit)}${quizView(key)}
-      <a class="btn end" href="${next ? `#luyen-them/${track.id}/${next.id}` : "#luyen-them"}">${next ? `Sang ${esc(next.title)}` : "Các mục luyện thêm"} ${icon("next")}</a></main></div>`;
+      <a class="btn end" href="${next ? `#luyen-them/${track.id}/${next.id}` : "#luyen-them"}">${next ? `Sang ${esc(next.title)}` : "Các mục luyện thêm"} ${icon("next")}</a></main>${aside}</div>`;
 }
 
 // ---- Các trang tài khoản ----
@@ -418,6 +440,7 @@ function onPeopleClick(e) {
 
 // ---- Bài tập ----
 let quizzes = []; // các bài tập đang hiện: { ex, items, results }
+let part = 0; // phần đang làm, tô đậm ở cột phải
 const scoreKey = (id, i) => `${id}:${i}`;
 const bestScore = (id, i) => store.get(scoreKey(id, i));
 const saveScore = (id, i, n) => { if (bestScore(id, i) === null || n > +bestScore(id, i)) store.set(scoreKey(id, i), n); };
@@ -480,16 +503,22 @@ async function askAI(q, it, btn) {
   });
 }
 
+// Mở một phần và cuộn tới.
+function openPart(i) {
+  const box = document.querySelector(`[data-quiz="${i}"]`);
+  quizzes[i].open = box.open = true;
+  part = i;
+  paintTop();
+  box.scrollIntoView();
+  box.querySelector("summary").focus({ preventScroll: true });
+}
 function onQuizClick(e) {
   const box = e.target.closest("[data-quiz]"), btn = e.target.closest("button");
-  if (!box || !btn) return;
+  if (!box) return;
   const qi = +box.dataset.quiz, q = quizzes[qi], id = route().key;
-  if ("next" in btn.dataset) { // mở phần sau và cuộn tới
-    const after = document.querySelector(`[data-quiz="${qi + 1}"]`);
-    quizzes[qi + 1].open = after.open = true;
-    after.scrollIntoView();
-    return after.querySelector("summary").focus({ preventScroll: true });
-  }
+  if (part !== qi) { part = qi; paintTop(); }
+  if (!btn) return;
+  if ("next" in btn.dataset) return openPart(qi + 1);
   if ("retry" in btn.dataset || "check" in btn.dataset) {
     if ("retry" in btn.dataset) quizzes[qi] = { ...newQuiz(q.ex.from ? { ...q.ex, items: q.ex.items.filter((_, i) => q.results[i].includes(false)) } : q.ex), open: true }; // Câu sai: chỉ làm lại câu còn sai
     else {
@@ -498,8 +527,8 @@ function onQuizClick(e) {
       if (!q.ex.from) saveScore(id, qi, q.results.filter(r => r.every(Boolean)).length);
       markAnswers(q.ex.items.map((raw, i) => [raw, q.results[i].every(Boolean)]), store, Date.now());
       did(q.ex.from ? "s" : "h");
-      paintTop();
     }
+    paintTop();
     box.outerHTML = quizHTML(quizzes[qi], qi, id);
     if ($("total")) $("total").textContent = examTotal();
     const now = document.querySelector(`[data-quiz="${qi}"]`);
@@ -548,6 +577,7 @@ function render() {
   hush();
   const set = extra?.unit ? extra.unit.exercises : full ? drawExam([v.exam, ...v.lessons.map(x => x.exam).filter(x => x.length)]) : tab === "luyen-de" ? L.exam : tab === "bai-tap" ? L.exercises : tab === "cau-sai" ? wrongExercises(store.get) : [];
   quizzes = set.map((ex, i) => ({ ...newQuiz(ex), open: i === 0 }));
+  part = 0;
   if (L) store.set("hsk:last", `${v.id}/${L.id}`);
   $("app").innerHTML = extra ? extraView(r) : page ? accountView(r) : review ? reviewView(r) : mine ? myWordsView(r) : full ? fullExamView(r) : L ? lessonView(r) : homeView(v);
   if ($("invite")) loadPeople();
@@ -584,6 +614,8 @@ document.addEventListener("click", e => {
   const cell = e.target.closest("[data-py]");
   if (cell) speakPinyin(cell);
   onQuizClick(e);
+  const go = e.target.closest("[data-part]");
+  if (go) openPart(+go.dataset.part);
   onPeopleClick(e);
   onSpeedClick(e);
   onRemindClick(e);

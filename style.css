@@ -82,7 +82,7 @@ body.hide-hz .word .line-zh:not(.shown) { color: transparent; background: var(--
 /* Thanh trên */
 .top { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 16px; height: var(--top); }
-body:has(.side) .top .wrap { max-width: 1388px; } /* logo thẳng hàng với thanh bên */
+body:has(.side) .top .wrap { max-width: 1128px; } /* hai đầu thanh thẳng hàng với hai mép của khối bài học */
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 750; font-size: 18px; letter-spacing: -.01em; }
 .brand img { display: block; }
 .home { display: none; align-items: center; gap: 8px; flex: none; min-height: 44px; margin-left: auto; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-weight: 600; text-decoration: none; }
@@ -351,10 +351,22 @@ body:has(.lesson-page) .account-box { margin-left: 0; }
 .policy ul { margin: 8px 0; padding-left: 22px; list-style: disc; }
 
 /* Trang bài học */
-/* hai cột bên bằng nhau nên phần học nằm đúng giữa, thanh bên áp sát nó; màn hẹp thì cột phải co lại trước */
-.lesson-page { display: grid; grid-template-columns: minmax(224px, 1fr) minmax(0, clamp(680px, 100vw - 568px, 820px)) minmax(0, 1fr); gap: 36px; max-width: none; padding-top: 32px; padding-bottom: 64px; }
-.side { width: 224px; justify-self: end; position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
-.side p { font-weight: 700; font-size: 16px; padding: 0 12px 8px; }
+/* danh sách bài và phần học là một khối nằm giữa; màn đủ rộng thì thêm cột phải, hai cột bên bằng nhau nên phần học nằm đúng giữa */
+.lesson-page { display: grid; grid-template-columns: 224px minmax(0, 820px); justify-content: center; gap: 36px; max-width: none; padding-top: 32px; padding-bottom: 64px; }
+.side, .aside { scrollbar-width: thin; scrollbar-color: var(--line) transparent; position: sticky; top: calc(var(--top) + 24px); align-self: start; max-height: calc(100vh - var(--top) - 48px); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.aside { display: none; }
+@media (min-width: 1410px) {
+  .lesson-page { grid-template-columns: 224px 820px 224px; }
+  .aside { display: grid; max-height: calc(100vh - var(--top) - 120px); } /* chừa chỗ cho nút Hỏi AI ở góc */
+  body:has(.side) .top .wrap { max-width: 1388px; }
+}
+.aside a, .aside button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 15px; line-height: 1.4; text-align: left; text-decoration: none; }
+.aside i { color: var(--muted); font-style: normal; font-weight: 700; }
+.aside .ok { color: var(--ok); }
+.aside small { display: block; color: var(--muted); font-size: 14px; }
+.aside [aria-current] { background: var(--main-soft); color: var(--main-deep); }
+.aside [aria-current] small { color: inherit; }
+.side p, .aside p { font-weight: 700; font-size: 16px; padding: 0 12px 8px; }
 .side a { display: block; padding: 9px 12px; border-radius: 10px; color: var(--ink); text-decoration: none; }
 .side b { display: block; font-weight: 650; line-height: 1.35; }
 .side span { display: block; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -535,7 +547,7 @@ td .hz { font-size: 20px; white-space: nowrap; }
 
 @media (hover: hover) {
   .lesson-card:hover { border-color: var(--main); translate: 0 -2px; }
-  .side a:hover { background: var(--main-soft); }
+  .side a:hover, .aside a:hover, .aside button:hover { background: var(--main-soft); }
   .account-menu a:hover, .account-menu button:hover { background: var(--main-soft); }
   .mine-nav a:hover { background: var(--main-soft); }
   .quick a:hover { border-color: var(--main); }
@@ -655,4 +667,4 @@ td .hz { font-size: 20px; white-space: nowrap; }
   * { transition: none !important; animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
-@media print { .top, .site-foot, .chat, .chat-open, .side, .tabs, .hide-bar, .play, .btn { display: none !important; } .lesson-page { display: block; } }
+@media print { .top, .site-foot, .chat, .chat-open, .side, .aside, .tabs, .hide-bar, .play, .btn { display: none !important; } .lesson-page { display: block; } }
