@@ -4,7 +4,7 @@ import { btn, el } from "./board.js";
 import { playBtn } from "./write.js";
 
 const MIC_ERRORS = {
-  "not-allowed": "Web chưa được dùng mic. Hãy mở quyền mic cho web này trong cài đặt trình duyệt, hoặc gõ chữ.",
+  "not-allowed": "Web chưa được dùng mic. Hãy mở quyền mic cho web này trong cài đặt trình duyệt.",
   "no-speech": "Chưa nghe thấy gì. Bấm mic rồi nói lại nhé.",
   "audio-capture": "Không tìm thấy mic trên máy này. Bạn gõ chữ nhé.",
 };
@@ -15,7 +15,21 @@ const face = talk => el("span", { className: "talk-face", ariaHidden: "true", te
 // Câu nên nói và lý do, dùng ngay dưới câu sai và trong phần tổng kết.
 const fixBox = (fix, speak) => el("div", { className: "talk-fix" }, el("strong", { textContent: "Nên nói" }), zh(fix.hanzi, speak), pinyin(fix), el("p", { textContent: fix.why }));
 
-export function startTalk(root, { talk, words, speak, hush, onDone }) {
+// Trình duyệt trong Zalo, Facebook thường không đổi được giọng nói thành chữ, có khi vẫn báo là có: hiện khi không có mic hoặc mic lỗi.
+function openElsewhere() {
+  const url = el("input", { readOnly: true, value: location.href, ariaLabel: "Địa chỉ của bài này", onfocus: () => url.select() });
+  const copy = btn("Chép địa chỉ", async () => {
+    try { await navigator.clipboard.writeText(url.value); copy.textContent = "Đã chép"; }
+    catch { url.focus(); copy.textContent = "Chạm giữ ô để chép"; } // có app không cho web chép
+  });
+  return el("div", { className: "talk-open" }, el("strong", { textContent: "Muốn nói thì mở web bằng Chrome hoặc Safari" }),
+    el("p", { textContent: "Đang ở trong Zalo, Facebook: bấm ⋯ hoặc ⋮ ở góc màn hình, chọn Mở bằng trình duyệt." }),
+    el("p", { textContent: "Hoặc chép địa chỉ này, dán vào Safari (iPhone, iPad) hay Chrome (máy khác):" }),
+    el("div", {}, url, copy), el("p", { textContent: "Sang đó bạn đăng nhập lại một lần. Ở đây vẫn gõ chữ được." }));
+}
+
+// dict: các từ [chữ Hán, pinyin] để ghi pinyin cho câu máy vừa nghe
+export function startTalk(root, { talk, words, dict, speak, hush, onDone }) {
   const Speech = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition;
 
   function intro() {
@@ -24,12 +38,13 @@ export function startTalk(root, { talk, words, speak, hush, onDone }) {
       btn("Bắt đầu", chat, "btn"),
       el("p", { className: "note", textContent: `${talk.turns} câu trả lời, mỗi câu dùng 1 lượt AI. ` + (Speech
         ? "Khi dùng mic, trình duyệt có thể gửi tiếng nói tới dịch vụ của hãng làm trình duyệt để đổi thành chữ."
-        : "Trình duyệt này không đổi được giọng nói thành chữ nên bạn gõ nhé. Muốn nói thì mở web bằng Chrome hoặc Safari.") })));
+        : "Trình duyệt này không đổi được giọng nói thành chữ.") }), ...(Speech ? [] : [openElsewhere()])));
   }
 
   function chat() {
     const history = [], said = []; // said: { text, fix } từng câu của người học, để tổng kết
-    let ideas = talk.ideas, busy = false, rec = null;
+    let ideas = talk.ideas, busy = false, rec = null, silent = 0; // silent: số lần liền mic mở mà không nghe thấy gì
+    const reading = import("./pinyin.js").catch(() => null); // mất mạng thì thôi pinyin, vẫn nói được
     const steps = el("span", { className: "steps", ariaHidden: "true" }), count = el("span", { className: "talk-count" }), end = btn("Kết thúc", finish);
     const log = el("div", { className: "talk-log", role: "log", tabIndex: 0, ariaLabel: "Cuộc trò chuyện" }, el("p", { className: "talk-task", textContent: `Nhiệm vụ: ${talk.task}` }));
     const note = el("p", { className: "talk-note", role: "status" }), hints = el("div", { className: "talk-ideas" });
@@ -37,12 +52,28 @@ export function startTalk(root, { talk, words, speak, hush, onDone }) {
     const send = el("button", { className: "talk-send", ariaLabel: "Gửi", innerHTML: icon("next") });
     const mic = el("button", { type: "button", className: "mic", ariaLabel: "Bấm để nói", innerHTML: icon("mic"), onclick: listen });
     const hint = el("button", { type: "button", className: "talk-hint", innerHTML: `${icon("bulb")}Gợi ý câu trả lời`, onclick: () => showIdeas(!hints.children.length) });
+    const heard = el("p", { className: "py talk-heard" }), help = el("div", { className: "talk-help" }), ok = el("button", { className: "btn", textContent: "Gửi" });
+    const review = el("div", { className: "talk-review", hidden: true }, btn("Nói lại", listen), ok); // hiện sau khi nghe xong, thay cho mic và nút gửi nhỏ
     const form = el("form", { className: "talk-form", onsubmit: e => { e.preventDefault(); reply(); } }, hint, hints,
-      el("div", { className: "talk-row" }, ...(Speech ? [mic] : []), el("div", { className: "talk-field" }, input, send)), note);
+      el("div", { className: "talk-row" }, ...(Speech ? [mic] : []), el("div", { className: "talk-field" }, input, send)), heard, review, note);
     end.hidden = true;
     const fit = () => { input.style.height = "auto"; input.style.height = `${input.scrollHeight}px`; }; // ô gõ cao theo số dòng
     const setText = t => { input.value = t; fit(); };
-    input.addEventListener("input", fit);
+    async function showHeard(on) {
+      review.hidden = !on;
+      mic.hidden = send.hidden = on;
+      heard.textContent = "";
+      const py = on && await reading;
+      if (py && !review.hidden) heard.textContent = py.toPinyin(input.value, dict);
+      if (on) toEnd(); // phần dưới cao lên, đừng che câu AI vừa hỏi
+    }
+    input.addEventListener("input", () => { // sửa tay thì pinyin đổi theo, xóa hết thì hiện lại mic
+      fit();
+      if (review.hidden) return;
+      const left = !!input.value.trim();
+      if (!left) note.textContent = "";
+      showHeard(left);
+    });
     input.addEventListener("keydown", e => { // đang gõ pinyin thì Enter là để chọn chữ; trên điện thoại Enter xuống dòng
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing && !matchMedia("(pointer: coarse)").matches) { e.preventDefault(); reply(); }
     });
@@ -66,19 +97,37 @@ export function startTalk(root, { talk, words, speak, hush, onDone }) {
     function listen() {
       if (rec) return rec.stop();
       hush(); // không để mic nghe lẫn tiếng loa
+      setText("");
+      showHeard(false);
+      help.remove();
       note.textContent = "Đang nghe, bạn nói đi…";
       mic.ariaPressed = "true";
+      mic.focus({ preventScroll: true }); // bấm từ nút Nói lại thì nút đó vừa ẩn
+      let failed = "";
+      const broken = () => { help.replaceChildren(openElsewhere()); log.append(help); log.scrollTop = help.offsetTop - 12; };
+      const slow = setTimeout(() => { note.textContent = "Mic chưa mở được. Trình duyệt hỏi quyền dùng mic thì bấm Cho phép."; broken(); }, 8000); // có app không mở mic mà cũng không báo lỗi; đang đợi cho phép mic thì hướng dẫn tự ẩn khi mic mở
       rec = new Speech();
       rec.lang = "zh-CN";
       rec.interimResults = true;
+      rec.onstart = () => { clearTimeout(slow); help.remove(); note.textContent = "Đang nghe, bạn nói đi…"; };
       rec.onresult = e => setText([...e.results].map(r => r[0].transcript).join("").slice(0, 200));
-      rec.onerror = e => { if (e.error !== "aborted") note.textContent = MIC_ERRORS[e.error] ?? "Mic chưa nghe được. Bạn thử lại hoặc gõ chữ nhé."; };
+      rec.onerror = e => { failed = e.error; };
       rec.onend = () => {
+        clearTimeout(slow);
         rec = null;
         mic.ariaPressed = "false";
-        if (note.textContent.startsWith("Đang nghe")) note.textContent = input.value ? "Xem lại câu rồi bấm Gửi. Máy nghe nhầm thì sửa hoặc nói lại." : "";
+        if (failed === "aborted") return;
+        if (input.value.trim()) {
+          silent = 0;
+          note.textContent = "Đúng câu bạn nói thì bấm Gửi. Máy nghe nhầm thì nói lại, hoặc bấm vào câu để sửa.";
+          showHeard(true);
+          return ok.focus({ preventScroll: true });
+        }
+        failed ||= "no-speech";
+        note.textContent = MIC_ERRORS[failed] ?? "Mic không chạy được ở đây.";
+        if (failed === "no-speech" ? ++silent > 1 : failed !== "audio-capture") broken();
       };
-      rec.start();
+      try { rec.start(); } catch { failed = "start"; rec.onend(); }
       addEventListener("hashchange", () => rec?.abort(), { once: true }); // rời trang thì tắt mic
     }
     async function reply() {
@@ -88,6 +137,7 @@ export function startTalk(root, { talk, words, speak, hush, onDone }) {
       busy = send.disabled = mic.disabled = end.disabled = true;
       note.textContent = "";
       setText("");
+      showHeard(false);
       showIdeas(false);
       const mine = add("talk-mine", el("p", { lang: "zh", textContent: text }));
       const wait = add("talk-theirs", face(talk), el("div", { className: "talk-say talk-wait" }, el("span", { className: "sr", textContent: "Đang trả lời…" }), el("i"), el("i"), el("i")));

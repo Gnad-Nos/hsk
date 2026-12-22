@@ -602,7 +602,7 @@ function render() {
   const saving = { get: store.get, set(k, x) { store.set(k, x); paintTop(r); } }; // ôn xong từ nào thì số trên thanh giảm ngay
   if ($("quick")) startQuick($("quick"), { lessons: learned(), words: reviewed().flatMap(x => x.words), store: saving, speak, onDone: () => did("o") });
   if ($("write")) startWriting($("write"), { level: v.id, lessons: L ? v.lessons.slice(0, v.lessons.indexOf(L) + 1) : mine ? [MY] : reviewed(), lesson: L ?? (mine ? MY : null), speak, store: saving, onDone: () => did(L ? "h" : "o") }); // viết từ trong bài là học bài, không phải ôn
-  if ($("talk")) startTalk($("talk"), { talk: L.talk, words: v.lessons.slice(0, v.lessons.indexOf(L) + 1).flatMap(x => x.words.map(w => w[0])).join(" "), speak, hush, onDone: () => did("n") });
+  if ($("talk")) startTalk($("talk"), { talk: L.talk, words: v.lessons.slice(0, v.lessons.indexOf(L) + 1).flatMap(x => x.words.map(w => w[0])).join(" "), dict: v.lessons.flatMap(x => x.words), speak, hush, onDone: () => did("n") });
   if ($("my-words")) startMyWords($("my-words"), { speak, practiceUrl: "#tu-cua-toi/luyen-viet", lessonOf: hz => {
     for (const x of LEVELS) for (const l of x.lessons) if (l.words.some(w => w[0] === hz)) return `HSK ${x.n}, bài ${l.n}`;
   } });

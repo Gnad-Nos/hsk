@@ -31,6 +31,7 @@ Mục riêng **Luyện thêm** (không thuộc cấp HSK nào): Sắp xếp câu
 | Luyện đề từng bài và câu chung | `hsk1/exams.js` | Cách viết câu ghi ở đầu file |
 | Tình huống Luyện nói | `hsk1/talks.js` | Mỗi bài một tình huống; cách viết ghi ở đầu file |
 | Màn hình Luyện nói với AI | `talk.js` | Nói (mic của trình duyệt) hoặc gõ; không lưu |
+| Bảng tra pinyin cho câu máy nghe | `pinyin.js` | Chỉ tải khi bắt đầu Luyện nói nên không có dòng `modulepreload`; từ nào đọc sai thì thêm vào `WORDS` |
 | Danh sách cấp HSK | `levels.js` | Có hướng dẫn thêm HSK 2 |
 | Luyện thêm | `them/index.js` và `sapxep.js`, `nguphap.js`, `chuhan.js`, `noi.js` | Địa chỉ `#luyen-them/<mục>/<bài>`; cách viết dữ liệu ghi ở đầu mỗi file |
 | Đăng nhập, đồng bộ điểm, gọi AI | `account.js` | Supabase; Google hoặc email và mật khẩu |
@@ -147,6 +148,8 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 - Một lần gọi AI (`talk` trong hàm `explain`) trả về đủ: câu đáp, câu sửa, hai gợi ý cho lượt sau. Bấm Gợi ý và Tổng kết không tốn thêm lượt.
 - Pinyin và nghĩa của câu AI được ẩn để tập nghe. Không bắt lỗi dấu câu, 他/她/它 vì máy nghe không phân biệt được.
 - Khung trò chuyện cao cố định, tin nhắn cuộn bên trong, ô trả lời luôn ở đáy. Màn dưới 1160px thì ẩn nút Hỏi AI nổi trong lúc nói vì nó che nút Gửi.
+- Nghe xong thì hiện pinyin của câu máy nghe, kèm hai nút Gửi và Nói lại (ẩn mic và nút gửi nhỏ). Không tự gửi, vì máy nghe nhầm thì mất lượt AI.
+- Mic không có, báo lỗi, 8 giây chưa mở, hoặc hai lần liền không nghe thấy gì thì hiện hướng dẫn mở bằng Chrome hoặc Safari kèm nút Chép địa chỉ (`openElsewhere()`). Trình duyệt trong Zalo, Facebook có thể có SpeechRecognition mà không chạy, nên phải xét cả lúc lỗi.
 - Mic dùng SpeechRecognition của trình duyệt: Firefox không có thì ẩn nút mic, chỉ gõ. **Không chấm phát âm**: trình duyệt tự đoán ra từ đúng dù sai thanh điệu.
 - Bản đầu ngày 22/12/2026 chưa có: chấm phát âm, lưu lịch sử trò chuyện. Để sau, khi thấy có người dùng.
 

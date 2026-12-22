@@ -11,6 +11,7 @@ import { DAYS, buildSession, cardValue, daysLeft, dueCount, gradeCard, isDue, ne
 import { meaningsFor, quickGet } from "./quick.js";
 import { doneToday, markToday, planToday } from "./today.js";
 import { markAnswers, wrongCount, wrongExercises } from "./wrong.js";
+import { toPinyin } from "./pinyin.js";
 import { buildItem, drawExam, gradeItem, pyFile, toneVariants, stripTone } from "./quiz.js";
 
 const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexOf(words[i]); });
@@ -291,12 +292,20 @@ test("file JS nào cũng có trong sw.js (dùng khi mất mạng) và được t
   const files = globSync(["*.js", "hsk*/*.js", "them/*.js"], { cwd: new URL(".", import.meta.url) }).filter(f => f !== "sw.js").sort();
   const cached = read("sw.js").match(/const FILES = (\[.*?\]);/)[1];
   assert.deepEqual(JSON.parse(cached).filter(f => f.endsWith(".js")).sort(), files);
-  assert.deepEqual([...read("index.html").matchAll(/rel="modulepreload" href="(.+?)"/g)].map(m => m[1]).sort(), files.filter(f => f !== "theme.js"));
+  assert.deepEqual([...read("index.html").matchAll(/rel="modulepreload" href="(.+?)"/g)].map(m => m[1]).sort(), files.filter(f => f !== "theme.js" && f !== "pinyin.js")); // pinyin.js chỉ tải khi Luyện nói
 });
 
 test("font gọn có đủ chữ Hán của web; thiếu thì chạy lại fonts/build.py", () => {
   const read = f => readFileSync(new URL(f, import.meta.url), "utf8"), have = new Set(read("fonts/chars.txt"));
-  const files = [...globSync(["*.js", "hsk*/*.js", "them/*.js"], { cwd: new URL(".", import.meta.url) }), "index.html"];
+  const files = [...globSync(["*.js", "hsk*/*.js", "them/*.js"], { cwd: new URL(".", import.meta.url) }).filter(f => f !== "pinyin.js"), "index.html"]; // bảng tra pinyin không phải chữ hiện trên web
   const missing = new Set(files.flatMap(f => [...read(f)].filter(c => /[\u4e00-\u9ffe]/.test(c) && !have.has(c))));
   assert.equal([...missing].join(""), "");
+});
+
+test("pinyin của câu máy nghe: khớp pinyin tự viết trong mọi tình huống Luyện nói", () => {
+  const letters = s => s.toLowerCase().replace(/[^\p{L}]/gu, "");
+  for (const v of LEVELS) for (const L of v.lessons) for (const x of L.talk ? [L.talk.open, ...L.talk.ideas] : [])
+    assert.equal(letters(toPinyin(x.hanzi, v.lessons.flatMap(l => l.words))), letters(x.pinyin), x.hanzi);
+  assert.equal(toPinyin("我不会做饭，6点睡觉。"), "Wǒ bú huì zuò fàn, 6 diǎn shuìjiào."); // từ có cách đọc riêng, số để nguyên, 不 đổi thanh
+  assert.equal(toPinyin("OK 龘"), "OK 龘");
 });

@@ -13,7 +13,7 @@ here = Path(__file__).parent
 get = lambda path: urllib.request.urlopen(SRC + path, timeout=60).read()
 
 # Chữ Hán và dấu câu trong web, cộng chữ cái, số, pinyin hay đứng cạnh chữ Hán
-files = [p for d in ("", "hsk*/", "them/") for p in here.parent.glob(d + "*.js")] + [here.parent / "index.html"]
+files = [p for d in ("", "hsk*/", "them/") for p in here.parent.glob(d + "*.js") if p.name != "pinyin.js"] + [here.parent / "index.html"]
 used = {c for p in files for c in p.read_text("utf-8") if "\u2e80" <= c <= "\u9fff" or "\uff00" <= c <= "\uffef"}
 want = used | set(string.printable.strip() + " ·–—‘’“”…āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüĀÁǍÀĒÉĚÈŌÓǑÒ")
 
