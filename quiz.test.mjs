@@ -18,6 +18,8 @@ const fill = (it, words) => it.blanks.forEach((b, i) => { b.pick = b.opts.indexO
 
 test("mọi câu đều giải được, không có lựa chọn trùng", () => {
   for (const level of LEVELS) for (const L of level.lessons) assert.ok(L.words.length && L.sub.includes(" · "), `${level.id} / ${L.id}`);
+  const types = readFileSync(new URL("app.js", import.meta.url), "utf8").match(/const POS = \{([^}]+)\}/)[1];
+  for (const level of LEVELS) for (const L of level.lessons) for (const w of L.words) for (const p of w[2].split(" ")) assert.ok(types.includes(` ${p}: "`), `${w[0]}: từ loại ${p} chưa có tên trong app.js`);
   for (const level of LEVELS) for (const L of [...level.lessons, { id: "thi-thu", exercises: [], exam: level.exam }]) {
     for (const ex of [...L.exercises, ...L.exam]) for (const raw of ex.items) {
       const it = buildItem(raw, ex), where = `${level.id} / ${L.id} / ${ex.title} / ${raw.text ?? raw.zh ?? raw.pair}`;

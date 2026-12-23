@@ -12,8 +12,8 @@ import { doneToday, markToday, planToday } from "./today.js";
 import { dueCount, parseCard, quickSession, srKey } from "./srs.js";
 import { buildItem, drawExam, gradeItem, picked, pyFile, stripTone } from "./quiz.js";
 
-const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ / phó từ",
-              luong: "lượng từ", lien: "liên từ", than: "thán từ", so: "số từ" };
+const POS = { danh: "danh từ", dong: "động từ", tinh: "tính từ", dai: "đại từ", tro: "trợ từ", pho: "phó từ",
+              luong: "lượng từ", lien: "liên từ", than: "thán từ", so: "số từ", sl: "số lượng từ", gioi: "giới từ" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 const hzWrap = s => esc(s).replace(/([\u3400-\u9fff\u3001-\u3011\uff01-\uff5e]+)/g, '<span class="hz" lang="zh">$1</span>');
@@ -78,7 +78,7 @@ function homeView(v) {
 }
 
 // ---- Trang bài học ----
-const posTag = w => `<span class="pos ${w[2]}">${POS[w[2]]}</span>`;
+const posTag = w => w[2].split(" ").map(p => `<span class="pos ${p}">${POS[p]}</span>`).join(" ");
 const wordRow = (w, i) => `<tr class="word">
     <td class="num">${i + 1}</td>
     <td><div class="hanzi" lang="zh">${tiles(w[0])}</div></td>

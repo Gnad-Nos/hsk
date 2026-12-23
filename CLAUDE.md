@@ -78,7 +78,7 @@ Guest chỉ lưu trong trình duyệt. User lưu thêm trên Supabase, gộp l�
 Chủ dự án gửi file pptx của bài. Các file cũ nằm trong thư mục Downloads trên máy của họ: `HSK1 BÀI n.pptx`, sách bài tập PDF `HSK1 3.0  学练手册`, và thư mục `FILE NGHE SBT HSK1`.
 
 1. Đọc hết slide, kể cả slide chỉ có hình (đổi pptx sang PDF rồi xem ảnh). Slide hay ghi sai từ loại hoặc gõ nhầm: sửa cho đúng rồi báo lại.
-2. `hsk1/lessons.js`: thêm từ vựng, `grids` (luyện đọc), `tables` (ngữ pháp, từ mở rộng).
+2. `hsk1/lessons.js`: thêm từ vựng (từ loại và pinyin đối chiếu với đại cương HSK chính thức tháng 11/2025, https://hsk.cn-bj.ufileos.com/3.0/新版HSK考试大纲1219.pdf, bảng 词汇大纲 từ trang 76; slide hay ghi lẫn phó từ với trợ từ), `grids` (luyện đọc), `tables` (ngữ pháp, từ mở rộng).
 3. `hsk1/exercises.js`: làm đủ các bài 练习 và 作业 trong slide, thêm phần phát âm theo sách bài tập.
 4. `hsk1/exams.js`: **bắt buộc** thêm luyện đề 20 câu, 8 phần theo thứ tự 3+2+3+2+3+3+2+2, theo dạng 模拟测练 của bài đó trong sách (sách có cho Bài 4 đến Bài 15).
    Rồi thêm một tình huống Luyện nói trong `hsk1/talks.js`, chỉ dùng từ đã học.
