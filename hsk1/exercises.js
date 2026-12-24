@@ -409,5 +409,91 @@ export const EXERCISES = {
     { title: "Vần -n hay -ng", hint: "-n: đầu lưỡi chạm lợi trên. -ng: cuống lưỡi nâng lên, âm vang trong mũi. Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
       { pair: ["bàn","bàng"] }, { pair: ["fēn","fēng"] }, { pair: ["wǎn","wǎng"] }, { pair: ["xiàn","xiàng"] },
       { pair: ["shàng","shàn"] }, { pair: ["mén","méng"] }, { pair: ["lín","líng"] }, { pair: ["yǐng","yǐn"] } ] }
+  ],
+  bai8: [
+    { title: "热身 · Chọn từ đúng với hình", bank: ["小猫","学校","书店","医生","桌子","房间"], items: [
+      { pic: "📚🏪", text: "{书店}", note: "shūdiàn · hiệu sách" }, { pic: "🛏️🚪", text: "{房间}", note: "fángjiān · phòng" },
+      { pic: "🏫", text: "{学校}", note: "xuéxiào · trường học" }, { pic: "🐱", text: "{小猫}", note: "xiǎo māo · mèo con" },
+      { pic: "👩‍⚕️👨‍⚕️", text: "{医生}", note: "yīshēng · bác sĩ" }, { pic: "🍽️🪑", text: "{桌子}", note: "zhuōzi · cái bàn" } ] },
+    { title: "Chọn 没 hay 不", hint: "没: việc chưa xảy ra, hoặc không có (没有). 不: không muốn, không định, không có thói quen.", bank: ["没","不"], items: [
+      { text: "昨天我有事，我{没}上课。", note: "Zuótiān wǒ yǒu shì, wǒ méi shàngkè. · Hôm qua tôi có việc nên không đi học (việc đã qua). 昨天 zuótiān: hôm qua" },
+      { text: "今天我{不}想上班。", note: "Jīntiān wǒ bù xiǎng shàngbān. · Hôm nay tôi không muốn đi làm." },
+      { text: "今天我生病，我{没/不}上班。", note: "Jīntiān wǒ shēngbìng, wǒ méi shàngbān. · Hôm nay tôi ốm, tôi không đi làm. Kể việc đã xảy ra thì dùng 没, nói quyết định của mình thì dùng 不." },
+      { text: "我{不}喜欢看电影。", note: "Wǒ bù xǐhuan kàn diànyǐng. · Tôi không thích xem phim." },
+      { text: "他常常{不}吃早饭。", note: "Tā chángcháng bù chī zǎofàn. · Anh ấy thường không ăn sáng (thói quen)." },
+      { text: "明天我{不}去超市。", note: "Míngtiān wǒ bú qù chāoshì. · Ngày mai tôi không đi siêu thị (tương lai không dùng 没)." },
+      { text: "我{没}有钱。", note: "Wǒ méiyǒu qián. · Tôi không có tiền. 有 chỉ phủ định bằng 没." } ] },
+    { title: "听对话 · Nghe và chọn đáp án đúng", items: [
+      { say: "房间外有一只小猫。我没看见，它在哪儿呢？它在桌子下呢。这只小猫真漂亮。", text: "Đoạn 1: 白家月 và 陈天中\n小猫在{桌子下}。", opts: ["桌子上","桌子下","房间里"], note: "它在哪儿呢？– 它在桌子下呢。" },
+      { say: "房间外有一只小猫。我没看见，它在哪儿呢？它在桌子下呢。这只小猫真漂亮。", text: "Đoạn 1 (nghe lại)\n这只小猫真{漂亮}。", opts: ["漂亮","大","小"], note: "这只小猫真漂亮。Con mèo con này đẹp thật." },
+      { say: "我们在哪儿见呢？在学校书店前见吧。好的。下午两点你能到吗？我能到。我在学校吃午饭。", text: "Đoạn 2: 李文 và 白家月\n白家月和李文在{书店前}见。", opts: ["家里","书店里","书店前"], note: "在学校书店前见吧。" },
+      { say: "我们在哪儿见呢？在学校书店前见吧。好的。下午两点你能到吗？我能到。我在学校吃午饭。", text: "Đoạn 2 (nghe lại)\n白家月下午{两点}能到。", opts: ["两点","两点半","三点后"], note: "下午两点你能到吗？– 我能到。" },
+      { say: "我们在哪儿见呢？在学校书店前见吧。好的。下午两点你能到吗？我能到。我在学校吃午饭。", text: "Đoạn 2 (nghe lại)\n白家月在{学校}吃午饭。", opts: ["书店","家里","学校"], note: "我在学校吃午饭。" },
+      { say: "小胡，还没吃饭呢？没吃呢。大医院病人多，医生非常忙。是的，我爸爸也在医院工作，他也非常忙。你家有两个医生？对。", text: "Đoạn 3: 刘明 và 胡医生\n大医院里{病人多}。", opts: ["人很少","病人多","医生不忙"], note: "大医院病人多，医生非常忙。" },
+      { say: "小胡，还没吃饭呢？没吃呢。大医院病人多，医生非常忙。是的，我爸爸也在医院工作，他也非常忙。你家有两个医生？对。", text: "Đoạn 3 (nghe lại)\n胡医生家有{两个}医生。", opts: ["一个","两个","三个"], note: "你家有两个医生？– 对。Hai bác sĩ là bố và 胡医生." },
+      { say: "小胡，还没吃饭呢？没吃呢。大医院病人多，医生非常忙。是的，我爸爸也在医院工作，他也非常忙。你家有两个医生？对。", text: "Đoạn 3 (nghe lại)\n胡医生{还没}吃饭。", opts: ["还没","不想","不能"], note: "还没吃饭呢？– 没吃呢。Vẫn chưa ăn cơm à? – Chưa ăn." } ] },
+    { title: "给句子排序 · Sắp xếp thành câu", hint: "能 đứng trước động từ; phủ định là 不能.", items: [
+      { vi: "Bạn có thể đến không?", zh: "你 能 来 吗 ？", note: "Nǐ néng lái ma? · 来 lái: đến" },
+      { vi: "Ngày mai không thể đi xem phim.", zh: "明天 不 能 去 看电影 。", note: "Míngtiān bù néng qù kàn diànyǐng." },
+      { vi: "Mèo con không được ăn sô cô la.", zh: "小猫 不 能 吃 巧克力 。", note: "Xiǎo māo bù néng chī qiǎokèlì. · 巧克力 qiǎokèlì: sô cô la" } ] },
+    { title: "选词填空 · Điền từ vào chỗ trống", bank: ["哪儿","在","桌子","书店","能"], items: [
+      { text: "胡医生的爸爸{在}医院工作。", note: "Hú yīshēng de bàba zài yīyuàn gōngzuò. · Bố của bác sĩ Hồ làm việc ở bệnh viện." },
+      { text: "我下午两点{能}到学校。", note: "Wǒ xiàwǔ liǎng diǎn néng dào xuéxiào. · 2 giờ chiều tôi đến trường được." },
+      { text: "陈天中：小猫在{哪儿}呢？\n白家月：小猫在{桌子}下。", note: "Xiǎo māo zài nǎr ne? – Xiǎo māo zài zhuōzi xià." },
+      { text: "白家月：我们去{书店}，你去吗？\n李文：我现在有事，不能去。", note: "Wǒmen qù shūdiàn, nǐ qù ma? – Wǒ xiànzài yǒu shì, bù néng qù." } ] },
+    { title: "描述图片 · Mô tả tranh", items: [
+      { pic: "👩‍⚕️👨‍⚕️🏥", text: "医生{在医院工作}。", opts: ["在医院工作","在学校上课","在家里休息"], note: "Yīshēng zài yīyuàn gōngzuò." },
+      { pic: "📚🏪", text: "我们在{书店}见吧。", opts: ["医院","电影院","书店"], note: "Wǒmen zài shūdiàn jiàn ba." },
+      { pic: "🛒🍎", text: "你{能}去{超市}吗？", opts: ["能","没","超市","房间"], note: "Nǐ néng qù chāoshì ma? · Bạn đi siêu thị được không?" },
+      { pic: "🐱🌻", text: "桌子上{有一只小猫}。", opts: ["有一只小猫","有一个病人","没有东西"], note: "Zhuōzi shang yǒu yì zhī xiǎo māo. · Trên bàn có một con mèo con." } ] },
+    { title: "Mô tả vị trí", hint: "Từ chỉ vị trí đứng sau danh từ: 桌子上, 房间里.", bank: ["上","下","里","外","前","后"], items: [
+      { text: "Quyển sách ở trên bàn.\n书在桌子{上}。", note: "Shū zài zhuōzi shang." },
+      { text: "Mèo con ở dưới bàn.\n小猫在桌子{下}。", note: "Xiǎo māo zài zhuōzi xià." },
+      { text: "Mèo con ở trong hộp.\n小猫在箱子{里}。", note: "Xiǎo māo zài xiāngzi li. · 箱子 xiāngzi: cái hộp, cái thùng" },
+      { text: "Mèo con ở ngoài hộp.\n小猫在箱子{外}。", note: "Xiǎo māo zài xiāngzi wài." },
+      { text: "Cái cây ở phía sau ngôi nhà.\n树在房子{后}面。", note: "Shù zài fángzi hòumiàn. · 树 shù: cây, 房子 fángzi: ngôi nhà" },
+      { text: "Cái cây ở phía trước ngôi nhà.\n树在房子{前}面。", note: "Shù zài fángzi qiánmiàn." } ] },
+    { title: "在 hay 有?", hint: "Vật + 在 + chỗ: vật đó ở đâu. Chỗ + 有 + vật: ở đó có gì.", bank: ["在","有"], items: [
+      { text: "小猫{在}房间外。", note: "Xiǎo māo zài fángjiān wài. · Mèo con ở ngoài phòng." },
+      { text: "房间外{有}一只小猫。", note: "Fángjiān wài yǒu yì zhī xiǎo māo. · Ngoài phòng có một con mèo con." },
+      { text: "书店里{有}很多中文书。", note: "Shūdiàn li yǒu hěn duō Zhōngwén shū. · Trong hiệu sách có rất nhiều sách tiếng Trung." },
+      { text: "书店{在}学校后面。", note: "Shūdiàn zài xuéxiào hòumiàn. · Hiệu sách ở phía sau trường." },
+      { text: "学校前{有}一个超市。", note: "Xuéxiào qián yǒu yí ge chāoshì. · Trước trường có một siêu thị." },
+      { text: "你的手机{在}桌子上。", note: "Nǐ de shǒujī zài zhuōzi shang. · Điện thoại của bạn ở trên bàn." } ] },
+    { title: "Dịch câu trong bài", hint: "Bấm các từ theo đúng thứ tự để ghép thành câu.", items: [
+      { vi: "Nhà tôi có 4 phòng.", zh: "我 家 有 四 个 房间 。", note: "Wǒ jiā yǒu sì ge fángjiān." },
+      { vi: "Bên ngoài trường học có một tiệm trái cây.", zh: "学校 外面 有 一 家 水果店 。", note: "Xuéxiào wàimiàn yǒu yì jiā shuǐguǒdiàn." },
+      { vi: "Bạn có nhìn thấy sách của tôi không?", zh: "你 看见 我 的 书 了 吗 ？", note: "Nǐ kànjiàn wǒ de shū le ma?" },
+      { vi: "Cái bàn này rất to.", zh: "这 张 桌子 很 大 。", note: "Zhè zhāng zhuōzi hěn dà. · 张 zhāng: lượng từ của bàn" },
+      { vi: "Cái ghế này rất nhỏ.", zh: "这 把 椅子 很 小 。", note: "Zhè bǎ yǐzi hěn xiǎo. · 把 bǎ: lượng từ của ghế" },
+      { vi: "Trên bàn có hai cái màn thầu và ba cái bánh bao.", zh: "桌子 上 有 两 个 馒头 和 三 个 包子 。", alts: ["桌子上有三个包子和两个馒头"], note: "Zhuōzi shang yǒu liǎng ge mántou hé sān ge bāozi." },
+      { vi: "Phía sau trường tôi có một bệnh viện rất to.", zh: "我们 学校 后面 有 一 家 很 大 的 医院 。", note: "Wǒmen xuéxiào hòumiàn yǒu yì jiā hěn dà de yīyuàn." },
+      { vi: "Ngày mai bệnh nhân này có thể xuất viện.", zh: "明天 这个 病人 能 出院 。", alts: ["这个病人明天能出院"], note: "Míngtiān zhège bìngrén néng chūyuàn. · 出院 chūyuàn: xuất viện" } ] },
+    { title: "作业 · Dịch sang tiếng Trung (1)", hint: "Bấm các từ theo đúng thứ tự để ghép thành câu.", items: [
+      { vi: "Bạn có thấy mèo con của tôi không?", zh: "你 看见 我 的 小猫 了 吗 ？", note: "Nǐ kànjiàn wǒ de xiǎo māo le ma?" },
+      { vi: "Mèo con ở trên bàn.", zh: "小猫 在 桌子 上 。", note: "Xiǎo māo zài zhuōzi shang." },
+      { vi: "Đây là phòng của tôi.", zh: "这 是 我 的 房间 。", note: "Zhè shì wǒ de fángjiān." },
+      { vi: "Bên kia là phòng của bố mẹ.", zh: "那边 是 爸爸 妈妈 的 房间 。", alts: ["那边是妈妈爸爸的房间"], note: "Nàbiān shì bàba māma de fángjiān." },
+      { vi: "Phòng của bố mẹ rất to, phòng của tôi rất đẹp.", zh: "爸爸妈妈 的 房间 很 大 ， 我 的 房间 很 漂亮 。", note: "Bàba māma de fángjiān hěn dà, wǒ de fángjiān hěn piàoliang." },
+      { vi: "Chúng ta gặp nhau ở hiệu sách trước trường nhé.", zh: "我们 在 学校 前 的 书店 见 吧 。", note: "Wǒmen zài xuéxiào qián de shūdiàn jiàn ba." },
+      { vi: "Bạn đến rạp chiếu phim chưa? Tôi chưa thấy bạn.", zh: "你 到 电影院 了 吗 ？ 我 没 看见 你 。", note: "Nǐ dào diànyǐngyuàn le ma? Wǒ méi kànjiàn nǐ." },
+      { vi: "Tôi ở trong rạp chiếu phim rồi.", zh: "我 在 电影院 里 了 。", note: "Wǒ zài diànyǐngyuàn li le." } ] },
+    { title: "作业 · Dịch sang tiếng Trung (2)", hint: "Bấm các từ theo đúng thứ tự để ghép thành câu.", items: [
+      { vi: "Bố mẹ tôi là giáo viên tiếng Trung, tôi có thể nói tiếng Trung.", zh: "我 爸爸 妈妈 是 汉语 老师 ， 我 能 说 汉语 。", alts: ["我妈妈爸爸是汉语老师我能说汉语"], note: "Wǒ bàba māma shì Hànyǔ lǎoshī, wǒ néng shuō Hànyǔ." },
+      { vi: "Hôm nay tôi có việc, không thể đi xem phim với bạn được.", zh: "今天 我 有 事 ， 不 能 和 你 去 看 电影 。", alts: ["我今天有事不能和你去看电影"], note: "Jīntiān wǒ yǒu shì, bù néng hé nǐ qù kàn diànyǐng." },
+      { vi: "Trước khi xem ti vi, tôi phải làm bài tập.", zh: "看 电视 前 ， 我 要 做 作业 。", note: "Kàn diànshì qián, wǒ yào zuò zuòyè. · 要 yào: phải, cần; 作业 zuòyè: bài tập" },
+      { vi: "Mẹ đang nấu cơm.", zh: "妈妈 在 做饭 呢 。", note: "Māma zài zuò fàn ne." },
+      { vi: "Mẹ biết nấu món Trung Quốc.", zh: "妈妈 会 做 中国 菜 。", note: "Māma huì zuò Zhōngguó cài." },
+      { vi: "Món Trung Quốc mẹ nấu rất ngon.", zh: "妈妈 做 的 中国 菜 很 好吃 。", note: "Māma zuò de Zhōngguó cài hěn hǎochī." },
+      { vi: "Con mèo con này đẹp thật, tôi rất thích nó.", zh: "这 只 小猫 真 漂亮 ， 我 很 喜欢 它 。", note: "Zhè zhī xiǎo māo zhēn piàoliang, wǒ hěn xǐhuan tā." },
+      { vi: "Công việc của bố mẹ rất bận.", zh: "爸爸 妈妈 的 工作 很 忙 。", alts: ["妈妈爸爸的工作很忙"], note: "Bàba māma de gōngzuò hěn máng." } ] },
+    { title: "Phân biệt âm dễ lẫn", hint: "l–n, r–sh, h–f, ie–üe, d–t, g–k. Bấm nút loa để nghe, rồi chọn âm bạn nghe được.", items: [
+      { pair: ["lán","nán"] }, { pair: ["nǐ","lǐ"] }, { pair: ["ròu","shòu"] }, { pair: ["huā","fā"] },
+      { pair: ["xié","xué"] }, { pair: ["jué","jié"] }, { pair: ["dào","tào"] }, { pair: ["gǒu","kǒu"] } ] },
+    { title: "Từ nào không phải từ láy?", hint: "Từ láy lặp lại một âm tiết, âm sau đọc nhẹ: māma, kànkan.", items: [
+      { text: "Chọn từ không láy\n{医生}", opts: ["妈妈","医生","哥哥"], note: "yīshēng: hai âm tiết khác nhau. Từ láy: māma, gēge" },
+      { text: "Chọn từ không láy\n{看见}", opts: ["看看","谢谢","看见"], note: "kànjiàn: hai âm tiết khác nhau. Từ láy: kànkan (xem thử), xièxie" },
+      { text: "Chọn từ không láy\n{学校}", opts: ["学校","妹妹","爸爸"], note: "xuéxiào: hai âm tiết khác nhau. Từ láy: mèimei, bàba" },
+      { text: "Chọn từ không láy\n{漂亮}", opts: ["想想","漂亮","姐姐"], note: "piàoliang: âm sau đọc nhẹ nhưng không lặp lại âm trước. Từ láy: xiǎngxiang (nghĩ thử), jiějie" } ] }
   ]
 };

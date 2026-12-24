@@ -408,5 +408,79 @@ export const LESSONS = [
         ["中午 zhōngwǔ","buổi trưa"],["一刻 yí kè","15 phút"],["差 chà","kém"],["分钟 fēnzhōng","phút (khoảng thời gian)"],
         ["小时 xiǎoshí","tiếng, giờ đồng hồ"],["再见 zàijiàn","tạm biệt"],["看书 kàn shū","đọc sách"],["看电视 kàn diànshì","xem ti vi"],
         ["看病 kàn bìng","khám bệnh"],["医生 yīshēng","bác sĩ"],["护士 hùshi","y tá"],["买菜 mǎi cài","mua thức ăn, đi chợ"],
-        ["蔬菜 shūcài","rau củ"],["部 bù","bộ (lượng từ của phim)"],["里面 lǐmiàn","bên trong"],["外面 wàimiàn","bên ngoài"] ] } ] }
+        ["蔬菜 shūcài","rau củ"],["部 bù","bộ (lượng từ của phim)"],["里面 lǐmiàn","bên trong"],["外面 wàimiàn","bên ngoài"] ] } ] },
+  { id: "bai8", n: 8, title: "我爸爸也在医院工作", sub: "Wǒ bàba yě zài yīyuàn gōngzuò · Bố tôi cũng làm việc ở bệnh viện",
+    words: [
+      ["房间","fángjiān","danh","phòng, căn phòng"],
+      ["外","wài","danh","ngoài, bên ngoài"],
+      ["小","xiǎo","tinh","nhỏ, bé"],
+      ["猫","māo","danh","con mèo"],
+      ["没","méi","dong pho","không, chưa; không có"],
+      ["看见","kànjiàn","dong","nhìn thấy, trông thấy"],
+      ["桌子","zhuōzi","danh","cái bàn"],
+      ["下","xià","danh","dưới, phía dưới"],
+      ["漂亮","piàoliang","tinh","đẹp, xinh đẹp"],
+      ["学校","xuéxiào","danh","trường học"],
+      ["书店","shūdiàn","danh","hiệu sách, tiệm sách"],
+      ["前","qián","danh","trước, phía trước; trước khi"],
+      ["能","néng","dong","có thể, có khả năng"],
+      ["到","dào","dong","đến, tới"],
+      ["饭","fàn","danh","cơm; bữa ăn"],
+      ["大","dà","tinh","to, lớn"],
+      ["病人","bìngrén","danh","bệnh nhân, người bệnh"],
+      ["多","duō","tinh","nhiều"],
+      ["医生","yīshēng","danh","bác sĩ"],
+      ["工作","gōngzuò","dong danh","làm việc; công việc"] ],
+    grids: [
+      { title: "Âm dễ lẫn: l–n, r–sh, h–f, ie–üe", rows: [
+        ["lán","nán","lǐ","nǐ","lù","nù"],
+        ["rè","shè","ròu","shòu","rù","shù"],
+        ["huā","fā","huáng","fáng","hēi","fēi"],
+        ["jié","jué","xié","xué","qiē","quē"] ] },
+      { title: "Từ láy: âm sau đọc nhẹ", rows: [
+        ["妈妈 māma","哥哥 gēge","姐姐 jiějie","妹妹 mèimei"],
+        ["谢谢 xièxie","看看 kànkan","想想 xiǎngxiang","听听 tīngting"] ] },
+      { title: "Từ trong bài", rows: [
+        ["房间 fángjiān","桌子 zhuōzi","看见 kànjiàn","漂亮 piàoliang","学校 xuéxiào"],
+        ["书店 shūdiàn","病人 bìngrén","医生 yīshēng","工作 gōngzuò","小猫 xiǎo māo"] ] },
+      { title: "Nói vị trí", rows: [
+        ["桌子上 zhuōzi shang","桌子下 zhuōzi xià","房间里 fángjiān li"],
+        ["房间外 fángjiān wài","书店前 shūdiàn qián","学校后 xuéxiào hòu"] ] } ],
+    tables: [
+      { title: "Từ chỉ vị trí: đứng sau danh từ, có thể thêm 边 biān hoặc 面 miàn", head: ["Từ","Nghĩa","Ví dụ"], rows: [
+        ["上 shàng","trên","书在桌子上。 Shū zài zhuōzi shang. · Sách ở trên bàn."],
+        ["下 xià","dưới","小猫在桌子下。 Xiǎo māo zài zhuōzi xià. · Mèo con ở dưới bàn."],
+        ["里 lǐ","trong","我在房间里。 Wǒ zài fángjiān li. · Tôi ở trong phòng."],
+        ["外 wài","ngoài","小猫在房间外。 Xiǎo māo zài fángjiān wài. · Mèo con ở ngoài phòng."],
+        ["前 qián","trước","我在他前边。 Wǒ zài tā qiánbian. · Tôi ở phía trước anh ấy."],
+        ["后 hòu","sau","书店在学校后面。 Shūdiàn zài xuéxiào hòumiàn. · Hiệu sách ở phía sau trường."] ] },
+      { title: "在 và 有 khi nói vị trí", head: ["Cấu trúc","Ví dụ","Nghĩa"], rows: [
+        ["Người, vật + 在 + nơi chốn + vị trí","小猫在房间外。 Xiǎo māo zài fángjiān wài.","Mèo con ở ngoài phòng."],
+        ["Nơi chốn + vị trí + 有 + số + lượng từ + danh từ","房间外有一只小猫。 Fángjiān wài yǒu yì zhī xiǎo māo.","Ngoài phòng có một con mèo con."],
+        ["S + 在 + nơi chốn + động từ","我爸爸在医院工作。 Wǒ bàba zài yīyuàn gōngzuò.","Bố tôi làm việc ở bệnh viện."] ] },
+      { title: "Phân biệt 不 và 没", head: ["Cấu trúc","Dùng khi","Ví dụ"], rows: [
+        ["不 + động từ","không muốn, không định, không có thói quen; nói được cả hiện tại và tương lai","明天我不上班。 Míngtiān wǒ bú shàngbān. · Mai tôi không đi làm."],
+        ["没 + động từ","việc chưa xảy ra hoặc đã không xảy ra","今天我没吃饭。 Jīntiān wǒ méi chī fàn. · Hôm nay tôi chưa ăn cơm."],
+        ["不 + tính từ","nói đặc điểm","这个房间不大。 Zhège fángjiān bú dà. · Phòng này không to."],
+        ["没(有) + danh từ","không có","我家没有猫。 Wǒ jiā méiyǒu māo. · Nhà tôi không có mèo."] ] },
+      { title: "Cách dùng 前", head: ["Cấu trúc","Ví dụ","Nghĩa"], rows: [
+        ["Nơi chốn + 前(面): phía trước","学校前有一个超市。 Xuéxiào qián yǒu yí ge chāoshì.","Trước trường có một siêu thị."],
+        ["Khoảng thời gian + 前: cách đây","三天前 sān tiān qián, 一个月前 yí ge yuè qián","3 ngày trước, 1 tháng trước"],
+        ["Động từ + 前: trước khi","吃饭前 chī fàn qián","trước khi ăn cơm"] ] },
+      { title: "能 và 到", head: ["Cấu trúc","Ví dụ","Nghĩa"], rows: [
+        ["能 + động từ: có khả năng làm","我能说汉语。 Wǒ néng shuō Hànyǔ.","Tôi có thể nói tiếng Trung."],
+        ["能 + động từ: điều kiện cho phép","今天我休息，能和你去超市。 Jīntiān wǒ xiūxi, néng hé nǐ qù chāoshì.","Hôm nay tôi nghỉ, có thể đi siêu thị với bạn."],
+        ["不能 + động từ: không thể","我现在有事，不能去。 Wǒ xiànzài yǒu shì, bù néng qù.","Bây giờ tôi có việc, không đi được."],
+        ["到 + nơi chốn: đến nơi","他到学校了。 Tā dào xuéxiào le.","Anh ấy đến trường rồi."] ] },
+      { title: "Lượng từ trong bài", head: ["Lượng từ","Dùng cho","Ví dụ"], rows: [
+        ["只 zhī","mèo, chó","两只猫 liǎng zhī māo, 三只狗 sān zhī gǒu"],
+        ["张 zhāng","bàn","这张桌子 zhè zhāng zhuōzi"],
+        ["把 bǎ","ghế","这把椅子 zhè bǎ yǐzi"],
+        ["件 jiàn","quần áo","这件衣服 zhè jiàn yīfu"],
+        ["棵 kē","cây","一棵树 yì kē shù"] ] },
+      { title: "Từ mở rộng", head: ["Từ","Nghĩa"], rows: [
+        ["房子 fángzi","ngôi nhà"],["小狗 xiǎo gǒu","chó con"],["可爱 kě'ài","dễ thương"],["椅子 yǐzi","ghế có tựa"],["凳子 dèngzi","ghế không tựa"],
+        ["箱子 xiāngzi","cái hộp, cái thùng"],["树 shù","cây"],["大学 dàxué","trường đại học"],["外面 wàimiàn","bên ngoài"],["下雨 xià yǔ","mưa"],["热 rè","nóng"],
+        ["生病 shēngbìng","bị ốm"],["出院 chūyuàn","xuất viện"],["唱歌 chànggē","hát"],["跳舞 tiàowǔ","nhảy múa"],["常常 chángcháng","thường xuyên"],
+        ["巧克力 qiǎokèlì","sô cô la"],["作业 zuòyè","bài tập về nhà"],["胡医生 Hú yīshēng","bác sĩ Hồ"] ] } ] }
 ];

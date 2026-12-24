@@ -133,6 +133,36 @@ export const EXAMS = {
       r("我今天上午有两节课，十一点半下课，下午去店里买菜。\n★ 说话人几点下课？ {十一点半}", "Wǒ jīntiān shàngwǔ yǒu liǎng jié kè, shíyī diǎn bàn xiàkè, xiàwǔ qù diàn li mǎi cài. ★ Shuōhuàrén jǐ diǎn xiàkè?", "Sáng nay tôi có hai tiết, 11 giờ rưỡi tan học, chiều ra tiệm mua rau. Người nói tan học lúc mấy giờ?", ["十点半", "十一点半", "下午两点"]),
       r("我妈妈是医生，她每天早上八点去医院上班，晚上七点下班。\n★ 妈妈在哪儿工作？ {医院}", "Wǒ māma shì yīshēng, tā měitiān zǎoshang bā diǎn qù yīyuàn shàngbān, wǎnshang qī diǎn xiàbān. ★ Māma zài nǎr gōngzuò?", "Mẹ tôi là bác sĩ, mỗi ngày 8 giờ sáng mẹ đến bệnh viện làm, 7 giờ tối tan làm. Mẹ làm việc ở đâu?", ["学校", "饭店", "医院"]) ] } ],
 
+  bai8: [
+    { title: P1, hint: twice, items: [
+      q("一只小猫", "🐱", ["🐶", "🐱", "🐰"], "một con mèo con"),
+      q("在书店里", "📚", ["📚", "🏥", "🎬"], "ở trong hiệu sách"),
+      q("医生和病人", "👨‍⚕️🤒", ["👩‍🏫👧", "👨‍🍳🍜", "👨‍⚕️🤒"], "bác sĩ và bệnh nhân") ] },
+    { title: P2, items: [
+      q("小猫在哪儿呢？", "在桌子下。", ["在桌子下。", "很漂亮。", "两点半。"], "Mèo con ở đâu thế? – Ở dưới bàn."),
+      q("你明天能到学校吗？", "能，我上午到。", ["学校很大。", "能，我上午到。", "我没看见。"], "Ngày mai bạn đến trường được không? – Được, buổi sáng tôi đến.") ] },
+    { title: P3, bank: ["🏫", "🍚", "🐱"], items: [
+      m("你看见我的小猫了吗？它在房间外呢。", "🐱", "Bạn có thấy mèo con của tôi không? – Nó ở ngoài phòng đấy."),
+      m("你几点能到学校？早上八点。", "🏫", "Mấy giờ bạn đến trường được? – 8 giờ sáng."),
+      m("你还没吃饭呢？没吃，我们去吃饭吧。", "🍚", "Bạn vẫn chưa ăn cơm à? – Chưa, chúng ta đi ăn cơm nhé.") ] },
+    { title: P4, hint: SPK, items: [
+      q("我姐姐在大医院工作，她的病人很多。姐姐做什么工作？", "医生", ["老师", "学生", "医生"], "Chị tôi làm ở bệnh viện lớn, bệnh nhân của chị rất nhiều. Chị làm nghề gì?"),
+      q("我们下午三点在书店前见，我两点半能到。说话人几点能到？", "两点半", ["两点", "两点半", "三点"], "3 giờ chiều chúng ta gặp nhau trước hiệu sách, 2 giờ rưỡi tôi đến được. Mấy giờ người nói đến được?") ] },
+    { title: R1, bank: ["🐱", "👩‍⚕️", "📚", "🍚"], items: [
+      r("我家的小猫在桌子下休息呢。 {🐱}", "Wǒ jiā de xiǎo māo zài zhuōzi xià xiūxi ne.", "Mèo con nhà tôi đang nghỉ ở dưới bàn."),
+      r("这个书店很大，书也很多。 {📚}", "Zhège shūdiàn hěn dà, shū yě hěn duō.", "Hiệu sách này rất to, sách cũng rất nhiều."),
+      r("今天病人多，医生非常忙。 {👩‍⚕️}", "Jīntiān bìngrén duō, yīshēng fēicháng máng.", "Hôm nay nhiều bệnh nhân, bác sĩ vô cùng bận.") ] },
+    { title: R2, bank: ["没看见。", "在学校书店前。", "三个。", "很漂亮！"], items: [
+      r("我们在哪儿见？\n{在学校书店前。}", "Wǒmen zài nǎr jiàn?", "Chúng ta gặp nhau ở đâu? – Trước hiệu sách của trường."),
+      r("你家有几个房间？\n{三个。}", "Nǐ jiā yǒu jǐ ge fángjiān?", "Nhà bạn có mấy phòng? – 3 phòng."),
+      r("你看见我的手机了吗？\n{没看见。}", "Nǐ kànjiàn wǒ de shǒujī le ma?", "Bạn có thấy điện thoại của tôi không? – Không thấy.") ] },
+    { title: R3, bank: ["能", "没", "小"], items: [
+      r("我今天很忙，还{没}吃午饭呢。", "Wǒ jīntiān hěn máng, hái ( ) chī wǔfàn ne.", "Hôm nay tôi rất bận, vẫn chưa ăn trưa."),
+      r("A：你下午两点{能}到书店吗？\nB：能，我没有事。", "Nǐ xiàwǔ liǎng diǎn ( ) dào shūdiàn ma? – Néng, wǒ méiyǒu shì.", "2 giờ chiều bạn đến hiệu sách được không? – Được, tôi không có việc gì.") ] },
+    { title: R4, hint: SPK, items: [
+      r("我爸爸是医生，在医院工作。我妈妈是老师，在学校工作。\n★ 妈妈在哪儿工作？ {学校}", "Wǒ bàba shì yīshēng, zài yīyuàn gōngzuò. Wǒ māma shì lǎoshī, zài xuéxiào gōngzuò. ★ Māma zài nǎr gōngzuò?", "Bố tôi là bác sĩ, làm ở bệnh viện. Mẹ tôi là giáo viên, làm ở trường học. Mẹ làm việc ở đâu?", ["医院", "学校", "书店"]),
+      r("我有一只小猫，它不喜欢在房间里，喜欢在房间外。\n★ 小猫喜欢在哪儿？ {房间外}", "Wǒ yǒu yì zhī xiǎo māo, tā bù xǐhuan zài fángjiān li, xǐhuan zài fángjiān wài. ★ Xiǎo māo xǐhuan zài nǎr?", "Tôi có một con mèo con, nó không thích ở trong phòng, thích ở ngoài phòng. Mèo con thích ở đâu?", ["房间外", "房间里", "桌子下"]) ] } ],
+
   full: [
     { title: P1, hint: twice, items: [
       q("两个孩子", "👦👧", ["👦", "👦👧", "👦👧👦👧"], "hai đứa trẻ"),

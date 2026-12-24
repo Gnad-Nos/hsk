@@ -34,4 +34,8 @@ export const TALKS = {
     "Bạn là 李文, muốn rủ người học đi xem phim. Bạn có tiết học tới 4 giờ rưỡi chiều. Hỏi người học có việc không, mấy giờ rảnh, rồi thống nhất giờ gặp, chỗ gặp và cách đi.",
     "我想去看电影。你下午有事吗？|Wǒ xiǎng qù kàn diànyǐng. Nǐ xiàwǔ yǒu shì ma?|Mình muốn đi xem phim. Chiều nay bạn có việc gì không?",
     "我下午没事，我们去吧！|Wǒ xiàwǔ méi shì, wǒmen qù ba!|Chiều nay mình rảnh, chúng ta đi đi!", "我下午还有课，晚上吧。|Wǒ xiàwǔ hái yǒu kè, wǎnshang ba.|Chiều nay mình còn có tiết, để tối nhé."),
+  bai8: talk("👨‍⚕️", "胡医生", "Nói chuyện với bác sĩ Hồ", 8, "Nói bạn đã ăn cơm chưa, bạn và người nhà làm gì, ở đâu, có bận không, rồi hỏi lại bác sĩ.",
+    "Bạn là 胡医生, bác sĩ trẻ ở một bệnh viện lớn, bệnh nhân nhiều nên rất bận, bố bạn cũng là bác sĩ. Hỏi người học ăn cơm chưa, làm việc hay học ở đâu, bố mẹ làm nghề gì, có bận không, và kể về công việc của mình.",
+    "你好！你还没吃饭呢？|Nǐ hǎo! Nǐ hái méi chī fàn ne?|Chào bạn! Bạn vẫn chưa ăn cơm à?",
+    "还没吃呢，今天工作非常忙。|Hái méi chī ne, jīntiān gōngzuò fēicháng máng.|Vẫn chưa ăn, hôm nay công việc rất bận.", "我在学校吃，你呢？|Wǒ zài xuéxiào chī, nǐ ne?|Tôi ăn ở trường, còn bạn?"),
 };
