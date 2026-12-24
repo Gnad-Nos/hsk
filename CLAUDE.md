@@ -198,6 +198,7 @@ Trong code: `me()` là `null` với guest. Trang chỉ dành cho user thì bọc
 
 ## Lỗi từng gặp
 - Sau khi deploy, trình duyệt có thể còn giữ file cũ lẫn với file mới. `sw.js` đã luôn hỏi lại máy chủ; nếu chủ dự án vẫn thấy bản cũ thì bảo tải lại trang một hai lần.
+- Link có `#`: Enter lại đúng link đang mở, hay đổi trang trong web, thì trình duyệt **không tải lại file**, nên tab mở lâu cứ chạy bản cũ (24/12/2026). `checkNew()` cuối `app.js` so ngày của trang trên máy chủ với `document.lastModified`; có bản mới thì tải lại lúc đổi trang hoặc khi Enter lại link, trừ khi đang làm dở bài tập, Luyện nói hay Hỏi AI.
 - Google Translate trả 404 nếu có Referer: giữ thẻ `<meta name="referrer" content="no-referrer">`.
 - CSP trong `index.html` chỉ cho chạy script của repo và chỉ gọi tới Supabase. Thêm dịch vụ mới thì phải sửa dòng đó.
 - Lệnh của Supabase (`.insert()`, `.delete()`) không có `.catch()`: dùng `await` rồi xem `error`.

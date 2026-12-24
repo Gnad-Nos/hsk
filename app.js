@@ -685,7 +685,29 @@ function go() {
   render();
   $("app").animate([{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: 220, easing: "ease-out" });
 }
-addEventListener("hashchange", go);
+// Đổi phần sau dấu # (sang bài khác, Enter lại đúng link) thì trình duyệt không tải lại file, nên tab mở lâu cứ chạy bản cũ.
+// Vì vậy web tự hỏi máy chủ: GitHub Pages đổi ngày của trang ở mỗi lần deploy. Có bản mới thì tải lại lúc đổi trang, không cắt ngang việc đang làm.
+let outdated = false, asked = 0, shown = location.href;
+async function checkNew(wait = 60e3) {
+  if (outdated || Date.now() - asked < wait) return;
+  asked = Date.now();
+  const res = await fetch("./", { method: "HEAD", cache: "no-store" }).catch(() => null); // mất mạng thì thôi
+  outdated = res?.ok && Date.parse(res.headers.get("last-modified")) > Date.parse(document.lastModified);
+}
+const chatting = () => document.querySelector("#chat-log .msg"); // cuộc Hỏi AI không lưu ở đâu, tải lại là mất
+const midway = () => chatting() || document.querySelector(".talk-log") || quizzes.some(q => !q.results && q.items.some(it => it.blanks.some(b => b.pick !== null)));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkNew(); });
+addEventListener("hashchange", () => {
+  shown = location.href;
+  if (outdated && !chatting()) return location.reload();
+  go();
+  checkNew();
+});
+addEventListener("popstate", async () => { // Enter lại đúng link đang mở: không có hashchange, chỉ có popstate
+  if (location.href !== shown) return; // đang đổi trang: hashchange lo
+  await checkNew(0);
+  if (outdated && location.href === shown && !midway()) location.reload();
+});
 render();
 initAccount(render, paintTop);
 initChat();
